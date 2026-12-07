@@ -89,9 +89,27 @@
 
 .scene-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+}
+
+.scene-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.scene-select {
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--sc-border);
+  background: var(--sc-metric-bg);
+  color: var(--sc-text);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .scene-panel h2 {
