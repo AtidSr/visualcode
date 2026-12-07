@@ -36,7 +36,7 @@ describe("reconcileLessonSteps", () => {
     const rec = reconcileLessonSteps([makeStep(snap([5, 2, 5, 1])), makeStep(snap([2, 5, 5, 1]))]);
     const k0 = rec[0]!.cellKeys["1"]!;
     const k1 = rec[1]!.cellKeys["1"]!;
-    expect(k1[2]).toBe(k0[2]); // unchanged duplicate stays put
+    expect(k1[2]).toBe(k0[2]);
     expect(k1[0]).toBe(k0[1]);
     expect(k1[1]).toBe(k0[0]);
   });
@@ -76,12 +76,12 @@ describe("computeSceneLayout", () => {
     const layout = computeSceneLayout({ state, reconciled: rec, compact: false, showReferences: true, typeTier: "full" });
     expect(layout.pureStack).toBe(true);
     expect(layout.frames).toHaveLength(3);
-    expect(layout.frames[0]!.id).toBe("f2"); // active frame on top
+    expect(layout.frames[0]!.id).toBe("f2");
     expect(layout.frames[0]!.x).toBeGreaterThan(50);
     expect(layout.frames[0]!.returnText).toBe("1");
   });
 
-  it("orders linked-list instances in horizontal BFS order from head regardless of creation ID", () => {
+  it("orders linked-list instances in horizontal BFS order from head regardless of creation or binding order", () => {
     const state: RuntimeSnapshot = {
       frames: [
         {
@@ -89,8 +89,8 @@ describe("computeSceneLayout", () => {
           name: "<module>",
           isGlobal: true,
           locals: [
-            { name: "head", value: { kind: "ref", id: "3" } },
             { name: "tail", value: { kind: "ref", id: "1" } },
+            { name: "head", value: { kind: "ref", id: "3" } },
           ],
         },
       ],
@@ -136,5 +136,28 @@ describe("computeSceneLayout", () => {
     const fullWithArrows = computeSceneLayout({ state, reconciled: rec, compact: false, showReferences: true, typeTier: "full" });
     expect(fullWithArrows.heapNodes.map((n) => n.id)).toEqual(["1", "2"]);
     expect(fullWithArrows.arrows).toHaveLength(2);
+  });
+
+  it("renders non-linked class instances with their fields", () => {
+    const state: RuntimeSnapshot = {
+      frames: [{ id: "f0", name: "<module>", isGlobal: true, locals: [{ name: "pt", value: { kind: "ref", id: "1" } }] }],
+      heap: {
+        "1": {
+          id: "1",
+          type: "instance",
+          className: "Point",
+          fields: [
+            { name: "x", value: { kind: "primitive", type: "int", value: "3" } },
+            { name: "y", value: { kind: "primitive", type: "int", value: "4" } },
+          ],
+        },
+      },
+    };
+    const rec = reconcileLessonSteps([makeStep(state)])[0]!;
+    const layout = computeSceneLayout({ state, reconciled: rec, compact: false, showReferences: true, typeTier: "full" });
+    expect(layout.heapNodes[0]?.kind).toBe("instance");
+    if (layout.heapNodes[0]?.kind === "instance") {
+      expect(layout.heapNodes[0].fields.map((f) => f.name)).toEqual(["x", "y"]);
+    }
   });
 });

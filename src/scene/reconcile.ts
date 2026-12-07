@@ -51,7 +51,6 @@ function reconcileSequence(
   const keys = new Array<string>(nextItems.length);
   const changed = new Set<number>();
 
-  // Refs always key directly on their runtime target object id + occurrence within this container.
   const refOcc = new Map<string, number>();
   for (let idx = 0; idx < nextItems.length; idx++) {
     const item = nextItems[idx]!;
@@ -71,7 +70,6 @@ function reconcileSequence(
 
   if (prevItems.length === nextItems.length) {
     const usedPrev = new Set<number>();
-    // 1. Anchor unchanged primitive positions in place.
     for (let idx = 0; idx < nextItems.length; idx++) {
       const n = nextItems[idx]!;
       const p = prevItems[idx]!;
@@ -86,8 +84,6 @@ function reconcileSequence(
       }
     }
 
-    // 2. Transfer keys across moved/swapped positions of identical primitive values.
-    const movedTargets: number[] = [];
     for (let idx = 0; idx < nextItems.length; idx++) {
       if (keys[idx]) continue;
       changed.add(idx);
@@ -103,13 +99,11 @@ function reconcileSequence(
       if (matched >= 0 && prevKeys[matched]) {
         keys[idx] = prevKeys[matched]!;
         usedPrev.add(matched);
-        movedTargets.push(idx);
       } else {
         keys[idx] = allocKey();
       }
     }
 
-    // Detect 2-slot transposition (either primitive key exchange or ref transposition).
     const swappedIndices: number[] = [];
     for (let idx = 0; idx < nextItems.length; idx++) {
       if (!sameVal(nextItems[idx]!, prevItems[idx]!)) swappedIndices.push(idx);
@@ -124,7 +118,6 @@ function reconcileSequence(
     return { keys, changed };
   }
 
-  // Length changed (append, pop, shift): preserve longest common prefix and suffix keys.
   let prefix = 0;
   while (prefix < prevItems.length && prefix < nextItems.length && sameVal(prevItems[prefix]!, nextItems[prefix]!)) {
     if (!keys[prefix] && prevKeys[prefix]) keys[prefix] = prevKeys[prefix]!;

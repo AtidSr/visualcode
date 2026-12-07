@@ -27,13 +27,6 @@ export function isTypeEnabled(type: HeapObject["type"], tier: SceneTypeTier): bo
   return TIER_RANK[SCENE_TYPE_REGISTRY[type]] <= TIER_RANK[tier];
 }
 
-export type SceneOptions = {
-  theme: SceneTheme;
-  showReferences: boolean;
-  typeTier: SceneTypeTier;
-  reducedMotion: boolean;
-};
-
 export type ReconciledStep = {
   cellKeys: Record<string, string[]>;
   swappedIndices: Record<string, [number, number] | undefined>;
@@ -49,7 +42,6 @@ export type LayoutBinding = {
   displayText: string;
   isRef: boolean;
   targetId?: string;
-  targetHiddenByTier?: boolean;
   changed: boolean;
   socketX: number;
   socketY: number;
@@ -102,7 +94,7 @@ export type LayoutSeq = {
   height: number;
   cells: LayoutCell[];
   cursors: LayoutCursor[];
-  swapArc?: { x1: number; x2: number; y: number; label: string };
+  swapArc?: { x1: number; x2: number; y: number };
   truncated?: boolean;
 };
 
@@ -113,7 +105,6 @@ export type LayoutTableRow = {
   targetId?: string;
   socketX: number;
   socketY: number;
-  changed: boolean;
 };
 
 export type LayoutTable = {
@@ -146,7 +137,6 @@ export type LayoutInstance = {
   width: number;
   height: number;
   fields: LayoutInstanceField[];
-  nullTerminated?: boolean;
   truncated?: boolean;
 };
 
@@ -190,7 +180,8 @@ export type SceneArrow = {
   x2: number;
   y2: number;
   color: string;
-  dashed?: boolean;
+  route: "direct" | "topArch" | "mobileGutter";
+  gutterX?: number;
 };
 
 export type SceneLayout = {

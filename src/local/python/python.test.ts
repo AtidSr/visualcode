@@ -125,7 +125,6 @@ print(bubble_sort(data))
     expect(modBindings.data).toEqual(modBindings.alias);
     expect(modBindings.data).toMatchObject({ kind: "ref" });
 
-    // Circular list test
     const circ = lessonFor(`a = [1]
 a.append(a)
 `);

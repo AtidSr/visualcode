@@ -35,7 +35,7 @@ class JsHeapRegistry {
     return hid;
   }
 
-  encode(value: unknown, heap: Record<string, HeapObject>): RuntimeValue {
+  encode(value: unknown, heap: Record<string, HeapObject>, visiting = new Set<string>()): RuntimeValue {
     if (value === null) return { kind: "primitive", type: "null", value: "null" };
     switch (typeof value) {
       case "undefined":
@@ -54,56 +54,60 @@ class JsHeapRegistry {
 
     const obj = value as object;
     const hid = this.idFor(obj);
-    if (hid in heap) return { kind: "ref", id: hid };
+    if (hid in heap || visiting.has(hid)) return { kind: "ref", id: hid };
 
-    heap[hid] = { id: hid, type: "other", typeName: "pending", repr: "" };
-    if (typeof value === "function") {
-      heap[hid] = { id: hid, type: "function", name: value.name ? `${value.name}()` : "(anonymous)" };
-      return { kind: "ref", id: hid };
-    }
-    if (Array.isArray(obj)) {
-      const items = obj.slice(0, MAX_HEAP_ITEMS).map((v) => this.encode(v, heap));
-      heap[hid] = obj.length > MAX_HEAP_ITEMS ? { id: hid, type: "array", items, truncated: true } : { id: hid, type: "array", items };
-      return { kind: "ref", id: hid };
-    }
-    if (obj instanceof Set) {
-      const all = [...obj];
-      const items = all.slice(0, MAX_HEAP_ITEMS).map((v) => this.encode(v, heap));
-      heap[hid] = all.length > MAX_HEAP_ITEMS ? { id: hid, type: "set", items, truncated: true } : { id: hid, type: "set", items };
-      return { kind: "ref", id: hid };
-    }
-    if (obj instanceof Map) {
-      const all = [...obj];
-      const entries = all.slice(0, MAX_HEAP_ITEMS).map(([k, v]) => ({
-        key: this.encode(k, heap),
-        value: this.encode(v, heap),
-      }));
-      heap[hid] = all.length > MAX_HEAP_ITEMS ? { id: hid, type: "map", entries, truncated: true } : { id: hid, type: "map", entries };
-      return { kind: "ref", id: hid };
-    }
-    if (obj instanceof Date || obj instanceof RegExp || obj instanceof Error) {
-      heap[hid] = { id: hid, type: "other", typeName: obj.constructor?.name ?? "Object", repr: formatValue(obj) };
-      return { kind: "ref", id: hid };
-    }
+    visiting.add(hid);
+    try {
+      if (typeof value === "function") {
+        heap[hid] = { id: hid, type: "function", name: value.name ? `${value.name}()` : "(anonymous)" };
+        return { kind: "ref", id: hid };
+      }
+      if (Array.isArray(obj)) {
+        const items = obj.slice(0, MAX_HEAP_ITEMS).map((v) => this.encode(v, heap, visiting));
+        heap[hid] = obj.length > MAX_HEAP_ITEMS ? { id: hid, type: "array", items, truncated: true } : { id: hid, type: "array", items };
+        return { kind: "ref", id: hid };
+      }
+      if (obj instanceof Set) {
+        const all = [...obj];
+        const items = all.slice(0, MAX_HEAP_ITEMS).map((v) => this.encode(v, heap, visiting));
+        heap[hid] = all.length > MAX_HEAP_ITEMS ? { id: hid, type: "set", items, truncated: true } : { id: hid, type: "set", items };
+        return { kind: "ref", id: hid };
+      }
+      if (obj instanceof Map) {
+        const all = [...obj];
+        const entries = all.slice(0, MAX_HEAP_ITEMS).map(([k, v]) => ({
+          key: this.encode(k, heap, visiting),
+          value: this.encode(v, heap, visiting),
+        }));
+        heap[hid] = all.length > MAX_HEAP_ITEMS ? { id: hid, type: "map", entries, truncated: true } : { id: hid, type: "map", entries };
+        return { kind: "ref", id: hid };
+      }
+      if (obj instanceof Date || obj instanceof RegExp || obj instanceof Error) {
+        heap[hid] = { id: hid, type: "other", typeName: obj.constructor?.name ?? "Object", repr: formatValue(obj) };
+        return { kind: "ref", id: hid };
+      }
 
-    const own = Object.entries(obj);
-    const proto = Object.getPrototypeOf(obj);
-    const className = proto && proto !== Object.prototype ? (proto.constructor?.name ?? "") : "";
-    if (className) {
-      const fields = own.slice(0, MAX_HEAP_ITEMS).map(([name, v]) => ({ name, value: this.encode(v, heap) }));
-      heap[hid] = own.length > MAX_HEAP_ITEMS
-        ? { id: hid, type: "instance", className, fields, truncated: true }
-        : { id: hid, type: "instance", className, fields };
-    } else {
-      const entries = own.slice(0, MAX_HEAP_ITEMS).map(([k, v]) => ({
-        key: { kind: "primitive" as const, type: "string" as const, value: k },
-        value: this.encode(v, heap),
-      }));
-      heap[hid] = own.length > MAX_HEAP_ITEMS
-        ? { id: hid, type: "object", entries, truncated: true }
-        : { id: hid, type: "object", entries };
+      const own = Object.entries(obj);
+      const proto = Object.getPrototypeOf(obj);
+      const className = proto && proto !== Object.prototype ? (proto.constructor?.name ?? "") : "";
+      if (className) {
+        const fields = own.slice(0, MAX_HEAP_ITEMS).map(([name, v]) => ({ name, value: this.encode(v, heap, visiting) }));
+        heap[hid] = own.length > MAX_HEAP_ITEMS
+          ? { id: hid, type: "instance", className, fields, truncated: true }
+          : { id: hid, type: "instance", className, fields };
+      } else {
+        const entries = own.slice(0, MAX_HEAP_ITEMS).map(([k, v]) => ({
+          key: { kind: "primitive" as const, type: "string" as const, value: k },
+          value: this.encode(v, heap, visiting),
+        }));
+        heap[hid] = own.length > MAX_HEAP_ITEMS
+          ? { id: hid, type: "object", entries, truncated: true }
+          : { id: hid, type: "object", entries };
+      }
+      return { kind: "ref", id: hid };
+    } finally {
+      visiting.delete(hid);
     }
-    return { kind: "ref", id: hid };
   }
 }
 
@@ -129,12 +133,12 @@ export function runInstrumented(code: string, limits: Limits): RawTrace {
     return out;
   }
 
-  function snapshotState(upTo: Frame, hasReturn: boolean): RuntimeSnapshot {
+  function snapshotState(upTo: Frame, hasReturn: boolean, topRaw: RawVars): RuntimeSnapshot {
     const heap: Record<string, HeapObject> = {};
     const outFrames: StackFrame[] = [];
     for (const f of frames) {
       if (f.silent) continue;
-      const raw = f === upTo && upTo.waiting ? upTo.waiting.snap() : f.snap();
+      const raw = f === upTo ? topRaw : f.snap();
       const locals: Binding[] = [];
       for (const [name, value] of raw) {
         if (typeof value === "function" && f.isGlobal) {
@@ -164,7 +168,7 @@ export function runInstrumented(code: string, limits: Limits): RawTrace {
     try {
       const raw = f.waiting.snap();
       f.waiting.event.vars = toStringVars(raw);
-      f.waiting.event.state = snapshotState(f, hasReturn);
+      f.waiting.event.state = snapshotState(f, hasReturn, raw);
       f.waiting = null;
     } finally {
       reading--;

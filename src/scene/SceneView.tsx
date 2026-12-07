@@ -43,7 +43,17 @@ function useReducedMotion(): boolean {
 
 function arrowPath(a: SceneArrow): string {
   const dx = a.x2 - a.x1;
-  if (Math.abs(a.y2 - a.y1) < 10 && dx > 0 && dx < 64) {
+  const dy = a.y2 - a.y1;
+  if (a.route === "mobileGutter") {
+    const gutter = a.gutterX ?? Math.max(a.x1 + 14, a.x2 + 12);
+    const midY = a.y2 - 18;
+    return `M ${a.x1} ${a.y1} C ${gutter} ${a.y1}, ${gutter} ${midY}, ${a.x2} ${a.y2 - 4}`;
+  }
+  if (a.route === "topArch") {
+    const archY = Math.min(a.y1, a.y2) - 22;
+    return `M ${a.x1} ${a.y1} C ${a.x1 + 28} ${a.y1}, ${a.x1 + 40} ${archY}, ${(a.x1 + a.x2) / 2} ${archY} S ${a.x2} ${a.y2 - 18}, ${a.x2} ${a.y2}`;
+  }
+  if (Math.abs(dy) < 10 && dx > 0 && dx < 64) {
     return `M ${a.x1} ${a.y1} L ${a.x2} ${a.y2}`;
   }
   const bend = Math.max(24, Math.min(80, Math.abs(dx) * 0.48));
@@ -96,7 +106,7 @@ export function SceneView({ lesson, stepIndex, speed }: { lesson: Lesson; stepIn
   const durMs = reducedMotion ? 0 : Math.min(240, Math.floor((1600 / speed) * 0.55));
   const sceneStyle = { "--vc-dur": `${durMs}ms` } as CSSProperties;
 
-  const orderedFrames = [...layout.frames].sort((a, b) => a.id.localeCompare(b.id));
+  const orderedFrames = [...layout.frames].sort((a, b) => (Number(a.id.slice(1)) || 0) - (Number(b.id.slice(1)) || 0));
   const metricItems = [
     { key: "steps", label: "Steps", value: `${counters.steps} / ${lesson.steps.length}`, bumped: false },
     {

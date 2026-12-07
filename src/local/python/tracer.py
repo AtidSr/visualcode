@@ -413,7 +413,7 @@ class HeapRegistry:
             self._entries[key] = (obj, hid)
         return hid
 
-    def encode(self, val, heap):
+    def encode(self, val, heap, visiting=None):
         if val is None:
             return {"kind": "primitive", "type": "none", "value": "None"}
         if type(val) is bool:
@@ -427,49 +427,54 @@ class HeapRegistry:
             return {"kind": "primitive", "type": "string", "value": text}
 
         hid = self.id_for(val)
-        if hid in heap:
+        if visiting is None:
+            visiting = set()
+        if hid in heap or hid in visiting:
             return {"kind": "ref", "id": hid}
 
-        heap[hid] = None
-        if isinstance(val, list):
-            items = [self.encode(item, heap) for item in val[:MAX_HEAP_ITEMS]]
-            obj = {"id": hid, "type": "list", "items": items}
-            if len(val) > MAX_HEAP_ITEMS:
-                obj["truncated"] = True
-            heap[hid] = obj
-        elif isinstance(val, tuple):
-            items = [self.encode(item, heap) for item in val[:MAX_HEAP_ITEMS]]
-            obj = {"id": hid, "type": "tuple", "items": items}
-            if len(val) > MAX_HEAP_ITEMS:
-                obj["truncated"] = True
-            heap[hid] = obj
-        elif isinstance(val, set):
-            raw = list(val)
-            items = [self.encode(item, heap) for item in raw[:MAX_HEAP_ITEMS]]
-            obj = {"id": hid, "type": "set", "items": items}
-            if len(raw) > MAX_HEAP_ITEMS:
-                obj["truncated"] = True
-            heap[hid] = obj
-        elif isinstance(val, dict):
-            raw = list(val.items())
-            entries = [{"key": self.encode(k, heap), "value": self.encode(v, heap)} for k, v in raw[:MAX_HEAP_ITEMS]]
-            obj = {"id": hid, "type": "dict", "entries": entries}
-            if len(raw) > MAX_HEAP_ITEMS:
-                obj["truncated"] = True
-            heap[hid] = obj
-        elif isinstance(val, types.FunctionType):
-            heap[hid] = {"id": hid, "type": "function", "name": function_signature(val)}
-        elif isinstance(val, type):
-            heap[hid] = {"id": hid, "type": "class", "name": val.__name__}
-        elif hasattr(val, "__dict__") or hasattr(type(val), "__slots__"):
-            raw = instance_attrs(val)
-            fields = [{"name": k, "value": self.encode(v, heap)} for k, v in raw[:MAX_HEAP_ITEMS]]
-            obj = {"id": hid, "type": "instance", "className": type(val).__name__, "fields": fields}
-            if len(raw) > MAX_HEAP_ITEMS:
-                obj["truncated"] = True
-            heap[hid] = obj
-        else:
-            heap[hid] = {"id": hid, "type": "other", "typeName": type(val).__name__, "repr": fmt(val)}
+        visiting.add(hid)
+        try:
+            if isinstance(val, list):
+                items = [self.encode(item, heap, visiting) for item in val[:MAX_HEAP_ITEMS]]
+                obj = {"id": hid, "type": "list", "items": items}
+                if len(val) > MAX_HEAP_ITEMS:
+                    obj["truncated"] = True
+                heap[hid] = obj
+            elif isinstance(val, tuple):
+                items = [self.encode(item, heap, visiting) for item in val[:MAX_HEAP_ITEMS]]
+                obj = {"id": hid, "type": "tuple", "items": items}
+                if len(val) > MAX_HEAP_ITEMS:
+                    obj["truncated"] = True
+                heap[hid] = obj
+            elif isinstance(val, set):
+                raw = list(val)
+                items = [self.encode(item, heap, visiting) for item in raw[:MAX_HEAP_ITEMS]]
+                obj = {"id": hid, "type": "set", "items": items}
+                if len(raw) > MAX_HEAP_ITEMS:
+                    obj["truncated"] = True
+                heap[hid] = obj
+            elif isinstance(val, dict):
+                raw = list(val.items())
+                entries = [{"key": self.encode(k, heap, visiting), "value": self.encode(v, heap, visiting)} for k, v in raw[:MAX_HEAP_ITEMS]]
+                obj = {"id": hid, "type": "dict", "entries": entries}
+                if len(raw) > MAX_HEAP_ITEMS:
+                    obj["truncated"] = True
+                heap[hid] = obj
+            elif isinstance(val, types.FunctionType):
+                heap[hid] = {"id": hid, "type": "function", "name": function_signature(val)}
+            elif isinstance(val, type):
+                heap[hid] = {"id": hid, "type": "class", "name": val.__name__}
+            elif hasattr(val, "__dict__") or hasattr(type(val), "__slots__"):
+                raw = instance_attrs(val)
+                fields = [{"name": k, "value": self.encode(v, heap, visiting)} for k, v in raw[:MAX_HEAP_ITEMS]]
+                obj = {"id": hid, "type": "instance", "className": type(val).__name__, "fields": fields}
+                if len(raw) > MAX_HEAP_ITEMS:
+                    obj["truncated"] = True
+                heap[hid] = obj
+            else:
+                heap[hid] = {"id": hid, "type": "other", "typeName": type(val).__name__, "repr": fmt(val)}
+        finally:
+            visiting.remove(hid)
         return {"kind": "ref", "id": hid}
 
 

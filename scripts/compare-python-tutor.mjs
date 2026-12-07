@@ -1,7 +1,3 @@
-// Compares VisualCode's raw Python heap & frame trace (tracer.py on Pyodide)
-// against live Python Tutor (pythontutor.com) across 5 snippets.
-// Run: node scripts/compare-python-tutor.mjs
-
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -87,12 +83,6 @@ async function fetchPythonTutor(code) {
   return data.trace;
 }
 
-/**
- * Converts Python Tutor's pre-execution events into VisualCode's post-step trace alignment:
- * - PT `step_line` at L before executing L corresponds to VC's event at L whose state is captured at PT[i+1].
- * - PT `call` corresponds to VC's `call` (state at PT[i+1] right after entering).
- * - PT `return` of depth > 0 matches the caller's `resume` at PT[i+1] (except top-level `<module>` exit).
- */
 function ptToPostSteps(ptTrace) {
   const out = [];
   const callSiteStack = [];
@@ -173,7 +163,6 @@ function compareValues(vcVal, ptVal, vcHeap, ptHeap, vcToPt, ptToVc, ctx, mismat
     }
     return;
   }
-  // Reference isomorphism across the whole trace (verifies stable IDs & aliasing)
   const vcId = vcVal.id;
   const ptId = ptVal.id;
   const mappedPt = vcToPt.get(vcId);
@@ -240,10 +229,7 @@ function compareValues(vcVal, ptVal, vcHeap, ptHeap, vcToPt, ptToVc, ctx, mismat
       }
     }
   } else if (vcObj.type === "function" && ptTag === "FUNCTION") {
-    // Function signature names match up to whitespace/defaults
-    const vcFn = vcObj.name.split("(")[0];
-    const ptFn = String(ptObj[1]).split("(")[0];
-    if (vcFn !== ptFn) mismatches.push(`${ctx}->fn: ${vcFn} vs ${ptFn}`);
+    if (vcObj.name !== String(ptObj[1])) mismatches.push(`${ctx}->fn: ${vcObj.name} vs ${String(ptObj[1])}`);
   } else if (vcObj.type === "class" && ptTag === "CLASS") {
     if (vcObj.name !== ptObj[1]) mismatches.push(`${ctx}->class: ${vcObj.name} vs ${ptObj[1]}`);
   } else {
