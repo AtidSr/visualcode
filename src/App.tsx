@@ -28,7 +28,7 @@ export function App() {
   const latest = useRef(0);
   const stage = useRef<HTMLElement>(null);
   const detected = detectLanguage(code);
-  const local = detected === "Python" || detected === "JavaScript" ? detected : null;
+  const local = detected !== "other" ? detected : null;
 
   useEffect(() => {
     document.documentElement.dataset.style = siteStyle;
@@ -137,7 +137,7 @@ export function App() {
             value={code}
             onChange={(e) => setCode(e.target.value)}
             onKeyDown={onEditorKey}
-            placeholder={"Paste a function or a short program in any language…\n\nPython, JavaScript, Java, C++, Go, Rust, SQL, you name it."}
+            placeholder={"Paste a function or a short program in any language…\n\nPython, JavaScript, TypeScript, Java, C++, Go, Rust, SQL, you name it."}
             spellCheck={false}
             aria-label="Code to explain"
           />
@@ -160,8 +160,9 @@ export function App() {
           {detected === null && code.trim() && (
             <p className="run-as">
               No API key? Run it as{" "}
-              <button className="link" onClick={() => void run("Python")} disabled={loading}>Python</button> or{" "}
-              <button className="link" onClick={() => void run("JavaScript")} disabled={loading}>JavaScript</button>
+              <button className="link" onClick={() => void run("Python")} disabled={loading}>Python</button>,{" "}
+              <button className="link" onClick={() => void run("JavaScript")} disabled={loading}>JavaScript</button> or{" "}
+              <button className="link" onClick={() => void run("TypeScript")} disabled={loading}>TypeScript</button>
             </p>
           )}
           <div className="examples">
@@ -223,7 +224,7 @@ function EmptyState() {
   return (
     <div className="card empty">
       <h1>See how code thinks.</h1>
-      <p className="lede">Paste code and watch it run one line at a time, in plain-English pseudocode, with every variable change. Python and JavaScript run right in your browser with no API key. Claude can explain any other language.</p>
+      <p className="lede">Paste code and watch it run one line at a time, in plain-English pseudocode, with every variable change. Python, JavaScript, and TypeScript run right in your browser with no API key. Claude can explain any other language.</p>
       <ol className="how">
         <li><span>1</span>Paste code in any language</li>
         <li><span>2</span>Read it as simple pseudocode</li>

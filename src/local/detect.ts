@@ -20,8 +20,6 @@ const OTHER = [
   /^\s*\$\w+\s*=/m,
   /\bConsole\.Write/,
   /^\s*using\s+System/m,
-  /^\s*(interface|type)\s+\w+\s*[={<]/m,
-  /:\s*(number|string|boolean)\b/,
   /^\s*end\s*$/m,
   /^\s*puts\s/m,
   /^\s*SELECT\b/im,
@@ -48,10 +46,23 @@ const JAVASCRIPT = [
   /\b(null|undefined|true|false)\b/,
 ];
 
+const TYPESCRIPT = [
+  /^\s*(export\s+)?(interface|type)\s+\w+(\s*<[^>]+>)?\s*[={]/m,
+  /^\s*(export\s+)?enum\s+\w+\s*\{/m,
+  /:\s*(number|string|boolean|void|never|unknown|any)\b(\[\])?/,
+  /\)\s*:\s*\w+(\s*<[^>]+>)?(\[\])?\s*(\{|=>)/,
+  /:\s*(Array|Record|Map|Set|Partial|Readonly|Promise)\s*</,
+  /\b(const|let|var)\s+\w+\s*:\s*[A-Za-z_$][\w$<>\[\]\s|&?]*=/,
+  /^\s*(public|private|protected|readonly)\s+\w+\s*[:;=]/m,
+  /\bas\s+(const|number|string|boolean|unknown|any|never|\w+\[\])\b/,
+];
+
 export function detectLanguage(code: string): Detected {
   if (!code.trim() || OTHER.some((re) => re.test(code))) return code.trim() ? "other" : null;
   const python = PYTHON.filter((re) => re.test(code)).length;
   const javascript = JAVASCRIPT.filter((re) => re.test(code)).length;
+  const typescript = TYPESCRIPT.filter((re) => re.test(code)).length;
+  if (typescript > python && (python === 0 || (typescript >= 2 && javascript > 0))) return "TypeScript";
   if (python > javascript && (python >= 2 || javascript === 0)) return "Python";
   if (javascript > python && (javascript >= 2 || python === 0)) return "JavaScript";
   return null;

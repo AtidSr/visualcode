@@ -13,7 +13,11 @@ describe("detectLanguage", () => {
     ['console.log("hi")', "JavaScript"],
     ["const add = (a, b) => a + b;", "JavaScript"],
     ['#include <stdio.h>\nint main() { printf("hi"); }', "other"],
-    ["function add(a: number, b: number) { return a + b; }", "other"],
+    ["function add(a: number, b: number) { return a + b; }", "TypeScript"],
+    ["interface Node { val: number; next: Node | null; }\nconst head: Node = { val: 1, next: null };", "TypeScript"],
+    ["type Pair<T> = [T, T];\nconst swap = <T>(p: Pair<T>): Pair<T> => [p[1], p[0]];", "TypeScript"],
+    ["enum Dir { Up, Down }\nlet d: Dir = Dir.Up;", "TypeScript"],
+    ["def greet(name: str) -> str:\n    return f'hi {name}'", "Python"],
     ["x = 5", null],
     ["", null],
   ] as const)("%j is %s", (code, language) => {

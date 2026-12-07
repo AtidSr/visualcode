@@ -2,7 +2,7 @@ import type { RuntimeSnapshot, RuntimeValue, StepCounters } from "../heap";
 import type { Lesson, Step } from "../lesson";
 import type { Pseudo, PseudoLine, RawTrace, TraceEvent, Vars } from "./trace";
 
-export type LocalLanguage = "Python" | "JavaScript";
+export type LocalLanguage = "Python" | "JavaScript" | "TypeScript";
 
 export const MAX_STEPS = 200;
 

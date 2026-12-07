@@ -4,6 +4,7 @@ import { instrument } from "./javascript/instrument";
 import { jsPseudocode } from "./javascript/pseudocode";
 import type { PythonReply, PythonRequest } from "./python/worker";
 import { LIMITS, PythonResultSchema, type RawTrace } from "./trace";
+import { transpileTypeScript } from "./typescript/transpile";
 
 export type LocalOutcome = { kind: "ready"; lesson: Lesson } | { kind: "error"; message: string };
 
@@ -15,22 +16,24 @@ const TIMEOUT_MESSAGE = `Your code ran for ${RUN_TIMEOUT_MS / 1000} seconds with
 const EMPTY_MESSAGE = "There's nothing to run here. Add a line that does something, like a print or a function call.";
 
 export function runLocally(language: LocalLanguage, code: string, onProgress: (message: string) => void): Promise<LocalOutcome> {
-  return language === "Python" ? runPython(code, onProgress) : runJavaScript(code);
+  return language === "Python" ? runPython(code, onProgress) : runScript(language, code);
 }
 
 function toOutcome(lesson: Lesson): LocalOutcome {
   return lesson.steps.length ? { kind: "ready", lesson } : { kind: "error", message: EMPTY_MESSAGE };
 }
 
-async function runJavaScript(code: string): Promise<LocalOutcome> {
+async function runScript(language: "JavaScript" | "TypeScript", code: string): Promise<LocalOutcome> {
   let pseudo, program;
   try {
-    pseudo = jsPseudocode(code);
-    program = instrument(code);
+    const js = language === "TypeScript" ? transpileTypeScript(code) : code;
+    pseudo = jsPseudocode(js);
+    program = instrument(js);
   } catch (error) {
-    const where = (error as { loc?: { line: number } }).loc;
-    const detail = String((error as Error).message).replace(/\s*\(\d+:\d+\)$/, "");
-    return { kind: "error", message: `This doesn't look like valid JavaScript.${where ? ` Line ${where.line}:` : ""} ${detail}.` };
+    const where = error && typeof error === "object" && "loc" in error ? (error as { loc?: { line: number } }).loc : undefined;
+    const raw = error instanceof Error ? error.message : String(error);
+    const detail = raw.replace(/\s*\(\d+:\d+\)$/, "");
+    return { kind: "error", message: `This doesn't look like valid ${language}.${where ? ` Line ${where.line}:` : ""} ${detail}.` };
   }
   const worker = new Worker(new URL("./javascript/worker.ts", import.meta.url), { type: "module" });
   const trace = await new Promise<RawTrace | null>((resolve) => {
@@ -42,7 +45,7 @@ async function runJavaScript(code: string): Promise<LocalOutcome> {
     worker.postMessage({ code: program, limits: LIMITS });
   });
   worker.terminate();
-  return trace ? toOutcome(buildLesson("JavaScript", pseudo, trace)) : { kind: "error", message: TIMEOUT_MESSAGE };
+  return trace ? toOutcome(buildLesson(language, pseudo, trace)) : { kind: "error", message: TIMEOUT_MESSAGE };
 }
 
 /** One Python worker lives across runs, so Pyodide downloads and starts once. */

@@ -4,7 +4,7 @@
 
 Paste code and watch it run. VisualCode turns the code into plain-English pseudocode and traces the execution. You then step through it one line at a time. The current pseudocode line lights up, the variables table shows each value as it changes, and the output console fills in as the program prints.
 
-Python and JavaScript run right in your browser with no API key. For any other language, Claude reads the code, picks a small example input, and writes the trace.
+Python, JavaScript, and TypeScript run right in your browser with no API key. For any other language, Claude reads the code, picks a small example input, and writes the trace.
 
 Three examples (Python bubble sort, JavaScript recursion, Java binary search) are bundled and work without an API key.
 
@@ -19,14 +19,15 @@ npm run dev
 
 Open the URL Vite prints (usually http://localhost:5173).
 
-## No-AI mode: Python and JavaScript
+## No-AI mode: Python, JavaScript, and TypeScript
 
-Paste Python or JavaScript and press **Run it (no AI)**. Your code really runs in the browser, and every line it executes is recorded with its variables and printed output. The pseudocode comes from the code's syntax tree, so nothing is guessed.
+Paste Python, JavaScript, or TypeScript and press **Run it (no AI)**. Your code really runs in the browser, and every line it executes is recorded with its variables and printed output. The pseudocode comes from the code's syntax tree, so nothing is guessed.
 
 - **Python** runs on [Pyodide](https://pyodide.org) (Python 3.14 compiled to WebAssembly) in a Web Worker. The first run downloads about 12 MB of Pyodide files from the jsDelivr CDN, so it needs a network connection. After that the browser cache serves it and the worker stays loaded.
 - **JavaScript** is parsed with acorn, rewritten so every statement reports its step, and run in its own Web Worker.
+- **TypeScript** strips type syntax with sucrase while keeping original line numbers, then runs through the same acorn tracer and Web Worker.
 
-VisualCode picks the language from the code. When it can't tell (a one-liner like `x = 5` is valid in both), a small "Run it as Python or JavaScript" picker appears.
+VisualCode picks the language from the code. When it can't tell (a one-liner like `x = 5` is valid in both), a small "Run it as Python, JavaScript or TypeScript" picker appears.
 
 Limits:
 
@@ -37,7 +38,7 @@ Limits:
 - `async` functions and generators run, but their bodies aren't stepped through.
 - Steps follow statements. Several statements on one Python line share a step, and `else` / `catch` lines are never steps themselves.
 
-**Explain with AI** is still there for both languages if you want Claude's version instead.
+**Explain with AI** is still there for all three languages if you want Claude's version instead.
 
 ## Connect Claude
 
@@ -54,7 +55,7 @@ The key is read only by the server (`server/lesson-api.ts`, a Vite middleware at
 | --- | --- |
 | `→` / `←` | Next / previous step |
 | `Space` | Play / pause |
-| `Ctrl` + `Enter` | Run the code in the editor (no AI for Python and JavaScript, Claude for anything else) |
+| `Ctrl` + `Enter` | Run the code in the editor (no AI for Python, JavaScript, and TypeScript, Claude for anything else) |
 
 ## Scripts
 
