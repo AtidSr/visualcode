@@ -139,26 +139,40 @@ export function normalizeProjectEntries(
   return buildBundle(accepted, skippedCount, truncated, fallbackName);
 }
 
+/**
+ * Only entries worth keeping are decompressed: fflate's `filter` runs on each entry's header before inflating it,
+ * so a zip that still contains node_modules or .next never expands those into memory.
+ */
 export function readZipBytes(bytes: Uint8Array, fileName = "project.zip"): ProjectBundle {
-  const raw = unzipSync(bytes);
-  const decoder = new TextDecoder("utf-8", { fatal: false });
-  const accepted: Array<{ path: string; content: string }> = [];
   let skippedCount = 0;
   let truncated = false;
+  let kept = 0;
+  const raw = unzipSync(bytes, {
+    filter: (entry) => {
+      const rel = normalizeRelPath(entry.name);
+      if (!rel || entry.name.endsWith("/")) return false;
+      if (!isRelevantProjectFile(rel) || entry.originalSize > MAX_FILE_BYTES) {
+        skippedCount++;
+        return false;
+      }
+      if (kept >= MAX_PROJECT_FILES) {
+        skippedCount++;
+        truncated = true;
+        return false;
+      }
+      kept++;
+      return true;
+    },
+  });
 
+  const decoder = new TextDecoder("utf-8", { fatal: false });
+  const accepted: Array<{ path: string; content: string }> = [];
   for (const [entryPath, data] of Object.entries(raw)) {
-    const rel = normalizeRelPath(entryPath);
-    if (!rel || entryPath.endsWith("/")) continue;
-    if (!isRelevantProjectFile(rel) || data.byteLength > MAX_FILE_BYTES) {
+    if (data.byteLength > MAX_FILE_BYTES) {
       skippedCount++;
       continue;
     }
-    if (accepted.length >= MAX_PROJECT_FILES) {
-      skippedCount++;
-      truncated = true;
-      continue;
-    }
-    accepted.push({ path: rel, content: decoder.decode(data) });
+    accepted.push({ path: normalizeRelPath(entryPath), content: decoder.decode(data) });
   }
 
   return buildBundle(accepted, skippedCount, truncated, fileName);

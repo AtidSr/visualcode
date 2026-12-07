@@ -1,10 +1,11 @@
+import { strToU8, zipSync } from "fflate";
 import { describe, expect, it } from "vitest";
 import { buildLesson } from "../local/build-lesson";
 import { instrument } from "../local/javascript/instrument";
 import { jsPseudocode } from "../local/javascript/pseudocode";
 import { runInstrumented } from "../local/javascript/runtime";
 import { LIMITS } from "../local/trace";
-import { analyzeProject, buildFunctionTrace, buildRouteJourney, matchApiRoute, normalizeProjectEntries } from "./index";
+import { analyzeProject, buildFunctionTrace, buildRouteJourney, matchApiRoute, normalizeProjectEntries, readZipBytes } from "./index";
 
 function trace(files: Array<{ path: string; content: string }>, functionId: string) {
   const bundle = normalizeProjectEntries(files);
@@ -171,6 +172,35 @@ describe("generated sample values follow whole words in names", () => {
     expect(error).toBeUndefined();
     expect(vars.listItems).toContain("milk");
     expect(vars.isOpen).toBe("true");
+  });
+});
+
+describe("zip ingestion", () => {
+  it("never decompresses ignored folders, so a huge or broken node_modules entry can't stall loading", () => {
+    const name = "demo/node_modules/huge/index.js";
+    const zip = zipSync(
+      {
+        [name]: [new Uint8Array(4 * 1024 * 1024).fill(97), { level: 9 }],
+        "demo/src/app/page.tsx": strToU8("export default function Home() { return <main />; }"),
+      },
+      { mtime: new Date("2026-01-01") },
+    );
+    // The first entry's data starts after its 30-byte local header and name; garbling it makes inflating it throw.
+    const dataStart = 30 + name.length;
+    zip.fill(0xff, dataStart, dataStart + 16);
+
+    const bundle = readZipBytes(zip, "app.zip");
+    expect([...bundle.files.keys()]).toEqual(["src/app/page.tsx"]);
+    expect(bundle.skippedCount).toBe(1);
+  });
+
+  it("still marks the bundle truncated past the file limit", () => {
+    const entries: Record<string, Uint8Array> = {};
+    for (let i = 0; i < 2005; i++) entries[`src/lib/f${i}.ts`] = strToU8(`export const v${i} = ${i};`);
+    const bundle = readZipBytes(zipSync(entries));
+    expect(bundle.files.size).toBe(2000);
+    expect(bundle.truncated).toBe(true);
+    expect(bundle.skippedCount).toBe(5);
   });
 });
 
