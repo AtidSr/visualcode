@@ -1,5 +1,6 @@
 import * as acorn from "acorn";
 import { transform } from "sucrase";
+import type { FunctionKind, StateBinding } from "./types";
 
 export interface ParsedImportBinding {
   local: string;
@@ -37,6 +38,19 @@ export interface ParsedComponent {
   fetches: string[];
 }
 
+export interface ParsedFunction {
+  name: string;
+  line: number;
+  kind: FunctionKind;
+  parentComponent?: string;
+  params: string[];
+  isAsync: boolean;
+  isExported: boolean;
+  fetches: string[];
+  stateBindings: StateBinding[];
+  hasJsx: boolean;
+}
+
 export interface ParsedFile {
   path: string;
   directive: "client" | "server" | null;
@@ -45,8 +59,10 @@ export interface ParsedFile {
   exportAlls: ParsedExportAll[];
   defaultExportLocal: string | null;
   components: ParsedComponent[];
+  functions: ParsedFunction[];
   hooks: string[];
   fetches: string[];
+  apiSampleJson?: unknown;
   parseError?: string;
 }
 
@@ -70,7 +86,7 @@ export function isCodeFile(filePath: string): boolean {
   return CODE_EXTENSIONS.has(getExtension(filePath));
 }
 
-function toJs(filePath: string, source: string): string {
+export function toStrippedJs(filePath: string, source: string): string {
   const ext = getExtension(filePath);
   if (ext === ".tsx" || ext === ".jsx") {
     return transform(source, {
@@ -86,6 +102,146 @@ function toJs(filePath: string, source: string): string {
   } catch {
     return source;
   }
+}
+
+function unwrapFnNode(expr: unknown): AstNode | null {
+  if (!expr || typeof expr !== "object") return null;
+  const node = expr as AstNode;
+  if (node.type === "FunctionDeclaration" || node.type === "FunctionExpression" || node.type === "ArrowFunctionExpression") {
+    return node;
+  }
+  if (node.type === "CallExpression") {
+    const callee = memberPath(node.callee);
+    const args = Array.isArray(node.arguments) ? node.arguments : [];
+    if (callee && (callee.full === "useCallback" || callee.full === "React.useCallback")) {
+      return unwrapFnNode(args[0]);
+    }
+  }
+  return null;
+}
+
+function formatParamPattern(pat: unknown): string {
+  if (!pat || typeof pat !== "object") return "";
+  const p = pat as AstNode;
+  if (p.type === "Identifier" && typeof p.name === "string") return p.name;
+  if (p.type === "AssignmentPattern") return formatParamPattern(p.left);
+  if (p.type === "RestElement") return `...${formatParamPattern(p.argument) || "args"}`;
+  if (p.type === "ObjectPattern") {
+    const props = Array.isArray(p.properties) ? (p.properties as AstNode[]) : [];
+    const keys = props
+      .map((prop) => (prop.type === "RestElement" ? `...${formatParamPattern(prop.argument)}` : identOrLiteralName(prop.key)))
+      .filter((k): k is string => Boolean(k));
+    return keys.length > 0 ? `{ ${keys.join(", ")} }` : "{...}";
+  }
+  if (p.type === "ArrayPattern") return "[...]";
+  return "";
+}
+
+function paramNames(params: unknown): string[] {
+  if (!Array.isArray(params)) return [];
+  return params.map(formatParamPattern).filter(Boolean);
+}
+
+function evalStaticLiteral(
+  node: unknown,
+  locals: Map<string, unknown>,
+  seen: Set<string>,
+): { ok: true; value: unknown } | { ok: false } {
+  if (!node || typeof node !== "object") return { ok: false };
+  const n = node as AstNode;
+  if (n.type === "Literal") {
+    if (typeof n.value === "string" || typeof n.value === "number" || typeof n.value === "boolean" || n.value === null) {
+      return { ok: true, value: n.value };
+    }
+    return { ok: false };
+  }
+  if (n.type === "TemplateLiteral" && Array.isArray(n.expressions) && n.expressions.length === 0 && Array.isArray(n.quasis)) {
+    const head = n.quasis[0] as AstNode | undefined;
+    const val = head?.value as { cooked?: string; raw?: string } | undefined;
+    return { ok: true, value: val?.cooked ?? val?.raw ?? "" };
+  }
+  if (n.type === "UnaryExpression") {
+    const arg = evalStaticLiteral(n.argument, locals, seen);
+    if (!arg.ok) return { ok: false };
+    if (n.operator === "-" && typeof arg.value === "number") return { ok: true, value: -arg.value };
+    if (n.operator === "+" && typeof arg.value === "number") return { ok: true, value: +arg.value };
+    if (n.operator === "!") return { ok: true, value: !arg.value };
+    return { ok: false };
+  }
+  if (n.type === "Identifier" && typeof n.name === "string") {
+    if (!locals.has(n.name) || seen.has(n.name)) return { ok: false };
+    return { ok: true, value: locals.get(n.name) };
+  }
+  if (n.type === "ArrayExpression" && Array.isArray(n.elements)) {
+    const items: unknown[] = [];
+    for (const el of n.elements) {
+      if (!el) return { ok: false };
+      const res = evalStaticLiteral(el, locals, seen);
+      if (!res.ok) return { ok: false };
+      items.push(res.value);
+    }
+    return { ok: true, value: items };
+  }
+  if (n.type === "ObjectExpression" && Array.isArray(n.properties)) {
+    const obj: Record<string, unknown> = {};
+    for (const rawProp of n.properties as AstNode[]) {
+      if (rawProp.type !== "Property" || rawProp.computed) return { ok: false };
+      const key = identOrLiteralName(rawProp.key);
+      if (!key) return { ok: false };
+      const val = evalStaticLiteral(rawProp.value, locals, seen);
+      if (!val.ok) return { ok: false };
+      obj[key] = val.value;
+    }
+    return { ok: true, value: obj };
+  }
+  return { ok: false };
+}
+
+function collectStaticBindings(body: AstNode[], outerLocals: Map<string, unknown>): Map<string, unknown> {
+  const locals = new Map(outerLocals);
+  for (const stmt of body) {
+    if (stmt.type !== "VariableDeclaration" || !Array.isArray(stmt.declarations)) continue;
+    for (const decl of stmt.declarations as AstNode[]) {
+      const name = identOrLiteralName(decl.id);
+      if (!name || !decl.init) continue;
+      const val = evalStaticLiteral(decl.init, locals, new Set([name]));
+      if (val.ok) locals.set(name, val.value);
+    }
+  }
+  return locals;
+}
+
+function isJsonResponseCallee(callee: AstNode): boolean {
+  if (callee.type !== "MemberExpression" || callee.computed) return false;
+  if (identOrLiteralName(callee.property) !== "json") return false;
+  const obj = callee.object as AstNode | undefined;
+  if (!obj) return false;
+  const objPath = memberPath(obj);
+  if (objPath) {
+    return objPath.full === "Response" || objPath.full === "NextResponse" || objPath.root === "res";
+  }
+  return obj.type === "CallExpression" && memberPath(obj.callee)?.full === "res.status";
+}
+
+function extractApiSampleFromStatements(body: AstNode[], outerLocals: Map<string, unknown>): unknown {
+  const locals = collectStaticBindings(body, outerLocals);
+  for (const stmt of body) {
+    let found: unknown = undefined;
+    walkAst(stmt, (n) => {
+      if (found !== undefined || n.type !== "CallExpression") return;
+      const callee = n.callee as AstNode | undefined;
+      const args = Array.isArray(n.arguments) ? n.arguments : [];
+      if (!callee || args.length === 0 || !isJsonResponseCallee(callee)) return;
+      const res = evalStaticLiteral(args[0], locals, new Set());
+      if (res.ok) found = res.value;
+    });
+    if (found !== undefined) return found;
+  }
+  return undefined;
+}
+
+function isApiRouteFile(filePath: string): boolean {
+  return /(?:^|\/)route\.[jt]sx?$/i.test(filePath) || /(?:^|\/)pages\/api\//.test(filePath);
 }
 
 function walkAst(node: unknown, visit: (n: AstNode) => void): void {
@@ -277,15 +433,17 @@ export function parseProjectFile(filePath: string, source: string): ParsedFile {
     exportAlls: [],
     defaultExportLocal: null,
     components: [],
+    functions: [],
     hooks: [],
     fetches: [],
   };
 
   if (!isCodeFile(filePath)) return empty;
 
+  let js = "";
   let program: acorn.Program;
   try {
-    const js = toJs(filePath, source);
+    js = toStrippedJs(filePath, source);
     program = acorn.parse(js, { ecmaVersion: "latest", sourceType: "module", locations: true });
   } catch (err) {
     return {
@@ -455,30 +613,140 @@ export function parseProjectFile(filePath: string, source: string): ParsedFile {
   const ext = getExtension(filePath);
   const jsxExt = ext === ".tsx" || ext === ".jsx";
   const routeSpecial = isRouteSpecialStem(filePath);
+  const apiRouteFile = isApiRouteFile(filePath);
+  const topStatements = program.body.map((s) =>
+    (s.type === "ExportNamedDeclaration" || s.type === "ExportDefaultDeclaration") && s.declaration
+      ? (s.declaration as unknown as AstNode)
+      : (s as unknown as AstNode),
+  );
+  const moduleLocals = collectStaticBindings(topStatements, new Map());
+
   const components: ParsedComponent[] = [];
+  const functions: ParsedFunction[] = [];
 
   for (const cand of candidates) {
     const info = unwrapComponentExpr(cand.node);
+    const isExported = exportedLocals.has(cand.name);
     if (!info) continue;
     const signals = collectSignals(info.fnNode);
     const startsUpper = /^[A-Z]/.test(cand.name);
-    const qualifies =
+    const qualifiesAsComponent =
       signals.hasAnyJsx ||
       info.isWrapped ||
       info.isReactClass ||
-      (cand.isDefault && routeSpecial) ||
+      (!apiRouteFile && cand.isDefault && routeSpecial) ||
       (jsxExt && startsUpper && signals.returnsNull);
-    if (!qualifies) continue;
 
-    components.push({
+    if (qualifiesAsComponent) {
+      components.push({
+        name: cand.name,
+        line: cand.line,
+        isAsync: info.isAsync,
+        isExported,
+        jsxCalls: signals.jsxCalls,
+        hooks: signals.hooks,
+        fetches: signals.fetches,
+      });
+
+      const body = info.fnNode.body as AstNode | undefined;
+      if (body?.type === "BlockStatement" && Array.isArray(body.body)) {
+        const compStmts = body.body as AstNode[];
+        const compLocals = collectStaticBindings(compStmts, moduleLocals);
+        const stateBindings: StateBinding[] = [];
+        const rawHandlers: Array<{ name: string; line: number; fnNode: AstNode }> = [];
+
+        for (const innerStmt of compStmts) {
+          if (innerStmt.type === "FunctionDeclaration") {
+            const hName = identOrLiteralName(innerStmt.id);
+            if (hName) {
+              rawHandlers.push({ name: hName, line: innerStmt.loc?.start.line ?? 1, fnNode: innerStmt });
+            }
+          } else if (innerStmt.type === "VariableDeclaration" && Array.isArray(innerStmt.declarations)) {
+            for (const d of innerStmt.declarations as AstNode[]) {
+              const idNode = d.id as AstNode | undefined;
+              const initNode = d.init as AstNode | null | undefined;
+              if (idNode?.type === "ArrayPattern" && Array.isArray(idNode.elements) && initNode?.type === "CallExpression") {
+                const callee = memberPath(initNode.callee);
+                if (callee?.full === "useState" || callee?.full === "React.useState") {
+                  const elems = idNode.elements as AstNode[];
+                  const stateName = identOrLiteralName(elems[0]);
+                  const setterName = identOrLiteralName(elems[1]);
+                  if (stateName && setterName) {
+                    const initArg = Array.isArray(initNode.arguments) ? (initNode.arguments as AstNode[])[0] : undefined;
+                    const lit = evalStaticLiteral(initArg, compLocals, new Set([stateName]));
+                    stateBindings.push(
+                      lit.ok
+                        ? { stateName, setterName, initialLiteral: lit.value }
+                        : { stateName, setterName },
+                    );
+                  }
+                }
+              } else if (idNode?.type === "Identifier" && initNode) {
+                const hFn = unwrapFnNode(initNode);
+                const hName = identOrLiteralName(idNode);
+                if (hFn && hName) {
+                  rawHandlers.push({ name: hName, line: d.loc?.start.line ?? 1, fnNode: hFn });
+                }
+              }
+            }
+          }
+        }
+
+        for (const rh of rawHandlers) {
+          const sig = collectSignals(rh.fnNode);
+          functions.push({
+            name: rh.name,
+            line: rh.line,
+            kind: "handler",
+            parentComponent: cand.name,
+            params: paramNames(rh.fnNode.params),
+            isAsync: Boolean(rh.fnNode.async),
+            isExported: false,
+            fetches: sig.fetches,
+            stateBindings,
+            hasJsx: sig.hasAnyJsx,
+          });
+        }
+      }
+      continue;
+    }
+
+    const kind: FunctionKind = apiRouteFile
+      ? "api"
+      : /^use[A-Z]/.test(cand.name)
+        ? "hook"
+        : "helper";
+    functions.push({
       name: cand.name,
       line: cand.line,
+      kind,
+      params: paramNames(info.fnNode.params),
       isAsync: info.isAsync,
-      isExported: exportedLocals.has(cand.name),
-      jsxCalls: signals.jsxCalls,
-      hooks: signals.hooks,
+      isExported,
       fetches: signals.fetches,
+      stateBindings: [],
+      hasJsx: signals.hasAnyJsx,
     });
+  }
+
+  let apiSampleJson: unknown = undefined;
+  if (apiRouteFile) {
+    for (const stmt of topStatements) {
+      const directFn = unwrapFnNode(stmt);
+      if (directFn && (directFn.body as AstNode | undefined)?.type === "BlockStatement") {
+        apiSampleJson = extractApiSampleFromStatements((directFn.body as AstNode).body as AstNode[], moduleLocals);
+        if (apiSampleJson !== undefined) break;
+      } else if (stmt.type === "VariableDeclaration" && Array.isArray(stmt.declarations)) {
+        for (const d of stmt.declarations as AstNode[]) {
+          const fnNode = unwrapFnNode(d.init);
+          if (fnNode && (fnNode.body as AstNode | undefined)?.type === "BlockStatement") {
+            apiSampleJson = extractApiSampleFromStatements((fnNode.body as AstNode).body as AstNode[], moduleLocals);
+            if (apiSampleJson !== undefined) break;
+          }
+        }
+        if (apiSampleJson !== undefined) break;
+      }
+    }
   }
 
   const fileSignals = collectSignals(program);
@@ -491,7 +759,9 @@ export function parseProjectFile(filePath: string, source: string): ParsedFile {
     exportAlls,
     defaultExportLocal,
     components,
+    functions,
     hooks: fileSignals.hooks,
     fetches: fileSignals.fetches,
+    ...(apiSampleJson !== undefined ? { apiSampleJson } : {}),
   };
 }

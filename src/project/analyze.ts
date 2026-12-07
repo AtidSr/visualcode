@@ -10,6 +10,7 @@ import type {
   FileNode,
   FileRole,
   FrameworkKind,
+  FunctionNode,
   ProjectBundle,
   ProjectMap,
   RouteEntry,
@@ -304,9 +305,17 @@ export function analyzeProject(bundle: ProjectBundle): ProjectMap {
   const fileEnvs = computeFileEnvs(framework, routes, parsedMap, resolvedImports);
 
   const components: Record<string, ComponentNode> = {};
+  const functions: Record<string, FunctionNode> = {};
   const files: Record<string, FileNode> = {};
   const fileEdges: FileImportEdge[] = [];
   const externalPkgSet = new Set<string>();
+  const apiSamples: Record<string, unknown> = {};
+
+  for (const route of routes) {
+    if (route.kind !== "api") continue;
+    const sample = parsedMap.get(route.entryFile)?.apiSampleJson;
+    if (sample !== undefined) apiSamples[route.urlPath] = sample;
+  }
 
   let serverComponents = 0;
   let clientComponents = 0;
@@ -323,6 +332,33 @@ export function analyzeProject(bundle: ProjectBundle): ProjectMap {
       if (edge.kind === "external") {
         externalPkgSet.add(rootPackageName(edge.specifier));
       }
+    }
+
+    const functionIds: string[] = [];
+    const handlersByComp = new Map<string, string[]>();
+    for (const fn of parsed.functions) {
+      const parentCompId = fn.parentComponent ? `${filePath}#${fn.parentComponent}` : undefined;
+      const fnId = fn.parentComponent ? `${filePath}#${fn.parentComponent}.${fn.name}` : `${filePath}#${fn.name}`;
+      functionIds.push(fnId);
+      if (parentCompId) {
+        const list = handlersByComp.get(parentCompId) ?? [];
+        list.push(fnId);
+        handlersByComp.set(parentCompId, list);
+      }
+      functions[fnId] = {
+        id: fnId,
+        name: fn.name,
+        file: filePath,
+        line: fn.line,
+        kind: fn.kind,
+        ...(parentCompId ? { parentComponentId: parentCompId } : {}),
+        params: fn.params,
+        isAsync: fn.isAsync,
+        isExported: fn.isExported,
+        fetches: fn.fetches,
+        stateBindings: fn.stateBindings,
+        hasJsx: fn.hasJsx,
+      };
     }
 
     const componentIds: string[] = [];
@@ -354,6 +390,7 @@ export function analyzeProject(bundle: ProjectBundle): ProjectMap {
           importSourceMap,
           exportsByFile,
         ),
+        handlerIds: handlersByComp.get(id) ?? [],
       };
     }
 
@@ -367,6 +404,7 @@ export function analyzeProject(bundle: ProjectBundle): ProjectMap {
       isServerAction,
       imports,
       componentIds,
+      functionIds,
       hooks: parsed.hooks,
       fetches: parsed.fetches,
       ...(parsed.parseError ? { parseError: parsed.parseError } : {}),
@@ -378,8 +416,10 @@ export function analyzeProject(bundle: ProjectBundle): ProjectMap {
     framework,
     routes,
     components,
+    functions,
     files,
     fileEdges,
+    apiSamples,
     externalDeps: [...externalPkgSet].sort(),
     stats: {
       fileCount: parsedMap.size,

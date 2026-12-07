@@ -15,7 +15,8 @@ export {
   type GraphLayoutNode,
   type ImportGraphLayout,
 } from "./layout";
-export { parseProjectFile, type ParsedComponent, type ParsedFile } from "./parse";
+export { parseProjectFile, toStrippedJs, type ParsedComponent, type ParsedFile, type ParsedFunction } from "./parse";
+export { buildFunctionTrace, type TraceSnippetPlan } from "./trace-snippet";
 export { parseTsConfig, resolveModule, stripJsonComments, type ParsedTsConfig } from "./resolve";
 export { discoverRoutes } from "./routes";
 export type {
@@ -26,9 +27,12 @@ export type {
   FileNode,
   FileRole,
   FrameworkKind,
+  FunctionKind,
+  FunctionNode,
   ProjectBundle,
   ProjectMap,
   ProjectStats,
   RouteEntry,
   RouteSpecialFile,
+  StateBinding,
 } from "./types";

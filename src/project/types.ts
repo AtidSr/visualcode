@@ -4,6 +4,29 @@ export type ComponentEnv = "server" | "client" | "shared";
 
 export type FileRole = "route" | "layout" | "api" | "component" | "hook" | "lib" | "style" | "config";
 
+export type FunctionKind = "handler" | "api" | "helper" | "hook";
+
+export interface StateBinding {
+  stateName: string;
+  setterName: string;
+  initialLiteral?: unknown;
+}
+
+export interface FunctionNode {
+  id: string;
+  name: string;
+  file: string;
+  line: number;
+  kind: FunctionKind;
+  parentComponentId?: string;
+  params: string[];
+  isAsync: boolean;
+  isExported: boolean;
+  fetches: string[];
+  stateBindings: StateBinding[];
+  hasJsx: boolean;
+}
+
 export interface ProjectBundle {
   name: string;
   files: Map<string, string>;
@@ -47,6 +70,7 @@ export interface ComponentNode {
   hooks: string[];
   fetches: string[];
   renders: ComponentRenderEdge[];
+  handlerIds: string[];
 }
 
 export interface FileImportEdge {
@@ -65,6 +89,7 @@ export interface FileNode {
   isServerAction: boolean;
   imports: FileImportEdge[];
   componentIds: string[];
+  functionIds: string[];
   hooks: string[];
   fetches: string[];
   parseError?: string;
@@ -85,8 +110,10 @@ export interface ProjectMap {
   framework: FrameworkKind;
   routes: RouteEntry[];
   components: Record<string, ComponentNode>;
+  functions: Record<string, FunctionNode>;
   files: Record<string, FileNode>;
   fileEdges: FileImportEdge[];
+  apiSamples: Record<string, unknown>;
   externalDeps: string[];
   stats: ProjectStats;
 }
