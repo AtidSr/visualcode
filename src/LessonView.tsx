@@ -1,6 +1,7 @@
 import { useEffect, useReducer, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { Lesson, Step } from "./lesson";
 import { initialPlayback, playback, type PlaybackAction } from "./playback";
+import { SceneView } from "./scene/SceneView";
 
 const SPEEDS = [0.5, 1, 2, 4] as const;
 const BASE_DELAY_MS = 1600;
@@ -74,6 +75,8 @@ export function LessonView({ lesson }: { lesson: Lesson }) {
           dispatch={dispatch}
         />
       </div>
+
+      {current.state && <SceneView lesson={lesson} stepIndex={state.step} speed={speed} />}
 
       <div className="panels">
         <Pseudocode lesson={lesson} line={current.line} />

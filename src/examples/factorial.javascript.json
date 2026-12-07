@@ -35,7 +35,25 @@
       "line": 5,
       "explain": "The program starts by calling factorial(4). It needs the answer before it can print.",
       "vars": [],
-      "output": null
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "<global>",
+            "isGlobal": true,
+            "locals": []
+          }
+        ],
+        "heap": {}
+      },
+      "counters": {
+        "steps": 1,
+        "comparisons": 0,
+        "swaps": 0,
+        "calls": 0
+      },
+      "eventKind": "line"
     },
     {
       "line": 1,
@@ -52,7 +70,40 @@
           "changed": true
         }
       ],
-      "output": null
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "<global>",
+            "isGlobal": true,
+            "locals": []
+          },
+          {
+            "id": "f1",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "4"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {}
+      },
+      "counters": {
+        "steps": 2,
+        "comparisons": 0,
+        "swaps": 0,
+        "calls": 1
+      },
+      "eventKind": "call"
     },
     {
       "line": 2,
@@ -69,7 +120,40 @@
           "changed": false
         }
       ],
-      "output": null
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "<global>",
+            "isGlobal": true,
+            "locals": []
+          },
+          {
+            "id": "f1",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "4"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {}
+      },
+      "counters": {
+        "steps": 3,
+        "comparisons": 1,
+        "swaps": 0,
+        "calls": 1
+      },
+      "eventKind": "line"
     },
     {
       "line": 1,
@@ -86,7 +170,55 @@
           "changed": true
         }
       ],
-      "output": null
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "<global>",
+            "isGlobal": true,
+            "locals": []
+          },
+          {
+            "id": "f1",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "4"
+                }
+              }
+            ]
+          },
+          {
+            "id": "f2",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "3"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {}
+      },
+      "counters": {
+        "steps": 4,
+        "comparisons": 1,
+        "swaps": 0,
+        "calls": 2
+      },
+      "eventKind": "call"
     },
     {
       "line": 2,
@@ -103,7 +235,55 @@
           "changed": false
         }
       ],
-      "output": null
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "<global>",
+            "isGlobal": true,
+            "locals": []
+          },
+          {
+            "id": "f1",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "4"
+                }
+              }
+            ]
+          },
+          {
+            "id": "f2",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "3"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {}
+      },
+      "counters": {
+        "steps": 5,
+        "comparisons": 2,
+        "swaps": 0,
+        "calls": 2
+      },
+      "eventKind": "line"
     },
     {
       "line": 1,
@@ -120,7 +300,70 @@
           "changed": true
         }
       ],
-      "output": null
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "<global>",
+            "isGlobal": true,
+            "locals": []
+          },
+          {
+            "id": "f1",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "4"
+                }
+              }
+            ]
+          },
+          {
+            "id": "f2",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "3"
+                }
+              }
+            ]
+          },
+          {
+            "id": "f3",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "2"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {}
+      },
+      "counters": {
+        "steps": 6,
+        "comparisons": 2,
+        "swaps": 0,
+        "calls": 3
+      },
+      "eventKind": "call"
     },
     {
       "line": 2,
@@ -137,7 +380,70 @@
           "changed": false
         }
       ],
-      "output": null
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "<global>",
+            "isGlobal": true,
+            "locals": []
+          },
+          {
+            "id": "f1",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "4"
+                }
+              }
+            ]
+          },
+          {
+            "id": "f2",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "3"
+                }
+              }
+            ]
+          },
+          {
+            "id": "f3",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "2"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {}
+      },
+      "counters": {
+        "steps": 7,
+        "comparisons": 3,
+        "swaps": 0,
+        "calls": 3
+      },
+      "eventKind": "line"
     },
     {
       "line": 1,
@@ -154,7 +460,85 @@
           "changed": true
         }
       ],
-      "output": null
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "<global>",
+            "isGlobal": true,
+            "locals": []
+          },
+          {
+            "id": "f1",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "4"
+                }
+              }
+            ]
+          },
+          {
+            "id": "f2",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "3"
+                }
+              }
+            ]
+          },
+          {
+            "id": "f3",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "2"
+                }
+              }
+            ]
+          },
+          {
+            "id": "f4",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "1"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {}
+      },
+      "counters": {
+        "steps": 8,
+        "comparisons": 3,
+        "swaps": 0,
+        "calls": 4
+      },
+      "eventKind": "call"
     },
     {
       "line": 2,
@@ -171,7 +555,85 @@
           "changed": false
         }
       ],
-      "output": null
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "<global>",
+            "isGlobal": true,
+            "locals": []
+          },
+          {
+            "id": "f1",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "4"
+                }
+              }
+            ]
+          },
+          {
+            "id": "f2",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "3"
+                }
+              }
+            ]
+          },
+          {
+            "id": "f3",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "2"
+                }
+              }
+            ]
+          },
+          {
+            "id": "f4",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "1"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {}
+      },
+      "counters": {
+        "steps": 9,
+        "comparisons": 4,
+        "swaps": 0,
+        "calls": 4
+      },
+      "eventKind": "line"
     },
     {
       "line": 3,
@@ -193,7 +655,90 @@
           "changed": true
         }
       ],
-      "output": null
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "<global>",
+            "isGlobal": true,
+            "locals": []
+          },
+          {
+            "id": "f1",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "4"
+                }
+              }
+            ]
+          },
+          {
+            "id": "f2",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "3"
+                }
+              }
+            ]
+          },
+          {
+            "id": "f3",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "2"
+                }
+              }
+            ]
+          },
+          {
+            "id": "f4",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "1"
+                }
+              }
+            ],
+            "returnValue": {
+              "kind": "primitive",
+              "type": "number",
+              "value": "1"
+            }
+          }
+        ],
+        "heap": {}
+      },
+      "counters": {
+        "steps": 10,
+        "comparisons": 4,
+        "swaps": 0,
+        "calls": 4
+      },
+      "eventKind": "line"
     },
     {
       "line": 4,
@@ -215,7 +760,75 @@
           "changed": true
         }
       ],
-      "output": null
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "<global>",
+            "isGlobal": true,
+            "locals": []
+          },
+          {
+            "id": "f1",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "4"
+                }
+              }
+            ]
+          },
+          {
+            "id": "f2",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "3"
+                }
+              }
+            ]
+          },
+          {
+            "id": "f3",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "2"
+                }
+              }
+            ],
+            "returnValue": {
+              "kind": "primitive",
+              "type": "number",
+              "value": "2"
+            }
+          }
+        ],
+        "heap": {}
+      },
+      "counters": {
+        "steps": 11,
+        "comparisons": 4,
+        "swaps": 0,
+        "calls": 4
+      },
+      "eventKind": "resume"
     },
     {
       "line": 4,
@@ -237,7 +850,60 @@
           "changed": true
         }
       ],
-      "output": null
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "<global>",
+            "isGlobal": true,
+            "locals": []
+          },
+          {
+            "id": "f1",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "4"
+                }
+              }
+            ]
+          },
+          {
+            "id": "f2",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "3"
+                }
+              }
+            ],
+            "returnValue": {
+              "kind": "primitive",
+              "type": "number",
+              "value": "6"
+            }
+          }
+        ],
+        "heap": {}
+      },
+      "counters": {
+        "steps": 12,
+        "comparisons": 4,
+        "swaps": 0,
+        "calls": 4
+      },
+      "eventKind": "resume"
     },
     {
       "line": 4,
@@ -259,7 +925,45 @@
           "changed": true
         }
       ],
-      "output": null
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "<global>",
+            "isGlobal": true,
+            "locals": []
+          },
+          {
+            "id": "f1",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "4"
+                }
+              }
+            ],
+            "returnValue": {
+              "kind": "primitive",
+              "type": "number",
+              "value": "24"
+            }
+          }
+        ],
+        "heap": {}
+      },
+      "counters": {
+        "steps": 13,
+        "comparisons": 4,
+        "swaps": 0,
+        "calls": 4
+      },
+      "eventKind": "resume"
     },
     {
       "line": 5,
@@ -271,7 +975,34 @@
           "changed": true
         }
       ],
-      "output": "24"
+      "output": "24",
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "<global>",
+            "isGlobal": true,
+            "locals": [
+              {
+                "name": "result",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "24"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {}
+      },
+      "counters": {
+        "steps": 14,
+        "comparisons": 4,
+        "swaps": 0,
+        "calls": 4
+      },
+      "eventKind": "resume"
     }
   ]
 }

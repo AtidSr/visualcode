@@ -44,13 +44,31 @@
       "indent": 0
     }
   ],
-  "input": "items = [5, 2, 4, 1]",
+  "input": "items = [1, 2, 4, 5]",
   "steps": [
     {
       "line": 8,
       "explain": "The program starts at the bottom: it calls bubble_sort with the list [5, 2, 4, 1].",
       "vars": [],
-      "output": null
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "<module>",
+            "isGlobal": true,
+            "locals": []
+          }
+        ],
+        "heap": {}
+      },
+      "counters": {
+        "steps": 1,
+        "comparisons": 0,
+        "swaps": 0,
+        "calls": 0
+      },
+      "eventKind": "line"
     },
     {
       "line": 1,
@@ -62,7 +80,66 @@
           "changed": true
         }
       ],
-      "output": null
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "<module>",
+            "isGlobal": true,
+            "locals": []
+          },
+          {
+            "id": "f1",
+            "name": "bubble_sort",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "items",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {
+          "1": {
+            "id": "1",
+            "type": "list",
+            "items": [
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "5"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "2"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "4"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "1"
+              }
+            ]
+          }
+        }
+      },
+      "counters": {
+        "steps": 2,
+        "comparisons": 0,
+        "swaps": 0,
+        "calls": 1
+      },
+      "eventKind": "call"
     },
     {
       "line": 2,
@@ -79,7 +156,74 @@
           "changed": true
         }
       ],
-      "output": null
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "<module>",
+            "isGlobal": true,
+            "locals": []
+          },
+          {
+            "id": "f1",
+            "name": "bubble_sort",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "items",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              },
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "4"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {
+          "1": {
+            "id": "1",
+            "type": "list",
+            "items": [
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "5"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "2"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "4"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "1"
+              }
+            ]
+          }
+        }
+      },
+      "counters": {
+        "steps": 3,
+        "comparisons": 0,
+        "swaps": 0,
+        "calls": 1
+      },
+      "eventKind": "line"
     },
     {
       "line": 3,
@@ -101,7 +245,82 @@
           "changed": true
         }
       ],
-      "output": null
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "<module>",
+            "isGlobal": true,
+            "locals": []
+          },
+          {
+            "id": "f1",
+            "name": "bubble_sort",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "items",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              },
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "4"
+                }
+              },
+              {
+                "name": "i",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "0"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {
+          "1": {
+            "id": "1",
+            "type": "list",
+            "items": [
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "5"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "2"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "4"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "1"
+              }
+            ]
+          }
+        }
+      },
+      "counters": {
+        "steps": 4,
+        "comparisons": 0,
+        "swaps": 0,
+        "calls": 1
+      },
+      "eventKind": "line"
     },
     {
       "line": 4,
@@ -128,7 +347,90 @@
           "changed": true
         }
       ],
-      "output": null
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "<module>",
+            "isGlobal": true,
+            "locals": []
+          },
+          {
+            "id": "f1",
+            "name": "bubble_sort",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "items",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              },
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "4"
+                }
+              },
+              {
+                "name": "i",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "0"
+                }
+              },
+              {
+                "name": "j",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "0"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {
+          "1": {
+            "id": "1",
+            "type": "list",
+            "items": [
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "5"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "2"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "4"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "1"
+              }
+            ]
+          }
+        }
+      },
+      "counters": {
+        "steps": 5,
+        "comparisons": 0,
+        "swaps": 0,
+        "calls": 1
+      },
+      "eventKind": "line"
     },
     {
       "line": 5,
@@ -155,7 +457,90 @@
           "changed": false
         }
       ],
-      "output": null
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "<module>",
+            "isGlobal": true,
+            "locals": []
+          },
+          {
+            "id": "f1",
+            "name": "bubble_sort",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "items",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              },
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "4"
+                }
+              },
+              {
+                "name": "i",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "0"
+                }
+              },
+              {
+                "name": "j",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "0"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {
+          "1": {
+            "id": "1",
+            "type": "list",
+            "items": [
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "5"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "2"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "4"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "1"
+              }
+            ]
+          }
+        }
+      },
+      "counters": {
+        "steps": 6,
+        "comparisons": 1,
+        "swaps": 0,
+        "calls": 1
+      },
+      "eventKind": "line"
     },
     {
       "line": 6,
@@ -182,7 +567,90 @@
           "changed": false
         }
       ],
-      "output": null
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "<module>",
+            "isGlobal": true,
+            "locals": []
+          },
+          {
+            "id": "f1",
+            "name": "bubble_sort",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "items",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              },
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "4"
+                }
+              },
+              {
+                "name": "i",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "0"
+                }
+              },
+              {
+                "name": "j",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "0"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {
+          "1": {
+            "id": "1",
+            "type": "list",
+            "items": [
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "2"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "5"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "4"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "1"
+              }
+            ]
+          }
+        }
+      },
+      "counters": {
+        "steps": 7,
+        "comparisons": 1,
+        "swaps": 1,
+        "calls": 1
+      },
+      "eventKind": "line"
     },
     {
       "line": 4,
@@ -209,7 +677,90 @@
           "changed": true
         }
       ],
-      "output": null
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "<module>",
+            "isGlobal": true,
+            "locals": []
+          },
+          {
+            "id": "f1",
+            "name": "bubble_sort",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "items",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              },
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "4"
+                }
+              },
+              {
+                "name": "i",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "0"
+                }
+              },
+              {
+                "name": "j",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "1"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {
+          "1": {
+            "id": "1",
+            "type": "list",
+            "items": [
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "2"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "5"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "4"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "1"
+              }
+            ]
+          }
+        }
+      },
+      "counters": {
+        "steps": 8,
+        "comparisons": 1,
+        "swaps": 1,
+        "calls": 1
+      },
+      "eventKind": "line"
     },
     {
       "line": 5,
@@ -236,7 +787,90 @@
           "changed": false
         }
       ],
-      "output": null
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "<module>",
+            "isGlobal": true,
+            "locals": []
+          },
+          {
+            "id": "f1",
+            "name": "bubble_sort",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "items",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              },
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "4"
+                }
+              },
+              {
+                "name": "i",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "0"
+                }
+              },
+              {
+                "name": "j",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "1"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {
+          "1": {
+            "id": "1",
+            "type": "list",
+            "items": [
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "2"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "5"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "4"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "1"
+              }
+            ]
+          }
+        }
+      },
+      "counters": {
+        "steps": 9,
+        "comparisons": 2,
+        "swaps": 1,
+        "calls": 1
+      },
+      "eventKind": "line"
     },
     {
       "line": 6,
@@ -263,7 +897,90 @@
           "changed": false
         }
       ],
-      "output": null
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "<module>",
+            "isGlobal": true,
+            "locals": []
+          },
+          {
+            "id": "f1",
+            "name": "bubble_sort",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "items",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              },
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "4"
+                }
+              },
+              {
+                "name": "i",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "0"
+                }
+              },
+              {
+                "name": "j",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "1"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {
+          "1": {
+            "id": "1",
+            "type": "list",
+            "items": [
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "2"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "4"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "5"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "1"
+              }
+            ]
+          }
+        }
+      },
+      "counters": {
+        "steps": 10,
+        "comparisons": 2,
+        "swaps": 2,
+        "calls": 1
+      },
+      "eventKind": "line"
     },
     {
       "line": 4,
@@ -290,7 +1007,90 @@
           "changed": true
         }
       ],
-      "output": null
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "<module>",
+            "isGlobal": true,
+            "locals": []
+          },
+          {
+            "id": "f1",
+            "name": "bubble_sort",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "items",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              },
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "4"
+                }
+              },
+              {
+                "name": "i",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "0"
+                }
+              },
+              {
+                "name": "j",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "2"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {
+          "1": {
+            "id": "1",
+            "type": "list",
+            "items": [
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "2"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "4"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "5"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "1"
+              }
+            ]
+          }
+        }
+      },
+      "counters": {
+        "steps": 11,
+        "comparisons": 2,
+        "swaps": 2,
+        "calls": 1
+      },
+      "eventKind": "line"
     },
     {
       "line": 5,
@@ -317,7 +1117,90 @@
           "changed": false
         }
       ],
-      "output": null
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "<module>",
+            "isGlobal": true,
+            "locals": []
+          },
+          {
+            "id": "f1",
+            "name": "bubble_sort",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "items",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              },
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "4"
+                }
+              },
+              {
+                "name": "i",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "0"
+                }
+              },
+              {
+                "name": "j",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "2"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {
+          "1": {
+            "id": "1",
+            "type": "list",
+            "items": [
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "2"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "4"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "5"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "1"
+              }
+            ]
+          }
+        }
+      },
+      "counters": {
+        "steps": 12,
+        "comparisons": 3,
+        "swaps": 2,
+        "calls": 1
+      },
+      "eventKind": "line"
     },
     {
       "line": 6,
@@ -344,7 +1227,90 @@
           "changed": false
         }
       ],
-      "output": null
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "<module>",
+            "isGlobal": true,
+            "locals": []
+          },
+          {
+            "id": "f1",
+            "name": "bubble_sort",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "items",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              },
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "4"
+                }
+              },
+              {
+                "name": "i",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "0"
+                }
+              },
+              {
+                "name": "j",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "2"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {
+          "1": {
+            "id": "1",
+            "type": "list",
+            "items": [
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "2"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "4"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "1"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "5"
+              }
+            ]
+          }
+        }
+      },
+      "counters": {
+        "steps": 13,
+        "comparisons": 3,
+        "swaps": 3,
+        "calls": 1
+      },
+      "eventKind": "line"
     },
     {
       "line": 3,
@@ -366,7 +1332,82 @@
           "changed": true
         }
       ],
-      "output": null
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "<module>",
+            "isGlobal": true,
+            "locals": []
+          },
+          {
+            "id": "f1",
+            "name": "bubble_sort",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "items",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              },
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "4"
+                }
+              },
+              {
+                "name": "i",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "1"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {
+          "1": {
+            "id": "1",
+            "type": "list",
+            "items": [
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "2"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "4"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "1"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "5"
+              }
+            ]
+          }
+        }
+      },
+      "counters": {
+        "steps": 14,
+        "comparisons": 3,
+        "swaps": 3,
+        "calls": 1
+      },
+      "eventKind": "line"
     },
     {
       "line": 4,
@@ -393,7 +1434,90 @@
           "changed": true
         }
       ],
-      "output": null
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "<module>",
+            "isGlobal": true,
+            "locals": []
+          },
+          {
+            "id": "f1",
+            "name": "bubble_sort",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "items",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              },
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "4"
+                }
+              },
+              {
+                "name": "i",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "1"
+                }
+              },
+              {
+                "name": "j",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "0"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {
+          "1": {
+            "id": "1",
+            "type": "list",
+            "items": [
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "2"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "4"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "1"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "5"
+              }
+            ]
+          }
+        }
+      },
+      "counters": {
+        "steps": 15,
+        "comparisons": 3,
+        "swaps": 3,
+        "calls": 1
+      },
+      "eventKind": "line"
     },
     {
       "line": 5,
@@ -420,7 +1544,90 @@
           "changed": false
         }
       ],
-      "output": null
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "<module>",
+            "isGlobal": true,
+            "locals": []
+          },
+          {
+            "id": "f1",
+            "name": "bubble_sort",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "items",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              },
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "4"
+                }
+              },
+              {
+                "name": "i",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "1"
+                }
+              },
+              {
+                "name": "j",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "0"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {
+          "1": {
+            "id": "1",
+            "type": "list",
+            "items": [
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "2"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "4"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "1"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "5"
+              }
+            ]
+          }
+        }
+      },
+      "counters": {
+        "steps": 16,
+        "comparisons": 4,
+        "swaps": 3,
+        "calls": 1
+      },
+      "eventKind": "line"
     },
     {
       "line": 4,
@@ -447,7 +1654,90 @@
           "changed": true
         }
       ],
-      "output": null
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "<module>",
+            "isGlobal": true,
+            "locals": []
+          },
+          {
+            "id": "f1",
+            "name": "bubble_sort",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "items",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              },
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "4"
+                }
+              },
+              {
+                "name": "i",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "1"
+                }
+              },
+              {
+                "name": "j",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "1"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {
+          "1": {
+            "id": "1",
+            "type": "list",
+            "items": [
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "2"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "4"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "1"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "5"
+              }
+            ]
+          }
+        }
+      },
+      "counters": {
+        "steps": 17,
+        "comparisons": 4,
+        "swaps": 3,
+        "calls": 1
+      },
+      "eventKind": "line"
     },
     {
       "line": 5,
@@ -474,7 +1764,90 @@
           "changed": false
         }
       ],
-      "output": null
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "<module>",
+            "isGlobal": true,
+            "locals": []
+          },
+          {
+            "id": "f1",
+            "name": "bubble_sort",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "items",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              },
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "4"
+                }
+              },
+              {
+                "name": "i",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "1"
+                }
+              },
+              {
+                "name": "j",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "1"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {
+          "1": {
+            "id": "1",
+            "type": "list",
+            "items": [
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "2"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "4"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "1"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "5"
+              }
+            ]
+          }
+        }
+      },
+      "counters": {
+        "steps": 18,
+        "comparisons": 5,
+        "swaps": 3,
+        "calls": 1
+      },
+      "eventKind": "line"
     },
     {
       "line": 6,
@@ -501,7 +1874,90 @@
           "changed": false
         }
       ],
-      "output": null
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "<module>",
+            "isGlobal": true,
+            "locals": []
+          },
+          {
+            "id": "f1",
+            "name": "bubble_sort",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "items",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              },
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "4"
+                }
+              },
+              {
+                "name": "i",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "1"
+                }
+              },
+              {
+                "name": "j",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "1"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {
+          "1": {
+            "id": "1",
+            "type": "list",
+            "items": [
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "2"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "1"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "4"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "5"
+              }
+            ]
+          }
+        }
+      },
+      "counters": {
+        "steps": 19,
+        "comparisons": 5,
+        "swaps": 4,
+        "calls": 1
+      },
+      "eventKind": "line"
     },
     {
       "line": 3,
@@ -523,7 +1979,82 @@
           "changed": true
         }
       ],
-      "output": null
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "<module>",
+            "isGlobal": true,
+            "locals": []
+          },
+          {
+            "id": "f1",
+            "name": "bubble_sort",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "items",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              },
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "4"
+                }
+              },
+              {
+                "name": "i",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "2"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {
+          "1": {
+            "id": "1",
+            "type": "list",
+            "items": [
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "2"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "1"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "4"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "5"
+              }
+            ]
+          }
+        }
+      },
+      "counters": {
+        "steps": 20,
+        "comparisons": 5,
+        "swaps": 4,
+        "calls": 1
+      },
+      "eventKind": "line"
     },
     {
       "line": 4,
@@ -550,7 +2081,90 @@
           "changed": true
         }
       ],
-      "output": null
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "<module>",
+            "isGlobal": true,
+            "locals": []
+          },
+          {
+            "id": "f1",
+            "name": "bubble_sort",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "items",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              },
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "4"
+                }
+              },
+              {
+                "name": "i",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "2"
+                }
+              },
+              {
+                "name": "j",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "0"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {
+          "1": {
+            "id": "1",
+            "type": "list",
+            "items": [
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "2"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "1"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "4"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "5"
+              }
+            ]
+          }
+        }
+      },
+      "counters": {
+        "steps": 21,
+        "comparisons": 5,
+        "swaps": 4,
+        "calls": 1
+      },
+      "eventKind": "line"
     },
     {
       "line": 5,
@@ -577,7 +2191,90 @@
           "changed": false
         }
       ],
-      "output": null
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "<module>",
+            "isGlobal": true,
+            "locals": []
+          },
+          {
+            "id": "f1",
+            "name": "bubble_sort",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "items",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              },
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "4"
+                }
+              },
+              {
+                "name": "i",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "2"
+                }
+              },
+              {
+                "name": "j",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "0"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {
+          "1": {
+            "id": "1",
+            "type": "list",
+            "items": [
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "2"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "1"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "4"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "5"
+              }
+            ]
+          }
+        }
+      },
+      "counters": {
+        "steps": 22,
+        "comparisons": 6,
+        "swaps": 4,
+        "calls": 1
+      },
+      "eventKind": "line"
     },
     {
       "line": 6,
@@ -604,7 +2301,90 @@
           "changed": false
         }
       ],
-      "output": null
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "<module>",
+            "isGlobal": true,
+            "locals": []
+          },
+          {
+            "id": "f1",
+            "name": "bubble_sort",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "items",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              },
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "4"
+                }
+              },
+              {
+                "name": "i",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "2"
+                }
+              },
+              {
+                "name": "j",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "0"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {
+          "1": {
+            "id": "1",
+            "type": "list",
+            "items": [
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "1"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "2"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "4"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "5"
+              }
+            ]
+          }
+        }
+      },
+      "counters": {
+        "steps": 23,
+        "comparisons": 6,
+        "swaps": 5,
+        "calls": 1
+      },
+      "eventKind": "line"
     },
     {
       "line": 7,
@@ -621,7 +2401,78 @@
           "changed": false
         }
       ],
-      "output": null
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "<module>",
+            "isGlobal": true,
+            "locals": []
+          },
+          {
+            "id": "f1",
+            "name": "bubble_sort",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "items",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              },
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "4"
+                }
+              }
+            ],
+            "returnValue": {
+              "kind": "ref",
+              "id": "1"
+            }
+          }
+        ],
+        "heap": {
+          "1": {
+            "id": "1",
+            "type": "list",
+            "items": [
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "1"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "2"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "4"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "5"
+              }
+            ]
+          }
+        }
+      },
+      "counters": {
+        "steps": 24,
+        "comparisons": 6,
+        "swaps": 5,
+        "calls": 1
+      },
+      "eventKind": "line"
     },
     {
       "line": 8,
@@ -633,7 +2484,60 @@
           "changed": true
         }
       ],
-      "output": "[1, 2, 4, 5]"
+      "output": "[1, 2, 4, 5]",
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "<module>",
+            "isGlobal": true,
+            "locals": [
+              {
+                "name": "result",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {
+          "1": {
+            "id": "1",
+            "type": "list",
+            "items": [
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "1"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "2"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "4"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "5"
+              }
+            ]
+          }
+        }
+      },
+      "counters": {
+        "steps": 25,
+        "comparisons": 6,
+        "swaps": 5,
+        "calls": 1
+      },
+      "eventKind": "resume"
     }
   ]
 }

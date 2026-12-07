@@ -17,4 +17,12 @@ describe.each(examples)("example $label", ({ lesson }) => {
     const { steps } = LessonSchema.parse(lesson);
     expect(steps.some((step) => step.output !== null)).toBe(true);
   });
+
+  it("includes raw runtime state and trace counters on every step", () => {
+    const { steps } = LessonSchema.parse(lesson);
+    for (const step of steps) {
+      expect(step.state).toBeDefined();
+      expect(step.counters).toBeDefined();
+    }
+  });
 });

@@ -86,7 +86,90 @@
           "changed": true
         }
       ],
-      "output": null
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "main",
+            "isGlobal": true,
+            "locals": [
+              {
+                "name": "nums",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {
+          "1": {
+            "id": "1",
+            "type": "array",
+            "items": [
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "2"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "5"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "8"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "12"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "16"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "23"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "38"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "56"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "72"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "91"
+              }
+            ]
+          }
+        }
+      },
+      "counters": {
+        "steps": 1,
+        "comparisons": 0,
+        "swaps": 0,
+        "calls": 0
+      },
+      "eventKind": "line"
     },
     {
       "line": 14,
@@ -98,7 +181,90 @@
           "changed": false
         }
       ],
-      "output": null
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "main",
+            "isGlobal": true,
+            "locals": [
+              {
+                "name": "nums",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {
+          "1": {
+            "id": "1",
+            "type": "array",
+            "items": [
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "2"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "5"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "8"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "12"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "16"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "23"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "38"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "56"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "72"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "91"
+              }
+            ]
+          }
+        }
+      },
+      "counters": {
+        "steps": 2,
+        "comparisons": 0,
+        "swaps": 0,
+        "calls": 0
+      },
+      "eventKind": "line"
     },
     {
       "line": 1,
@@ -115,7 +281,112 @@
           "changed": true
         }
       ],
-      "output": null
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "main",
+            "isGlobal": true,
+            "locals": [
+              {
+                "name": "nums",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              }
+            ]
+          },
+          {
+            "id": "f1",
+            "name": "binarySearch",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "arr",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              },
+              {
+                "name": "target",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "23"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {
+          "1": {
+            "id": "1",
+            "type": "array",
+            "items": [
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "2"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "5"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "8"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "12"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "16"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "23"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "38"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "56"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "72"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "91"
+              }
+            ]
+          }
+        }
+      },
+      "counters": {
+        "steps": 3,
+        "comparisons": 0,
+        "swaps": 0,
+        "calls": 1
+      },
+      "eventKind": "call"
     },
     {
       "line": 2,
@@ -137,7 +408,120 @@
           "changed": true
         }
       ],
-      "output": null
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "main",
+            "isGlobal": true,
+            "locals": [
+              {
+                "name": "nums",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              }
+            ]
+          },
+          {
+            "id": "f1",
+            "name": "binarySearch",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "arr",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              },
+              {
+                "name": "target",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "23"
+                }
+              },
+              {
+                "name": "low",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "0"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {
+          "1": {
+            "id": "1",
+            "type": "array",
+            "items": [
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "2"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "5"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "8"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "12"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "16"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "23"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "38"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "56"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "72"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "91"
+              }
+            ]
+          }
+        }
+      },
+      "counters": {
+        "steps": 4,
+        "comparisons": 0,
+        "swaps": 0,
+        "calls": 1
+      },
+      "eventKind": "line"
     },
     {
       "line": 3,
@@ -164,7 +548,128 @@
           "changed": true
         }
       ],
-      "output": null
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "main",
+            "isGlobal": true,
+            "locals": [
+              {
+                "name": "nums",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              }
+            ]
+          },
+          {
+            "id": "f1",
+            "name": "binarySearch",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "arr",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              },
+              {
+                "name": "target",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "23"
+                }
+              },
+              {
+                "name": "low",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "0"
+                }
+              },
+              {
+                "name": "high",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "9"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {
+          "1": {
+            "id": "1",
+            "type": "array",
+            "items": [
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "2"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "5"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "8"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "12"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "16"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "23"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "38"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "56"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "72"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "91"
+              }
+            ]
+          }
+        }
+      },
+      "counters": {
+        "steps": 5,
+        "comparisons": 0,
+        "swaps": 0,
+        "calls": 1
+      },
+      "eventKind": "line"
     },
     {
       "line": 4,
@@ -191,7 +696,128 @@
           "changed": false
         }
       ],
-      "output": null
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "main",
+            "isGlobal": true,
+            "locals": [
+              {
+                "name": "nums",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              }
+            ]
+          },
+          {
+            "id": "f1",
+            "name": "binarySearch",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "arr",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              },
+              {
+                "name": "target",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "23"
+                }
+              },
+              {
+                "name": "low",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "0"
+                }
+              },
+              {
+                "name": "high",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "9"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {
+          "1": {
+            "id": "1",
+            "type": "array",
+            "items": [
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "2"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "5"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "8"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "12"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "16"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "23"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "38"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "56"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "72"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "91"
+              }
+            ]
+          }
+        }
+      },
+      "counters": {
+        "steps": 6,
+        "comparisons": 1,
+        "swaps": 0,
+        "calls": 1
+      },
+      "eventKind": "line"
     },
     {
       "line": 5,
@@ -223,7 +849,136 @@
           "changed": true
         }
       ],
-      "output": null
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "main",
+            "isGlobal": true,
+            "locals": [
+              {
+                "name": "nums",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              }
+            ]
+          },
+          {
+            "id": "f1",
+            "name": "binarySearch",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "arr",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              },
+              {
+                "name": "target",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "23"
+                }
+              },
+              {
+                "name": "low",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "0"
+                }
+              },
+              {
+                "name": "high",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "9"
+                }
+              },
+              {
+                "name": "mid",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "4"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {
+          "1": {
+            "id": "1",
+            "type": "array",
+            "items": [
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "2"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "5"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "8"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "12"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "16"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "23"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "38"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "56"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "72"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "91"
+              }
+            ]
+          }
+        }
+      },
+      "counters": {
+        "steps": 7,
+        "comparisons": 1,
+        "swaps": 0,
+        "calls": 1
+      },
+      "eventKind": "line"
     },
     {
       "line": 6,
@@ -255,7 +1010,136 @@
           "changed": false
         }
       ],
-      "output": null
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "main",
+            "isGlobal": true,
+            "locals": [
+              {
+                "name": "nums",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              }
+            ]
+          },
+          {
+            "id": "f1",
+            "name": "binarySearch",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "arr",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              },
+              {
+                "name": "target",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "23"
+                }
+              },
+              {
+                "name": "low",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "0"
+                }
+              },
+              {
+                "name": "high",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "9"
+                }
+              },
+              {
+                "name": "mid",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "4"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {
+          "1": {
+            "id": "1",
+            "type": "array",
+            "items": [
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "2"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "5"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "8"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "12"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "16"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "23"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "38"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "56"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "72"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "91"
+              }
+            ]
+          }
+        }
+      },
+      "counters": {
+        "steps": 8,
+        "comparisons": 2,
+        "swaps": 0,
+        "calls": 1
+      },
+      "eventKind": "line"
     },
     {
       "line": 8,
@@ -287,7 +1171,136 @@
           "changed": false
         }
       ],
-      "output": null
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "main",
+            "isGlobal": true,
+            "locals": [
+              {
+                "name": "nums",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              }
+            ]
+          },
+          {
+            "id": "f1",
+            "name": "binarySearch",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "arr",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              },
+              {
+                "name": "target",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "23"
+                }
+              },
+              {
+                "name": "low",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "0"
+                }
+              },
+              {
+                "name": "high",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "9"
+                }
+              },
+              {
+                "name": "mid",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "4"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {
+          "1": {
+            "id": "1",
+            "type": "array",
+            "items": [
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "2"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "5"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "8"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "12"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "16"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "23"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "38"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "56"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "72"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "91"
+              }
+            ]
+          }
+        }
+      },
+      "counters": {
+        "steps": 9,
+        "comparisons": 3,
+        "swaps": 0,
+        "calls": 1
+      },
+      "eventKind": "line"
     },
     {
       "line": 9,
@@ -319,7 +1332,136 @@
           "changed": false
         }
       ],
-      "output": null
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "main",
+            "isGlobal": true,
+            "locals": [
+              {
+                "name": "nums",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              }
+            ]
+          },
+          {
+            "id": "f1",
+            "name": "binarySearch",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "arr",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              },
+              {
+                "name": "target",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "23"
+                }
+              },
+              {
+                "name": "low",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "5"
+                }
+              },
+              {
+                "name": "high",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "9"
+                }
+              },
+              {
+                "name": "mid",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "4"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {
+          "1": {
+            "id": "1",
+            "type": "array",
+            "items": [
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "2"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "5"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "8"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "12"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "16"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "23"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "38"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "56"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "72"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "91"
+              }
+            ]
+          }
+        }
+      },
+      "counters": {
+        "steps": 10,
+        "comparisons": 3,
+        "swaps": 0,
+        "calls": 1
+      },
+      "eventKind": "line"
     },
     {
       "line": 4,
@@ -346,7 +1488,136 @@
           "changed": false
         }
       ],
-      "output": null
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "main",
+            "isGlobal": true,
+            "locals": [
+              {
+                "name": "nums",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              }
+            ]
+          },
+          {
+            "id": "f1",
+            "name": "binarySearch",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "arr",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              },
+              {
+                "name": "target",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "23"
+                }
+              },
+              {
+                "name": "low",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "5"
+                }
+              },
+              {
+                "name": "high",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "9"
+                }
+              },
+              {
+                "name": "mid",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "4"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {
+          "1": {
+            "id": "1",
+            "type": "array",
+            "items": [
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "2"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "5"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "8"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "12"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "16"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "23"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "38"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "56"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "72"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "91"
+              }
+            ]
+          }
+        }
+      },
+      "counters": {
+        "steps": 11,
+        "comparisons": 4,
+        "swaps": 0,
+        "calls": 1
+      },
+      "eventKind": "line"
     },
     {
       "line": 5,
@@ -378,7 +1649,136 @@
           "changed": true
         }
       ],
-      "output": null
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "main",
+            "isGlobal": true,
+            "locals": [
+              {
+                "name": "nums",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              }
+            ]
+          },
+          {
+            "id": "f1",
+            "name": "binarySearch",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "arr",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              },
+              {
+                "name": "target",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "23"
+                }
+              },
+              {
+                "name": "low",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "5"
+                }
+              },
+              {
+                "name": "high",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "9"
+                }
+              },
+              {
+                "name": "mid",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "7"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {
+          "1": {
+            "id": "1",
+            "type": "array",
+            "items": [
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "2"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "5"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "8"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "12"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "16"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "23"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "38"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "56"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "72"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "91"
+              }
+            ]
+          }
+        }
+      },
+      "counters": {
+        "steps": 12,
+        "comparisons": 4,
+        "swaps": 0,
+        "calls": 1
+      },
+      "eventKind": "line"
     },
     {
       "line": 6,
@@ -410,7 +1810,136 @@
           "changed": false
         }
       ],
-      "output": null
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "main",
+            "isGlobal": true,
+            "locals": [
+              {
+                "name": "nums",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              }
+            ]
+          },
+          {
+            "id": "f1",
+            "name": "binarySearch",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "arr",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              },
+              {
+                "name": "target",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "23"
+                }
+              },
+              {
+                "name": "low",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "5"
+                }
+              },
+              {
+                "name": "high",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "9"
+                }
+              },
+              {
+                "name": "mid",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "7"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {
+          "1": {
+            "id": "1",
+            "type": "array",
+            "items": [
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "2"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "5"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "8"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "12"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "16"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "23"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "38"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "56"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "72"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "91"
+              }
+            ]
+          }
+        }
+      },
+      "counters": {
+        "steps": 13,
+        "comparisons": 5,
+        "swaps": 0,
+        "calls": 1
+      },
+      "eventKind": "line"
     },
     {
       "line": 8,
@@ -442,7 +1971,136 @@
           "changed": false
         }
       ],
-      "output": null
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "main",
+            "isGlobal": true,
+            "locals": [
+              {
+                "name": "nums",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              }
+            ]
+          },
+          {
+            "id": "f1",
+            "name": "binarySearch",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "arr",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              },
+              {
+                "name": "target",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "23"
+                }
+              },
+              {
+                "name": "low",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "5"
+                }
+              },
+              {
+                "name": "high",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "9"
+                }
+              },
+              {
+                "name": "mid",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "7"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {
+          "1": {
+            "id": "1",
+            "type": "array",
+            "items": [
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "2"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "5"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "8"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "12"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "16"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "23"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "38"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "56"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "72"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "91"
+              }
+            ]
+          }
+        }
+      },
+      "counters": {
+        "steps": 14,
+        "comparisons": 6,
+        "swaps": 0,
+        "calls": 1
+      },
+      "eventKind": "line"
     },
     {
       "line": 10,
@@ -474,7 +2132,136 @@
           "changed": false
         }
       ],
-      "output": null
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "main",
+            "isGlobal": true,
+            "locals": [
+              {
+                "name": "nums",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              }
+            ]
+          },
+          {
+            "id": "f1",
+            "name": "binarySearch",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "arr",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              },
+              {
+                "name": "target",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "23"
+                }
+              },
+              {
+                "name": "low",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "5"
+                }
+              },
+              {
+                "name": "high",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "9"
+                }
+              },
+              {
+                "name": "mid",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "7"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {
+          "1": {
+            "id": "1",
+            "type": "array",
+            "items": [
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "2"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "5"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "8"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "12"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "16"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "23"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "38"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "56"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "72"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "91"
+              }
+            ]
+          }
+        }
+      },
+      "counters": {
+        "steps": 15,
+        "comparisons": 6,
+        "swaps": 0,
+        "calls": 1
+      },
+      "eventKind": "line"
     },
     {
       "line": 11,
@@ -506,7 +2293,136 @@
           "changed": false
         }
       ],
-      "output": null
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "main",
+            "isGlobal": true,
+            "locals": [
+              {
+                "name": "nums",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              }
+            ]
+          },
+          {
+            "id": "f1",
+            "name": "binarySearch",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "arr",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              },
+              {
+                "name": "target",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "23"
+                }
+              },
+              {
+                "name": "low",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "5"
+                }
+              },
+              {
+                "name": "high",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "6"
+                }
+              },
+              {
+                "name": "mid",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "7"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {
+          "1": {
+            "id": "1",
+            "type": "array",
+            "items": [
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "2"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "5"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "8"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "12"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "16"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "23"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "38"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "56"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "72"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "91"
+              }
+            ]
+          }
+        }
+      },
+      "counters": {
+        "steps": 16,
+        "comparisons": 6,
+        "swaps": 0,
+        "calls": 1
+      },
+      "eventKind": "line"
     },
     {
       "line": 4,
@@ -533,7 +2449,136 @@
           "changed": false
         }
       ],
-      "output": null
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "main",
+            "isGlobal": true,
+            "locals": [
+              {
+                "name": "nums",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              }
+            ]
+          },
+          {
+            "id": "f1",
+            "name": "binarySearch",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "arr",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              },
+              {
+                "name": "target",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "23"
+                }
+              },
+              {
+                "name": "low",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "5"
+                }
+              },
+              {
+                "name": "high",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "6"
+                }
+              },
+              {
+                "name": "mid",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "7"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {
+          "1": {
+            "id": "1",
+            "type": "array",
+            "items": [
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "2"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "5"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "8"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "12"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "16"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "23"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "38"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "56"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "72"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "91"
+              }
+            ]
+          }
+        }
+      },
+      "counters": {
+        "steps": 17,
+        "comparisons": 7,
+        "swaps": 0,
+        "calls": 1
+      },
+      "eventKind": "line"
     },
     {
       "line": 5,
@@ -565,7 +2610,136 @@
           "changed": true
         }
       ],
-      "output": null
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "main",
+            "isGlobal": true,
+            "locals": [
+              {
+                "name": "nums",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              }
+            ]
+          },
+          {
+            "id": "f1",
+            "name": "binarySearch",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "arr",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              },
+              {
+                "name": "target",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "23"
+                }
+              },
+              {
+                "name": "low",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "5"
+                }
+              },
+              {
+                "name": "high",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "6"
+                }
+              },
+              {
+                "name": "mid",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "5"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {
+          "1": {
+            "id": "1",
+            "type": "array",
+            "items": [
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "2"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "5"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "8"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "12"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "16"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "23"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "38"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "56"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "72"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "91"
+              }
+            ]
+          }
+        }
+      },
+      "counters": {
+        "steps": 18,
+        "comparisons": 7,
+        "swaps": 0,
+        "calls": 1
+      },
+      "eventKind": "line"
     },
     {
       "line": 6,
@@ -597,7 +2771,136 @@
           "changed": false
         }
       ],
-      "output": null
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "main",
+            "isGlobal": true,
+            "locals": [
+              {
+                "name": "nums",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              }
+            ]
+          },
+          {
+            "id": "f1",
+            "name": "binarySearch",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "arr",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              },
+              {
+                "name": "target",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "23"
+                }
+              },
+              {
+                "name": "low",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "5"
+                }
+              },
+              {
+                "name": "high",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "6"
+                }
+              },
+              {
+                "name": "mid",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "5"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {
+          "1": {
+            "id": "1",
+            "type": "array",
+            "items": [
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "2"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "5"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "8"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "12"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "16"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "23"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "38"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "56"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "72"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "91"
+              }
+            ]
+          }
+        }
+      },
+      "counters": {
+        "steps": 19,
+        "comparisons": 8,
+        "swaps": 0,
+        "calls": 1
+      },
+      "eventKind": "line"
     },
     {
       "line": 7,
@@ -629,7 +2932,141 @@
           "changed": false
         }
       ],
-      "output": null
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "main",
+            "isGlobal": true,
+            "locals": [
+              {
+                "name": "nums",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              }
+            ]
+          },
+          {
+            "id": "f1",
+            "name": "binarySearch",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "arr",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              },
+              {
+                "name": "target",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "23"
+                }
+              },
+              {
+                "name": "low",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "5"
+                }
+              },
+              {
+                "name": "high",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "6"
+                }
+              },
+              {
+                "name": "mid",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "5"
+                }
+              }
+            ],
+            "returnValue": {
+              "kind": "primitive",
+              "type": "int",
+              "value": "5"
+            }
+          }
+        ],
+        "heap": {
+          "1": {
+            "id": "1",
+            "type": "array",
+            "items": [
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "2"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "5"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "8"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "12"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "16"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "23"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "38"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "56"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "72"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "91"
+              }
+            ]
+          }
+        }
+      },
+      "counters": {
+        "steps": 20,
+        "comparisons": 8,
+        "swaps": 0,
+        "calls": 1
+      },
+      "eventKind": "line"
     },
     {
       "line": 14,
@@ -646,7 +3083,98 @@
           "changed": true
         }
       ],
-      "output": "5"
+      "output": "5",
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "main",
+            "isGlobal": true,
+            "locals": [
+              {
+                "name": "nums",
+                "value": {
+                  "kind": "ref",
+                  "id": "1"
+                }
+              },
+              {
+                "name": "result",
+                "value": {
+                  "kind": "primitive",
+                  "type": "int",
+                  "value": "5"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {
+          "1": {
+            "id": "1",
+            "type": "array",
+            "items": [
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "2"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "5"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "8"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "12"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "16"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "23"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "38"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "56"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "72"
+              },
+              {
+                "kind": "primitive",
+                "type": "int",
+                "value": "91"
+              }
+            ]
+          }
+        }
+      },
+      "counters": {
+        "steps": 21,
+        "comparisons": 8,
+        "swaps": 0,
+        "calls": 1
+      },
+      "eventKind": "resume"
     }
   ]
 }
