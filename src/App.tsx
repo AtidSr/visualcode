@@ -3,20 +3,30 @@ import { requestLesson } from "./api";
 import { examples, type Example } from "./examples";
 import { LessonSchema, type Lesson } from "./lesson";
 import { LessonView } from "./LessonView";
+import type { LocalLanguage } from "./local/build-lesson";
+import { detectLanguage } from "./local/detect";
 import iconUrl from "../assets/icon.svg";
+
+/** Who builds the lesson: Claude, or the code itself running in the browser. */
+type Source = "ai" | LocalLanguage;
 
 type LessonRequest =
   | { kind: "empty" }
-  | { kind: "loading" }
+  | { kind: "loading"; source: Source; message: string }
   | { kind: "ready"; lesson: Lesson }
-  | { kind: "error"; message: string };
+  | { kind: "error"; source: Source; message: string };
+
+const AI_LOADING = "Claude is reading your code and tracing it step by step…";
 
 export function App() {
   const [code, setCode] = useState("");
   const [request, setRequest] = useState<LessonRequest>({ kind: "empty" });
   const [lessonKey, setLessonKey] = useState(0);
   const inflight = useRef<AbortController | null>(null);
+  const latest = useRef(0);
   const stage = useRef<HTMLElement>(null);
+  const detected = detectLanguage(code);
+  const local = detected === "Python" || detected === "JavaScript" ? detected : null;
 
   // On narrow screens the stage sits below the editor, so bring each new lesson into view.
   useEffect(() => {
@@ -33,18 +43,32 @@ export function App() {
   async function explain() {
     if (!code.trim()) return;
     inflight.current?.abort();
+    latest.current++;
     const controller = new AbortController();
     inflight.current = controller;
-    show({ kind: "loading" });
+    show({ kind: "loading", source: "ai", message: AI_LOADING });
     try {
-      show(await requestLesson(code, controller.signal));
+      const result = await requestLesson(code, controller.signal);
+      show(result.kind === "error" ? { ...result, source: "ai" } : result);
     } catch {
       // Aborted by a newer request; that request owns the screen now.
     }
   }
 
+  async function run(language: LocalLanguage) {
+    if (!code.trim()) return;
+    inflight.current?.abort();
+    const id = ++latest.current;
+    const update = (next: LessonRequest) => latest.current === id && show(next);
+    update({ kind: "loading", source: language, message: "Running your code…" });
+    const { runLocally } = await import("./local/run");
+    const outcome = await runLocally(language, code, (message) => update({ kind: "loading", source: language, message }));
+    update(outcome.kind === "error" ? { ...outcome, source: language } : outcome);
+  }
+
   function loadExample(example: Example) {
     inflight.current?.abort();
+    latest.current++;
     setCode(example.code);
     show({ kind: "ready", lesson: LessonSchema.parse(example.lesson) });
   }
@@ -52,7 +76,7 @@ export function App() {
   function onEditorKey(event: KeyboardEvent<HTMLTextAreaElement>) {
     if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
       event.preventDefault();
-      void explain();
+      void (local ? run(local) : explain());
     } else if (event.key === "Tab" && !event.shiftKey) {
       event.preventDefault();
       const el = event.currentTarget;
@@ -63,6 +87,7 @@ export function App() {
   }
 
   const loading = request.kind === "loading";
+  const busyWith = loading ? request.source : null;
 
   return (
     <div className="app">
@@ -76,7 +101,7 @@ export function App() {
         <section className="card editor" aria-label="Your code">
           <div className="card-head">
             <h2>Your code</h2>
-            <span className="chip">{request.kind === "ready" ? request.lesson.language : "Any language"}</span>
+            <span className="chip">{local ?? (request.kind === "ready" ? request.lesson.language : "Any language")}</span>
           </div>
           <textarea
             className="code-input"
@@ -87,10 +112,29 @@ export function App() {
             spellCheck={false}
             aria-label="Code to explain"
           />
-          <button className="primary" onClick={() => void explain()} disabled={!code.trim() || loading}>
-            {loading ? "Explaining…" : "Explain it"}
-            {!loading && <kbd>Ctrl ↵</kbd>}
-          </button>
+          {local ? (
+            <div className="actions">
+              <button className="primary" onClick={() => void run(local)} disabled={loading}>
+                {busyWith === local ? "Running…" : "Run it (no AI)"}
+                {!loading && <kbd>Ctrl ↵</kbd>}
+              </button>
+              <button className="secondary" onClick={() => void explain()} disabled={loading}>
+                {busyWith === "ai" ? "Explaining…" : "Explain with AI"}
+              </button>
+            </div>
+          ) : (
+            <button className="primary" onClick={() => void explain()} disabled={!code.trim() || loading}>
+              {busyWith === "ai" ? "Explaining…" : "Explain it"}
+              {!loading && <kbd>Ctrl ↵</kbd>}
+            </button>
+          )}
+          {detected === null && code.trim() && (
+            <p className="run-as">
+              No API key? Run it as{" "}
+              <button className="link" onClick={() => void run("Python")} disabled={loading}>Python</button> or{" "}
+              <button className="link" onClick={() => void run("JavaScript")} disabled={loading}>JavaScript</button>
+            </p>
+          )}
           <div className="examples">
             <span className="examples-label">Try an example</span>
             <div className="examples-list">
@@ -104,29 +148,34 @@ export function App() {
         </section>
 
         <section className="stage" aria-live="polite" ref={stage}>
-          <Stage request={request} lessonKey={lessonKey} onRetry={() => void explain()} />
+          <Stage request={request} lessonKey={lessonKey} onRetry={(source) => void (source === "ai" ? explain() : run(source))} />
         </section>
       </main>
     </div>
   );
 }
 
-function Stage({ request, lessonKey, onRetry }: { request: LessonRequest; lessonKey: number; onRetry: () => void }) {
+function Stage(props: { request: LessonRequest; lessonKey: number; onRetry: (source: Source) => void }) {
+  const { request, lessonKey, onRetry } = props;
   switch (request.kind) {
     case "empty":
       return <EmptyState />;
     case "loading":
-      return <LoadingState />;
+      return <LoadingState message={request.message} />;
     case "error":
       return (
         <div className="card notice error">
           <div className="notice-icon" aria-hidden>!</div>
           <div>
-            <h2>Couldn't build that lesson</h2>
+            <h2>{request.source === "ai" ? "Couldn't build that lesson" : "Couldn't run that code"}</h2>
             <p>{withInlineCode(request.message)}</p>
             <div className="notice-actions">
-              <button className="secondary" onClick={onRetry}>Try again</button>
-              <span className="hint">or pick an example on the left. Those work without Claude.</span>
+              <button className="secondary" onClick={() => onRetry(request.source)}>Try again</button>
+              <span className="hint">
+                {request.source === "ai"
+                  ? "or pick an example on the left. Those work without Claude."
+                  : "or use Explain with AI to have Claude read it instead."}
+              </span>
             </div>
           </div>
         </div>
@@ -145,7 +194,7 @@ function EmptyState() {
   return (
     <div className="card empty">
       <h1>See how code thinks.</h1>
-      <p className="lede">Paste any code and Claude turns it into plain-English pseudocode, then plays it back one line at a time, so you can watch every variable change.</p>
+      <p className="lede">Paste code and watch it run one line at a time, in plain-English pseudocode, with every variable change. Python and JavaScript run right in your browser with no API key. Claude can explain any other language.</p>
       <ol className="how">
         <li><span>1</span>Paste code in any language</li>
         <li><span>2</span>Read it as simple pseudocode</li>
@@ -156,7 +205,7 @@ function EmptyState() {
   );
 }
 
-function LoadingState() {
+function LoadingState({ message }: { message: string }) {
   const [seconds, setSeconds] = useState(0);
   useEffect(() => {
     const id = setInterval(() => setSeconds((s) => s + 1), 1000);
@@ -170,7 +219,7 @@ function LoadingState() {
         <div className="sk sk-line short" />
       </div>
       <p className="loading-text">
-        <span className="pulse-dot" /> Claude is reading your code and tracing it step by step… <span className="muted">{seconds}s</span>
+        <span className="pulse-dot" /> {message} <span className="muted">{seconds}s</span>
       </p>
       <div className="panels">
         <div className="card skeleton-card tall">

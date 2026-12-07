@@ -248,6 +248,30 @@ input:focus-visible {
   font-weight: 600;
 }
 
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.actions .primary {
+  flex: 1 1 auto;
+}
+
+.run-as {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.link {
+  padding: 0;
+  background: none;
+  color: var(--accent-strong);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .examples-label {
   display: block;
   font-size: 0.8rem;
