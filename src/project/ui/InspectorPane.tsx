@@ -1,4 +1,5 @@
 import type { ComponentEnv, ComponentNode, FileNode, ProjectMap, RouteEntry } from "../types";
+import { FunctionList } from "./FunctionList";
 import { envBadgeLabel, fileBasename, FRAMEWORK_LABELS, shortPath } from "./labels";
 
 export type SelectionTarget =
@@ -57,12 +58,14 @@ export function InspectorPane(props: {
   selection: SelectionTarget;
   onSelectComponent: (id: string) => void;
   onSelectFile: (path: string) => void;
+  onTraceFunction: (functionId: string) => void;
 }) {
-  const { map, sources, activeRoute, selection, onSelectComponent, onSelectFile } = props;
+  const { map, sources, activeRoute, selection, onSelectComponent, onSelectFile, onTraceFunction } = props;
 
   if (selection.kind === "component") {
     const comp: ComponentNode | undefined = map.components[selection.id];
     if (comp) {
+      const fileLocalScripts = (map.files[comp.file]?.imports ?? []).filter((i) => i.kind === "local");
       return (
         <section className="card pm-inspector" aria-label="Inspector">
           <div className="pm-card-head">
@@ -85,6 +88,29 @@ export function InspectorPane(props: {
             <span className="pm-k">Runtime</span>
             <span>{envExplanation(comp.env, comp.isClientBoundary)}</span>
           </div>
+          <FunctionList
+            title="Handlers & functions"
+            functionIds={comp.handlerIds}
+            map={map}
+            onTraceFunction={onTraceFunction}
+          />
+          {fileLocalScripts.length > 0 && (
+            <div className="pm-kv">
+              <span className="pm-k">Imported scripts</span>
+              <div className="pm-badges">
+                {fileLocalScripts.map((imp) => (
+                  <button
+                    key={imp.to}
+                    type="button"
+                    className="pm-badge pm-badge-btn"
+                    onClick={() => onSelectFile(imp.to)}
+                  >
+                    {shortPath(imp.to)}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           {comp.hooks.length > 0 && (
             <div className="pm-kv">
               <span className="pm-k">Hooks</span>
@@ -155,6 +181,12 @@ export function InspectorPane(props: {
             <span className="pm-k">Role</span>
             <span>{file.role}{file.isClientBoundary ? ' ("use client")' : ""}</span>
           </div>
+          <FunctionList
+            title="Functions in file"
+            functionIds={file.functionIds}
+            map={map}
+            onTraceFunction={onTraceFunction}
+          />
           {file.parseError && (
             <div className="pm-kv">
               <span className="pm-k">Parse note</span>
@@ -236,6 +268,12 @@ export function InspectorPane(props: {
               <code>{activeRoute.entryFile}</code>
             </button>
           </div>
+          <FunctionList
+            title="Functions in route"
+            functionIds={map.files[activeRoute.entryFile]?.functionIds ?? []}
+            map={map}
+            onTraceFunction={onTraceFunction}
+          />
           {activeRoute.layoutFiles.length > 0 && (
             <div className="pm-kv">
               <span className="pm-k">Layouts</span>

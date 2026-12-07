@@ -47,6 +47,7 @@ Switch to **Project map** in the top bar and open any React or Next.js project f
 - **Routes** from Next.js `app/` (`page.*`, `route.*`, nested layouts, loading/error files) and `pages/` (`_app`, pages, and `pages/api/*`).
 - **Component tree** from JSX showing Server Components, `"use client"` boundaries, inherited client components, shared components, hooks, and `fetch()` calls.
 - **Import graph** layered left-to-right from routes and layouts through local modules and stylesheets.
+- **Function zoom-in** lists handlers, API route handlers, and helpers in each file and lets you press **Trace function** to run them step by step in the local player with extracted API sample JSON.
 
 ## Connect Claude
 

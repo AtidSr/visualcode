@@ -1,6 +1,7 @@
 import { useRef, useState, type DragEvent } from "react";
 import { analyzeProject } from "../analyze";
 import { readFileList, readZipFile } from "../ingest";
+import { buildFunctionTrace, type TraceSnippetPlan } from "../trace-snippet";
 import type { ProjectBundle, ProjectMap, RouteEntry } from "../types";
 import { ComponentTreePane } from "./ComponentTreePane";
 import { ImportGraphPane } from "./ImportGraphPane";
@@ -27,7 +28,9 @@ function attachDirectoryAttrs(el: HTMLInputElement | null) {
   el.setAttribute("directory", "");
 }
 
-export default function ProjectMapView() {
+export default function ProjectMapView(props: {
+  onTraceFunction: (plan: TraceSnippetPlan) => void;
+}) {
   const [state, setState] = useState<MapViewState>({ kind: "empty" });
   const [activeRouteId, setActiveRouteId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<"tree" | "imports">("tree");
@@ -181,6 +184,10 @@ export default function ProjectMapView() {
   const { map, sources } = state;
   const activeRoute = map.routes.find((r) => r.id === activeRouteId) ?? map.routes[0] ?? null;
 
+  function traceFunction(functionId: string) {
+    props.onTraceFunction(buildFunctionTrace(map, sources, functionId));
+  }
+
   return (
     <div className="pm-shell">
       {pickers}
@@ -274,6 +281,7 @@ export default function ProjectMapView() {
               selection={selection}
               onSelectComponent={(id) => setSelection({ kind: "component", id })}
               onSelectFile={(path) => setSelection({ kind: "file", path })}
+              onTraceFunction={traceFunction}
             />
           ) : (
             <ImportGraphPane
@@ -292,6 +300,7 @@ export default function ProjectMapView() {
           selection={selection}
           onSelectComponent={(id) => setSelection({ kind: "component", id })}
           onSelectFile={(path) => setSelection({ kind: "file", path })}
+          onTraceFunction={traceFunction}
         />
       </div>
     </div>

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { countUniqueDescendants } from "../layout";
 import type { ComponentNode, ProjectMap, RouteEntry } from "../types";
+import { FunctionList } from "./FunctionList";
 import type { SelectionTarget } from "./InspectorPane";
 import { envBadgeLabel, fileBasename, shortPath } from "./labels";
 
@@ -12,14 +13,16 @@ function hasDeepDescendants(
   depth: number,
   seen: Set<string>,
 ): boolean {
-  if (depth >= DEFAULT_MAX_DEPTH) {
-    return countUniqueDescendants(map, compId, seen) > 0;
-  }
-  const comp = map.components[compId];
-  if (!comp || seen.has(compId)) return false;
   const nextSeen = new Set(seen);
   nextSeen.add(compId);
-  return comp.renders.some((r) => r.targetId && !nextSeen.has(r.targetId) && hasDeepDescendants(map, r.targetId, depth + 1, nextSeen));
+  if (depth >= DEFAULT_MAX_DEPTH) {
+    return countUniqueDescendants(map, compId, nextSeen) > 0;
+  }
+  const comp = map.components[compId];
+  if (!comp) return false;
+  return comp.renders.some(
+    (r) => r.targetId && !nextSeen.has(r.targetId) && hasDeepDescendants(map, r.targetId, depth + 1, nextSeen),
+  );
 }
 
 function ComponentNodeBranch(props: {
@@ -134,8 +137,9 @@ export function ComponentTreePane(props: {
   selection: SelectionTarget;
   onSelectComponent: (id: string) => void;
   onSelectFile: (path: string) => void;
+  onTraceFunction: (functionId: string) => void;
 }) {
-  const { map, route, selection, onSelectComponent, onSelectFile } = props;
+  const { map, route, selection, onSelectComponent, onSelectFile, onTraceFunction } = props;
   const [expandedKeys, setExpandedKeys] = useState<Set<string>>(() => new Set());
   const [expandAll, setExpandAll] = useState(false);
   const [showLayouts, setShowLayouts] = useState(false);
@@ -171,8 +175,14 @@ export function ComponentTreePane(props: {
             ))}
           </div>
         </div>
+        <FunctionList
+          functionIds={file?.functionIds ?? []}
+          map={map}
+          onTraceFunction={onTraceFunction}
+          apiBadge
+        />
         {localImports.length > 0 && (
-          <div className="pm-layout-bar" style={{ marginTop: 12 }}>
+          <div className="pm-layout-bar">
             <span className="pm-k">Imports</span>
             {localImports.map((imp) => (
               <button
@@ -192,7 +202,7 @@ export function ComponentTreePane(props: {
 
   const rootCompId = route.entryComponentId;
   const hasDeepTree = rootCompId ? hasDeepDescendants(map, rootCompId, 0, new Set()) : false;
-  const maxDepth = expandAll ? 99 : DEFAULT_MAX_DEPTH;
+  const maxDepth = expandAll ? Number.POSITIVE_INFINITY : DEFAULT_MAX_DEPTH;
 
   const layoutComponents = route.layoutFiles.map((filePath) => ({
     filePath,

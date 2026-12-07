@@ -5,12 +5,19 @@ import { LessonSchema, type Lesson } from "./lesson";
 import { LessonView } from "./LessonView";
 import type { LocalLanguage } from "./local/build-lesson";
 import { detectLanguage } from "./local/detect";
+import type { TraceSnippetPlan } from "./project/trace-snippet";
 import { persistSiteStyle, readInitialSiteStyle, SITE_STYLES, parseSiteStyle, type SiteStyle } from "./siteStyle";
 import iconUrl from "../assets/icon.svg";
 
 const ProjectMapView = lazy(() => import("./project/ui/ProjectMapView"));
 
 type WorkspaceMode = "snippet" | "project";
+
+interface TraceOrigin {
+  title: string;
+  file: string;
+  note?: string;
+}
 
 /** Who builds the lesson: Claude, or the code itself running in the browser. */
 type Source = "ai" | LocalLanguage;
@@ -25,6 +32,8 @@ const AI_LOADING = "Claude is reading your code and tracing it step by step…";
 
 export function App() {
   const [mode, setMode] = useState<WorkspaceMode>("snippet");
+  const [projectMounted, setProjectMounted] = useState(false);
+  const [traceOrigin, setTraceOrigin] = useState<TraceOrigin | null>(null);
   const [code, setCode] = useState("");
   const [request, setRequest] = useState<LessonRequest>({ kind: "empty" });
   const [lessonKey, setLessonKey] = useState(0);
@@ -71,20 +80,43 @@ export function App() {
     }
   }
 
-  async function run(language: LocalLanguage) {
-    if (!code.trim()) return;
+  async function run(language: LocalLanguage, sourceCode = code) {
+    if (!sourceCode.trim()) return;
     inflight.current?.abort();
     const id = ++latest.current;
     const update = (next: LessonRequest) => latest.current === id && show(next);
     update({ kind: "loading", source: language, message: "Running your code…" });
     const { runLocally } = await import("./local/run");
-    const outcome = await runLocally(language, code, (message) => update({ kind: "loading", source: language, message }));
+    const outcome = await runLocally(language, sourceCode, (message) => update({ kind: "loading", source: language, message }));
     update(outcome.kind === "error" ? { ...outcome, source: language } : outcome);
+  }
+
+  function handleTraceFunction(plan: TraceSnippetPlan) {
+    setCode(plan.code);
+    setMode("snippet");
+    setTraceOrigin({
+      title: plan.title,
+      file: plan.file,
+      ...(plan.mode === "ai-only" && plan.reason ? { note: plan.reason } : {}),
+    });
+    if (plan.mode === "local") {
+      void run(plan.language, plan.code);
+    } else {
+      inflight.current?.abort();
+      latest.current++;
+      setRequest({ kind: "empty" });
+    }
+  }
+
+  function openProjectMode() {
+    setProjectMounted(true);
+    setMode("project");
   }
 
   function loadExample(example: Example) {
     inflight.current?.abort();
     latest.current++;
+    setTraceOrigin(null);
     setCode(example.code);
     show({ kind: "ready", lesson: LessonSchema.parse(example.lesson) });
   }
@@ -124,7 +156,7 @@ export function App() {
             type="button"
             className={mode === "project" ? "is-active" : ""}
             aria-pressed={mode === "project"}
-            onClick={() => setMode("project")}
+            onClick={openProjectMode}
           >
             Project map
           </button>
@@ -149,19 +181,33 @@ export function App() {
         </label>
       </header>
 
-      {mode === "project" ? (
-        <main className="pm-main">
+      {projectMounted && (
+        <main className="pm-main" hidden={mode !== "project"}>
           <Suspense fallback={<div className="card pm-dropzone">Loading project map...</div>}>
-            <ProjectMapView />
+            <ProjectMapView onTraceFunction={handleTraceFunction} />
           </Suspense>
         </main>
-      ) : (
-        <main className="layout">
+      )}
+      <main className="layout" hidden={mode !== "snippet"}>
         <section className="card editor" aria-label="Your code">
           <div className="card-head">
             <h2>Your code</h2>
             <span className="chip">{local ?? (request.kind === "ready" ? request.lesson.language : "Any language")}</span>
           </div>
+          {traceOrigin && (
+            <div className="trace-banner">
+              <div className="trace-banner-head">
+                <div>
+                  <strong>From Project Map:</strong> <code>{traceOrigin.title}</code>{" "}
+                  <span className="muted">({traceOrigin.file})</span>
+                </div>
+                <button type="button" className="pm-small-btn" onClick={openProjectMode}>
+                  ← Back to Project map
+                </button>
+              </div>
+              {traceOrigin.note && <p className="trace-banner-note">{traceOrigin.note}</p>}
+            </div>
+          )}
           <textarea
             className="code-input"
             value={code}
@@ -211,7 +257,6 @@ export function App() {
           <Stage request={request} lessonKey={lessonKey} onRetry={(source) => void (source === "ai" ? explain() : run(source))} />
         </section>
       </main>
-      )}
     </div>
   );
 }
