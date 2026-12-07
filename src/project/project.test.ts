@@ -8,9 +8,11 @@ import { LIMITS } from "../local/trace";
 import {
   analyzeProject,
   buildFunctionTrace,
+  buildRouteJourney,
   countUniqueDescendants,
   isRelevantProjectFile,
   layoutImportGraph,
+  matchApiRoute,
   normalizeProjectEntries,
   readZipBytes,
   stripJsonComments,
@@ -550,3 +552,274 @@ function filterLastOutput(lesson: { steps: Array<{ output: string | null }> }) {
     outputs: lesson.steps.map((s) => s.output).filter((o): o is string => o !== null),
   };
 }
+
+describe("route journey builder", () => {
+  function makeFullAppBundle() {
+    return normalizeProjectEntries([
+      {
+        path: "tsconfig.json",
+        content: JSON.stringify({ compilerOptions: { paths: { "@/*": ["./src/*"] } } }),
+      },
+      {
+        path: "src/app/layout.tsx",
+        content: `
+          export default function RootLayout({ children }: { children: any }) {
+            return <html><body>{children}</body></html>;
+          }
+        `,
+      },
+      {
+        path: "src/app/page.tsx",
+        content: `
+          export default function Home() {
+            return <main><h1>Welcome</h1></main>;
+          }
+        `,
+      },
+      {
+        path: "src/components/Badge.tsx",
+        content: `
+          export function Badge({ label }: { label: string }) {
+            return <span>{label}</span>;
+          }
+        `,
+      },
+      {
+        path: "src/components/ProductCard.tsx",
+        content: `
+          export interface Product { id: number; name: string; price: number; }
+          export default function ProductCard({ product }: { product: Product }) {
+            return <li>{product.name}</li>;
+          }
+        `,
+      },
+      {
+        path: "src/lib/products.ts",
+        content: `
+          export interface Product { id: number; name: string; price: number; }
+          export function filterAffordable(products: Product[], maxPrice: number): Product[] {
+            const result: Product[] = [];
+            for (let i = 0; i < products.length; i++) {
+              if (products[i].price <= maxPrice) result.push(products[i]);
+            }
+            return result;
+          }
+          export function totalCatalogValue(products: Product[]): number {
+            let total = 0;
+            for (let i = 0; i < products.length; i++) total += products[i].price;
+            return total;
+          }
+        `,
+      },
+      {
+        path: "src/components/ProductList.tsx",
+        content: `
+          "use client";
+          import { useState } from "react";
+          import { totalCatalogValue } from "@/lib/products";
+          import { Badge } from "./Badge";
+          import ProductCard from "./ProductCard";
+
+          export function ProductList({ initial }: { initial: any[] }) {
+            const [items, setItems] = useState(initial);
+            const [loading, setLoading] = useState(false);
+
+            async function refresh() {
+              setLoading(true);
+              try {
+                const res = await fetch("/api/products");
+                setItems(await res.json());
+              } finally {
+                setLoading(false);
+              }
+            }
+
+            return (
+              <div>
+                <Badge label={String(totalCatalogValue(items))} />
+                <button onClick={() => void refresh()}>Refresh</button>
+                <ul>{items.map((p) => <ProductCard key={p.id} product={p} />)}</ul>
+              </div>
+            );
+          }
+        `,
+      },
+      {
+        path: "src/app/products/page.tsx",
+        content: `
+          import { Badge } from "@/components/Badge";
+          import { ProductList } from "@/components/ProductList";
+
+          export default function ProductsPage() {
+            const initial = [{ id: 1, name: "Ceramic Pour-Over", price: 34 }];
+            return (
+              <main>
+                <Badge label="Server" />
+                <ProductList initial={initial} />
+              </main>
+            );
+          }
+        `,
+      },
+      {
+        path: "src/app/api/products/route.ts",
+        content: `
+          export async function GET() {
+            const products = [
+              { id: 1, name: "Ceramic Pour-Over", price: 34 },
+              { id: 2, name: "Matcha Whisk", price: 18 },
+              { id: 3, name: "Double-Wall Glass", price: 22 },
+            ];
+            return Response.json(products);
+          }
+        `,
+      },
+    ]);
+  }
+
+  it("builds a 6-step interactive Next.js App Router journey and runnable trace plans", () => {
+    const bundle = makeFullAppBundle();
+    const map = analyzeProject(bundle);
+    const productsRoute = map.routes.find((r) => r.urlPath === "/products")!;
+    const journey = buildRouteJourney(map, productsRoute);
+
+    expect(journey.hasInteractiveFlow).toBe(true);
+    expect(journey.steps.map((s) => s.kind)).toEqual([
+      "request",
+      "server-render",
+      "client-hydrate",
+      "client-action",
+      "api-handler",
+      "state-update",
+    ]);
+    expect(journey.steps.map((s) => s.lane)).toEqual([
+      "browser",
+      "server",
+      "browser",
+      "browser",
+      "api",
+      "browser",
+    ]);
+
+    const apiStep = journey.steps[4]!;
+    expect(apiStep.focusTarget).toEqual({ kind: "file", path: "src/app/api/products/route.ts" });
+    expect(apiStep.payload?.value).toHaveLength(3);
+    expect(apiStep.traceActions.map((a) => a.functionId)).toEqual(["src/app/api/products/route.ts#GET"]);
+
+    const stateStep = journey.steps[5]!;
+    expect(stateStep.stateChanges?.map((c) => [c.stateName, c.setterName])).toEqual([
+      ["items", "setItems"],
+      ["loading", "setLoading"],
+    ]);
+    expect(stateStep.payload?.value).toEqual(apiStep.payload?.value);
+    expect(stateStep.componentIds).toContain("src/components/ProductCard.tsx#ProductCard");
+
+    const allTraceIds = journey.steps.flatMap((s) => s.traceActions.map((a) => a.functionId));
+    expect(allTraceIds).toContain("src/components/ProductList.tsx#ProductList.refresh");
+    expect(allTraceIds).toContain("src/app/api/products/route.ts#GET");
+    expect(allTraceIds).toContain("src/lib/products.ts#totalCatalogValue");
+    expect(allTraceIds).toContain("src/lib/products.ts#filterAffordable");
+
+    for (const fnId of new Set(allTraceIds)) {
+      const plan = buildFunctionTrace(map, bundle.files, fnId);
+      expect(plan.mode).toBe("local");
+    }
+  });
+
+  it("builds a concise 3-step server journey for pure Server Component routes", () => {
+    const bundle = makeFullAppBundle();
+    const map = analyzeProject(bundle);
+    const homeRoute = map.routes.find((r) => r.urlPath === "/")!;
+    const journey = buildRouteJourney(map, homeRoute);
+
+    expect(journey.hasInteractiveFlow).toBe(false);
+    expect(journey.steps.map((s) => s.kind)).toEqual([
+      "request",
+      "server-render",
+      "html-response",
+    ]);
+    expect(journey.steps[2]?.lane).toBe("browser");
+  });
+
+  it("builds an API route journey with sample JSON response", () => {
+    const bundle = makeFullAppBundle();
+    const map = analyzeProject(bundle);
+    const apiRoute = map.routes.find((r) => r.urlPath === "/api/products")!;
+    const journey = buildRouteJourney(map, apiRoute);
+
+    expect(journey.routeKind).toBe("api");
+    expect(journey.steps.map((s) => s.kind)).toEqual(["request", "api-handler", "api-response"]);
+    expect(journey.steps[1]?.traceActions.map((a) => a.functionId)).toEqual([
+      "src/app/api/products/route.ts#GET",
+    ]);
+    expect(journey.steps[2]?.payload?.value).toHaveLength(3);
+  });
+
+  it("matches dynamic API route segments when pairing client fetch calls", () => {
+    const bundle = normalizeProjectEntries([
+      {
+        path: "app/items/page.tsx",
+        content: `
+          "use client";
+          import { useState } from "react";
+          export default function ItemsPage() {
+            const [item, setItem] = useState(null);
+            async function load() {
+              const res = await fetch("/api/items/42?expand=true");
+              setItem(await res.json());
+            }
+            return <button onClick={() => void load()}>{String(item)}</button>;
+          }
+        `,
+      },
+      {
+        path: "app/api/items/[id]/route.ts",
+        content: `
+          export async function GET() {
+            return Response.json({ id: 42, title: "Kettle" });
+          }
+        `,
+      },
+    ]);
+    const map = analyzeProject(bundle);
+    const matched = matchApiRoute(map, "/api/items/42?expand=true");
+    expect(matched?.urlPath).toBe("/api/items/[id]");
+
+    const route = map.routes.find((r) => r.urlPath === "/items")!;
+    const journey = buildRouteJourney(map, route);
+    const apiStep = journey.steps.find((s) => s.kind === "api-handler");
+    expect(apiStep?.files).toContain("app/api/items/[id]/route.ts");
+    expect(apiStep?.payload?.value).toEqual({ id: 42, title: "Kettle" });
+  });
+
+  it("omits SSR steps for plain React SPAs", () => {
+    const bundle = normalizeProjectEntries([
+      {
+        path: "src/App.tsx",
+        content: `
+          import { useEffect, useState } from "react";
+          export default function App() {
+            const [rows, setRows] = useState([]);
+            useEffect(() => {
+              fetch("/api/rows").then((r) => r.json()).then(setRows);
+            }, []);
+            return <div>{rows.length}</div>;
+          }
+        `,
+      },
+    ]);
+    const map = analyzeProject(bundle);
+    const route = map.routes[0]!;
+    const journey = buildRouteJourney(map, route);
+
+    expect(journey.router).toBe("react");
+    expect(journey.steps.some((s) => s.kind === "server-render")).toBe(false);
+    expect(journey.steps.map((s) => s.kind)).toEqual([
+      "request",
+      "client-hydrate",
+      "client-action",
+      "api-handler",
+      "state-update",
+    ]);
+  });
+});
