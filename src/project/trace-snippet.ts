@@ -2,7 +2,8 @@ import * as acorn from "acorn";
 import { generate } from "astring";
 import { toStrippedJs } from "./parse";
 import { parseTsConfig, resolveModule, rootPackageName, type ParsedTsConfig } from "./resolve";
-import type { FunctionNode, ProjectMap, StateBinding } from "./types";
+import { findApiSample, matchApiRoute } from "./journey";
+import { FETCH_EXPR, type FunctionNode, type ProjectMap, type StateBinding } from "./types";
 
 export interface TraceSnippetPlan {
   functionId: string;
@@ -117,6 +118,34 @@ function collectBlockDeclared(stmts: unknown[], into: Set<string>): void {
   }
 }
 
+/**
+ * The stubs answer synchronously, so promise chains run as plain calls, the same way `await x` becomes `x`:
+ * `a.then(f)` becomes `f(a)`, `a.catch(h)` becomes `a` (a stub never rejects), and `a.finally(f)` becomes `[a, f()][0]`.
+ */
+function desugarPromiseChain(call: Record<string, unknown>): Record<string, unknown> {
+  const callee = call.callee as Record<string, unknown> | undefined;
+  const args = (call.arguments as Record<string, unknown>[] | undefined) ?? [];
+  if (callee?.type !== "MemberExpression" || callee.computed || callee.optional || call.optional) return call;
+  const method = (callee.property as { type?: string; name?: string } | undefined)?.name;
+  const target = callee.object as Record<string, unknown>;
+  const handler = args[0];
+  if (handler?.type === "SpreadElement") return call;
+  if (method === "then" && handler && args.length <= 2) {
+    return { type: "CallExpression", callee: handler, arguments: [target], optional: false };
+  }
+  if (method === "catch" && args.length === 1) return target;
+  if (method === "finally" && handler && args.length === 1) {
+    return {
+      type: "MemberExpression",
+      object: { type: "ArrayExpression", elements: [target, { type: "CallExpression", callee: handler, arguments: [], optional: false }] },
+      property: { type: "Literal", value: 0, raw: "0" },
+      computed: true,
+      optional: false,
+    };
+  }
+  return call;
+}
+
 function desugarAndClean(raw: unknown): unknown {
   if (!raw || typeof raw !== "object") return raw;
   if (Array.isArray(raw)) return raw.map(desugarAndClean);
@@ -136,6 +165,7 @@ function desugarAndClean(raw: unknown): unknown {
   ) {
     copy.async = false;
   }
+  if (copy.type === "CallExpression") return desugarPromiseChain(copy);
   return copy;
 }
 
@@ -422,11 +452,69 @@ function collectImportsMap(
   return result;
 }
 
+/** The sample JSON the API route serving `url` returns, matching `/api/items/42` or `/api/items/${…}` to `/api/items/[id]`. */
+function sampleForUrl(map: ProjectMap, url: string): unknown | undefined {
+  return findApiSample(map, url, matchApiRoute(map, url));
+}
+
 function matchedApiSample(map: ProjectMap, preferredUrls: string[]): { url: string; data: unknown } | null {
-  const candidateUrl = preferredUrls.find((u) => map.apiSamples[u] !== undefined);
-  if (candidateUrl) return { url: candidateUrl, data: map.apiSamples[candidateUrl] };
+  for (const url of preferredUrls) {
+    const data = sampleForUrl(map, url);
+    if (data !== undefined) return { url, data };
+  }
   for (const [url, sample] of Object.entries(map.apiSamples)) {
     if (Array.isArray(sample) && sample.length > 0) return { url, data: sample };
+  }
+  return null;
+}
+
+/** Splits `listItems`, `max_price` or `isOpen` into lowercase words so name rules match whole words, never stray letters. */
+function nameWords(name: string): string[] {
+  return name
+    .replace(/[^a-zA-Z0-9]+/g, " ")
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2")
+    .toLowerCase()
+    .split(" ")
+    .filter(Boolean);
+}
+
+function singular(word: string): string {
+  if (word.endsWith("ies") && word.length > 4) return `${word.slice(0, -3)}y`;
+  if (word.endsWith("es") && /(sh|ch|x|ss)es$/.test(word)) return word.slice(0, -2);
+  if (word.endsWith("s") && !word.endsWith("ss") && word.length > 2) return word.slice(0, -1);
+  return word;
+}
+
+type NameKind = "collection" | "limit" | "number" | "text" | "flag";
+
+const NAME_KINDS: Record<NameKind, ReadonlySet<string>> = {
+  collection: new Set(["product", "item", "data", "list", "row", "order", "record", "entry", "array", "arr", "x", "user", "post"]),
+  limit: new Set(["max", "min", "limit", "price", "amount", "budget", "cap"]),
+  number: new Set(["count", "num", "number", "index", "idx", "page", "id", "n", "i", "j", "k", "size", "total"]),
+  text: new Set(["query", "search", "filter", "term", "text", "label", "name", "title", "message", "str", "slug"]),
+  flag: new Set(["active", "enabled", "disabled", "flag", "ok", "ascending", "loading", "open", "visible", "hidden", "valid", "checked", "done"]),
+};
+const FLAG_PREFIXES = new Set(["is", "has", "should", "can", "show"]);
+
+function kindOfWord(word: string): NameKind | null {
+  for (const kind of Object.keys(NAME_KINDS) as NameKind[]) {
+    if (NAME_KINDS[kind].has(word) || NAME_KINDS[kind].has(singular(word))) return kind;
+  }
+  return null;
+}
+
+/** The last word names the thing (`itemId` is an id, `productList` is a list); `isX`/`hasX` are flags whatever X is. */
+function kindOfName(name: string): NameKind | null {
+  const words = nameWords(name);
+  if (words.length === 0) return null;
+  const [first, last] = [words[0] ?? "", words[words.length - 1] ?? ""];
+  if (words.length > 1 && FLAG_PREFIXES.has(first)) return "flag";
+  const lastKind = kindOfWord(last);
+  if (lastKind) return lastKind;
+  for (const word of words) {
+    const kind = kindOfWord(word);
+    if (kind) return kind;
   }
   return null;
 }
@@ -437,37 +525,54 @@ function resolveInitialStateValue(
   usedApiRoutes: string[],
 ): unknown {
   if (binding.initialLiteral !== undefined) return binding.initialLiteral;
-  const lower = binding.stateName.toLowerCase();
+  const kind = kindOfName(binding.stateName);
   const sample = matchedApiSample(map, usedApiRoutes)?.data;
-  if (Array.isArray(sample) && sample.length > 0 && /item|product|list|data|order|row|user|post/.test(lower)) {
-    return [sample[0]];
-  }
-  if (/loading|open|active|visible|enabled|is/.test(lower)) return false;
-  if (/count|total|index|page/.test(lower)) return 0;
+  if (kind === "collection") return Array.isArray(sample) && sample.length > 0 ? [sample[0]] : [];
+  if (kind === "flag") return false;
+  if (kind === "number" || kind === "limit") return 0;
   return [];
 }
 
 function sampleValueForParam(param: string, map: ProjectMap, fetches: string[]): { value: unknown; apiUsed?: string } {
   const clean = param.replace(/[^a-zA-Z0-9_]/g, "");
-  const lower = clean.toLowerCase();
+  const words = nameWords(clean);
+  const lastWord = words[words.length - 1] ?? "";
   const matchedEntry = matchedApiSample(map, fetches);
+  const kind = kindOfName(clean);
 
-  if (matchedEntry && Array.isArray(matchedEntry.data)) {
-    if (/product|item|data|list|row|order|record|entry|array|arr|xs/.test(lower)) {
-      if (!lower.endsWith("s") && matchedEntry.data.length > 0 && !/data|list/.test(lower)) {
-        return { value: matchedEntry.data[0], apiUsed: matchedEntry.url };
-      }
-      return { value: matchedEntry.data, apiUsed: matchedEntry.url };
-    }
+  if (kind === "collection" && matchedEntry && Array.isArray(matchedEntry.data)) {
+    const wantsOne = singular(lastWord) === lastWord && lastWord !== "data" && lastWord !== "list" && lastWord !== "arr" && lastWord !== "array";
+    if (wantsOne && matchedEntry.data.length > 0) return { value: matchedEntry.data[0], apiUsed: matchedEntry.url };
+    return { value: matchedEntry.data, apiUsed: matchedEntry.url };
   }
-  if (/max|limit|price|amount|budget|cap/.test(lower)) return { value: 25 };
-  if (/count|num|index|page|id|n|size/.test(lower)) return { value: 3 };
-  if (/query|search|filter|term|text|label|name|title/.test(lower)) return { value: "Matcha" };
-  if (/active|enabled|flag|ok|ascending/.test(lower)) return { value: true };
+  if (kind === "limit") return { value: 25 };
+  if (kind === "number") return { value: 3 };
+  if (kind === "text") return { value: "Matcha" };
+  if (kind === "flag") return { value: true };
   if (matchedEntry && Array.isArray(matchedEntry.data)) {
     return { value: matchedEntry.data, apiUsed: matchedEntry.url };
   }
   return { value: 1 };
+}
+
+/**
+ * A URL built from a template (`/api/items/${id}`) arrives as `/api/items/5`, so `apiKey` maps it back to the
+ * template it came from. Templates with more fixed text are checked first, so the most specific one wins.
+ */
+function apiKeyFunction(templates: string[]): string[] {
+  if (templates.length === 0) return [];
+  const fixedLength = (t: string) => t.split(FETCH_EXPR).join("").length;
+  const checks = [...templates]
+    .sort((a, b) => fixedLength(b) - fixedLength(a))
+    .map((template) => {
+      const pieces = template.split(FETCH_EXPR);
+      const [head, tail] = [pieces[0] ?? "", pieces[pieces.length - 1] ?? ""];
+      const test = tail
+        ? `url.startsWith(${JSON.stringify(head)}) && url.endsWith(${JSON.stringify(tail)})`
+        : `url.startsWith(${JSON.stringify(head)})`;
+      return `  if (${test}) return ${JSON.stringify(template)};`;
+    });
+  return [`function apiKey(url) {`, ...checks, `  return url;`, `}`];
 }
 
 function extractRawFunctionLines(source: string, line: number): string {
@@ -693,7 +798,7 @@ export function buildFunctionTrace(
     for (const url of fn.fetches) {
       if (url === "(dynamic)") continue;
       usedApiRoutes.add(url);
-      apiData[url] = map.apiSamples[url] ?? [{ id: 1, name: "Sample item", price: 20 }];
+      apiData[url] = sampleForUrl(map, url) ?? [{ id: 1, name: "Sample item", price: 20 }];
     }
     if (Object.keys(apiData).length === 0) {
       const first = matchedApiSample(map, []);
@@ -702,11 +807,13 @@ export function buildFunctionTrace(
         apiData[first.url] = first.data;
       }
     }
+    const templates = Object.keys(apiData).filter((url) => url.includes(FETCH_EXPR));
     sections.push(
       [
         `const API_DATA = ${JSON.stringify(apiData, null, 2)};`,
+        ...apiKeyFunction(templates),
         `function fetch(url) {`,
-        `  const data = API_DATA[url] ?? [];`,
+        templates.length ? `  const data = API_DATA[apiKey(url)] ?? [];` : `  const data = API_DATA[url] ?? [];`,
         `  return { ok: true, status: 200, json: () => data };`,
         `}`,
       ].join("\n"),

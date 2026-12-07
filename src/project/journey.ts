@@ -1,10 +1,11 @@
-import type {
-  ComponentNode,
-  FunctionKind,
-  FunctionNode,
-  ProjectMap,
-  RouteEntry,
-  StateBinding,
+import {
+  FETCH_EXPR,
+  type ComponentNode,
+  type FunctionKind,
+  type FunctionNode,
+  type ProjectMap,
+  type RouteEntry,
+  type StateBinding,
 } from "./types";
 
 export type JourneyLane = "browser" | "server" | "api";
@@ -93,28 +94,63 @@ export function normalizeFetchPathname(url: string): string | null {
   return noQuery.length > 1 ? noQuery.replace(/\/+$/, "") : "/";
 }
 
-function matchDynamicRoutePattern(patternPath: string, targetPath: string): number {
-  const patternSegs = patternPath.split("/").filter(Boolean);
-  const targetSegs = targetPath.split("/").filter(Boolean);
-  let literalScore = 0;
+/** One segment of a fetched path: known text, or a `${…}` that could be anything. */
+type FetchSegment = { kind: "literal"; text: string } | { kind: "any" };
 
-  for (let i = 0; i < patternSegs.length; i++) {
-    const seg = patternSegs[i]!;
+/**
+ * Splits a fetched path into segments. A `${…}` glued to the end of the last segment
+ * (`/api/todos${query}`) could add a query string or more segments, so the path is open-ended.
+ */
+function fetchSegments(path: string): { segments: FetchSegment[]; openEnded: boolean } {
+  const parts = path.split("/").filter(Boolean);
+  const segments: FetchSegment[] = [];
+  let openEnded = false;
+  parts.forEach((part, index) => {
+    const at = part.indexOf(FETCH_EXPR);
+    if (at === -1) segments.push({ kind: "literal", text: part });
+    else if (at > 0 && index === parts.length - 1) {
+      segments.push({ kind: "literal", text: part.slice(0, at) });
+      openEnded = true;
+    } else segments.push({ kind: "any" });
+  });
+  return { segments, openEnded };
+}
+
+/** Next.js picks the most specific route: a literal segment beats `[id]`, which beats `[...slug]`, which beats `[[...slug]]`. */
+const SEGMENT_SCORE = { literal: 4, unknownLiteral: 2, param: 3, catchAll: 1, optionalCatchAll: 0.5 } as const;
+const EXTRA_SEGMENT_PENALTY = 0.25;
+
+/** How well `routePath` (e.g. `/api/posts/[id]`) fits the fetched path, or null when it can't serve it. Higher is more specific. */
+function scoreRouteMatch(routePath: string, fetchPath: string): number | null {
+  const routeSegs = routePath.split("/").filter(Boolean);
+  const { segments, openEnded } = fetchSegments(fetchPath);
+  let score = 0;
+
+  for (let i = 0; i < routeSegs.length; i++) {
+    const seg = routeSegs[i]!;
+    const target = segments[i];
     if (/^\[\[\.\.\.[^\]]+\]\]$/.test(seg)) {
-      return i === patternSegs.length - 1 ? literalScore : -1;
+      return i === routeSegs.length - 1 ? score + SEGMENT_SCORE.optionalCatchAll : null;
     }
     if (/^\[\.\.\.[^\]]+\]$/.test(seg)) {
-      return i === patternSegs.length - 1 && targetSegs.length > i ? literalScore : -1;
+      if (i !== routeSegs.length - 1) return null;
+      return target || openEnded ? score + SEGMENT_SCORE.catchAll : null;
     }
-    if (/^\[[^\]]+\]$/.test(seg)) {
-      if (!targetSegs[i]) return -1;
+    if (!target) {
+      if (!openEnded) return null;
+      score -= EXTRA_SEGMENT_PENALTY;
       continue;
     }
-    if (targetSegs[i] !== seg) return -1;
-    literalScore++;
+    if (/^\[[^\]]+\]$/.test(seg)) {
+      score += SEGMENT_SCORE.param;
+      continue;
+    }
+    if (target.kind === "any") score += SEGMENT_SCORE.unknownLiteral;
+    else if (target.text === seg) score += SEGMENT_SCORE.literal;
+    else return null;
   }
 
-  return patternSegs.length === targetSegs.length ? literalScore : -1;
+  return segments.length === routeSegs.length || (openEnded && segments.length <= routeSegs.length) ? score : null;
 }
 
 export function matchApiRoute(map: ProjectMap, fetchUrl: string): RouteEntry | null {
@@ -126,10 +162,10 @@ export function matchApiRoute(map: ProjectMap, fetchUrl: string): RouteEntry | n
   if (exact) return exact;
 
   let best: RouteEntry | null = null;
-  let bestScore = -1;
+  let bestScore = -Infinity;
   for (const route of apiRoutes) {
-    const score = matchDynamicRoutePattern(route.urlPath, path);
-    if (score > bestScore) {
+    const score = scoreRouteMatch(route.urlPath, path);
+    if (score !== null && score > bestScore) {
       bestScore = score;
       best = route;
     }

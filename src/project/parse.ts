@@ -1,6 +1,6 @@
 import * as acorn from "acorn";
 import { transform } from "sucrase";
-import type { FunctionKind, StateBinding } from "./types";
+import { FETCH_EXPR, type FunctionKind, type StateBinding } from "./types";
 
 export interface ParsedImportBinding {
   local: string;
@@ -295,10 +295,11 @@ function extractFetchUrl(callExpr: AstNode): string | null {
     return first.value;
   }
   if (first.type === "TemplateLiteral" && Array.isArray(first.quasis) && first.quasis.length > 0) {
-    const head = first.quasis[0] as AstNode;
-    const val = head.value as { cooked?: string; raw?: string } | undefined;
-    const text = val?.cooked ?? val?.raw ?? "";
-    if (text) return first.quasis.length === 1 ? text : `${text}...`;
+    const pieces = (first.quasis as AstNode[]).map((q) => {
+      const val = q.value as { cooked?: string; raw?: string } | undefined;
+      return val?.cooked ?? val?.raw ?? "";
+    });
+    if (pieces[0]) return pieces.join(FETCH_EXPR);
   }
   return "(dynamic)";
 }

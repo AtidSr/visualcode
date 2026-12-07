@@ -117,3 +117,6 @@ export interface ProjectMap {
   externalDeps: string[];
   stats: ProjectStats;
 }
+
+/** Stands in for each `${expression}` when a fetch URL is a template literal, e.g. `/api/users/${…}/posts`. */
+export const FETCH_EXPR = "${…}";
