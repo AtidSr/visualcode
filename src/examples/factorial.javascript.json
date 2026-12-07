@@ -1,0 +1,1008 @@
+{
+  "language": "JavaScript",
+  "title": "Factorial with recursion",
+  "summary": "Computes n! (n × (n-1) × … × 1) by having the function call itself on a smaller number until it reaches 1, then multiplying the answers on the way back.",
+  "pseudocode": [
+    {
+      "id": 1,
+      "text": "FUNCTION factorial(n)",
+      "indent": 0
+    },
+    {
+      "id": 2,
+      "text": "IF n <= 1 THEN",
+      "indent": 1
+    },
+    {
+      "id": 3,
+      "text": "RETURN 1",
+      "indent": 2
+    },
+    {
+      "id": 4,
+      "text": "RETURN n × factorial(n - 1)",
+      "indent": 1
+    },
+    {
+      "id": 5,
+      "text": "PRINT factorial(4)",
+      "indent": 0
+    }
+  ],
+  "input": "n = 4",
+  "steps": [
+    {
+      "line": 5,
+      "explain": "The program starts by calling factorial(4). It needs the answer before it can print.",
+      "vars": [],
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "<global>",
+            "isGlobal": true,
+            "locals": []
+          }
+        ],
+        "heap": {}
+      },
+      "counters": {
+        "steps": 1,
+        "comparisons": 0,
+        "swaps": 0,
+        "calls": 0
+      },
+      "eventKind": "line"
+    },
+    {
+      "line": 1,
+      "explain": "Enter factorial with n = 4.",
+      "vars": [
+        {
+          "name": "n",
+          "value": "4",
+          "changed": true
+        },
+        {
+          "name": "call stack",
+          "value": "factorial(4)",
+          "changed": true
+        }
+      ],
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "<global>",
+            "isGlobal": true,
+            "locals": []
+          },
+          {
+            "id": "f1",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "4"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {}
+      },
+      "counters": {
+        "steps": 2,
+        "comparisons": 0,
+        "swaps": 0,
+        "calls": 1
+      },
+      "eventKind": "call"
+    },
+    {
+      "line": 2,
+      "explain": "Is 4 <= 1? No, so we need factorial(3) first.",
+      "vars": [
+        {
+          "name": "n",
+          "value": "4",
+          "changed": false
+        },
+        {
+          "name": "call stack",
+          "value": "factorial(4)",
+          "changed": false
+        }
+      ],
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "<global>",
+            "isGlobal": true,
+            "locals": []
+          },
+          {
+            "id": "f1",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "4"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {}
+      },
+      "counters": {
+        "steps": 3,
+        "comparisons": 1,
+        "swaps": 0,
+        "calls": 1
+      },
+      "eventKind": "line"
+    },
+    {
+      "line": 1,
+      "explain": "A brand-new call of factorial starts with n = 3. The earlier calls wait, paused, on the call stack.",
+      "vars": [
+        {
+          "name": "n",
+          "value": "3",
+          "changed": true
+        },
+        {
+          "name": "call stack",
+          "value": "factorial(4) → factorial(3)",
+          "changed": true
+        }
+      ],
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "<global>",
+            "isGlobal": true,
+            "locals": []
+          },
+          {
+            "id": "f1",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "4"
+                }
+              }
+            ]
+          },
+          {
+            "id": "f2",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "3"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {}
+      },
+      "counters": {
+        "steps": 4,
+        "comparisons": 1,
+        "swaps": 0,
+        "calls": 2
+      },
+      "eventKind": "call"
+    },
+    {
+      "line": 2,
+      "explain": "Is 3 <= 1? No, so we need factorial(2) first.",
+      "vars": [
+        {
+          "name": "n",
+          "value": "3",
+          "changed": false
+        },
+        {
+          "name": "call stack",
+          "value": "factorial(4) → factorial(3)",
+          "changed": false
+        }
+      ],
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "<global>",
+            "isGlobal": true,
+            "locals": []
+          },
+          {
+            "id": "f1",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "4"
+                }
+              }
+            ]
+          },
+          {
+            "id": "f2",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "3"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {}
+      },
+      "counters": {
+        "steps": 5,
+        "comparisons": 2,
+        "swaps": 0,
+        "calls": 2
+      },
+      "eventKind": "line"
+    },
+    {
+      "line": 1,
+      "explain": "A brand-new call of factorial starts with n = 2. The earlier calls wait, paused, on the call stack.",
+      "vars": [
+        {
+          "name": "n",
+          "value": "2",
+          "changed": true
+        },
+        {
+          "name": "call stack",
+          "value": "factorial(4) → factorial(3) → factorial(2)",
+          "changed": true
+        }
+      ],
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "<global>",
+            "isGlobal": true,
+            "locals": []
+          },
+          {
+            "id": "f1",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "4"
+                }
+              }
+            ]
+          },
+          {
+            "id": "f2",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "3"
+                }
+              }
+            ]
+          },
+          {
+            "id": "f3",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "2"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {}
+      },
+      "counters": {
+        "steps": 6,
+        "comparisons": 2,
+        "swaps": 0,
+        "calls": 3
+      },
+      "eventKind": "call"
+    },
+    {
+      "line": 2,
+      "explain": "Is 2 <= 1? No, so we need factorial(1) first.",
+      "vars": [
+        {
+          "name": "n",
+          "value": "2",
+          "changed": false
+        },
+        {
+          "name": "call stack",
+          "value": "factorial(4) → factorial(3) → factorial(2)",
+          "changed": false
+        }
+      ],
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "<global>",
+            "isGlobal": true,
+            "locals": []
+          },
+          {
+            "id": "f1",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "4"
+                }
+              }
+            ]
+          },
+          {
+            "id": "f2",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "3"
+                }
+              }
+            ]
+          },
+          {
+            "id": "f3",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "2"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {}
+      },
+      "counters": {
+        "steps": 7,
+        "comparisons": 3,
+        "swaps": 0,
+        "calls": 3
+      },
+      "eventKind": "line"
+    },
+    {
+      "line": 1,
+      "explain": "A brand-new call of factorial starts with n = 1. The earlier calls wait, paused, on the call stack.",
+      "vars": [
+        {
+          "name": "n",
+          "value": "1",
+          "changed": true
+        },
+        {
+          "name": "call stack",
+          "value": "factorial(4) → factorial(3) → factorial(2) → factorial(1)",
+          "changed": true
+        }
+      ],
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "<global>",
+            "isGlobal": true,
+            "locals": []
+          },
+          {
+            "id": "f1",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "4"
+                }
+              }
+            ]
+          },
+          {
+            "id": "f2",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "3"
+                }
+              }
+            ]
+          },
+          {
+            "id": "f3",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "2"
+                }
+              }
+            ]
+          },
+          {
+            "id": "f4",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "1"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {}
+      },
+      "counters": {
+        "steps": 8,
+        "comparisons": 3,
+        "swaps": 0,
+        "calls": 4
+      },
+      "eventKind": "call"
+    },
+    {
+      "line": 2,
+      "explain": "Is 1 <= 1? Yes. This is the base case, the point where the recursion stops.",
+      "vars": [
+        {
+          "name": "n",
+          "value": "1",
+          "changed": false
+        },
+        {
+          "name": "call stack",
+          "value": "factorial(4) → factorial(3) → factorial(2) → factorial(1)",
+          "changed": false
+        }
+      ],
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "<global>",
+            "isGlobal": true,
+            "locals": []
+          },
+          {
+            "id": "f1",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "4"
+                }
+              }
+            ]
+          },
+          {
+            "id": "f2",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "3"
+                }
+              }
+            ]
+          },
+          {
+            "id": "f3",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "2"
+                }
+              }
+            ]
+          },
+          {
+            "id": "f4",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "1"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {}
+      },
+      "counters": {
+        "steps": 9,
+        "comparisons": 4,
+        "swaps": 0,
+        "calls": 4
+      },
+      "eventKind": "line"
+    },
+    {
+      "line": 3,
+      "explain": "Return 1. No more calls are needed.",
+      "vars": [
+        {
+          "name": "n",
+          "value": "1",
+          "changed": false
+        },
+        {
+          "name": "call stack",
+          "value": "factorial(4) → factorial(3) → factorial(2) → factorial(1)",
+          "changed": false
+        },
+        {
+          "name": "returns",
+          "value": "1",
+          "changed": true
+        }
+      ],
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "<global>",
+            "isGlobal": true,
+            "locals": []
+          },
+          {
+            "id": "f1",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "4"
+                }
+              }
+            ]
+          },
+          {
+            "id": "f2",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "3"
+                }
+              }
+            ]
+          },
+          {
+            "id": "f3",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "2"
+                }
+              }
+            ]
+          },
+          {
+            "id": "f4",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "1"
+                }
+              }
+            ],
+            "returnValue": {
+              "kind": "primitive",
+              "type": "number",
+              "value": "1"
+            }
+          }
+        ],
+        "heap": {}
+      },
+      "counters": {
+        "steps": 10,
+        "comparisons": 4,
+        "swaps": 0,
+        "calls": 4
+      },
+      "eventKind": "line"
+    },
+    {
+      "line": 4,
+      "explain": "factorial(1) came back with 1. Resume the paused call where n = 2: 2 × 1 = 2.",
+      "vars": [
+        {
+          "name": "n",
+          "value": "2",
+          "changed": true
+        },
+        {
+          "name": "call stack",
+          "value": "factorial(4) → factorial(3) → factorial(2)",
+          "changed": true
+        },
+        {
+          "name": "returns",
+          "value": "2",
+          "changed": true
+        }
+      ],
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "<global>",
+            "isGlobal": true,
+            "locals": []
+          },
+          {
+            "id": "f1",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "4"
+                }
+              }
+            ]
+          },
+          {
+            "id": "f2",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "3"
+                }
+              }
+            ]
+          },
+          {
+            "id": "f3",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "2"
+                }
+              }
+            ],
+            "returnValue": {
+              "kind": "primitive",
+              "type": "number",
+              "value": "2"
+            }
+          }
+        ],
+        "heap": {}
+      },
+      "counters": {
+        "steps": 11,
+        "comparisons": 4,
+        "swaps": 0,
+        "calls": 4
+      },
+      "eventKind": "resume"
+    },
+    {
+      "line": 4,
+      "explain": "factorial(2) came back with 2. Resume the paused call where n = 3: 3 × 2 = 6.",
+      "vars": [
+        {
+          "name": "n",
+          "value": "3",
+          "changed": true
+        },
+        {
+          "name": "call stack",
+          "value": "factorial(4) → factorial(3)",
+          "changed": true
+        },
+        {
+          "name": "returns",
+          "value": "6",
+          "changed": true
+        }
+      ],
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "<global>",
+            "isGlobal": true,
+            "locals": []
+          },
+          {
+            "id": "f1",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "4"
+                }
+              }
+            ]
+          },
+          {
+            "id": "f2",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "3"
+                }
+              }
+            ],
+            "returnValue": {
+              "kind": "primitive",
+              "type": "number",
+              "value": "6"
+            }
+          }
+        ],
+        "heap": {}
+      },
+      "counters": {
+        "steps": 12,
+        "comparisons": 4,
+        "swaps": 0,
+        "calls": 4
+      },
+      "eventKind": "resume"
+    },
+    {
+      "line": 4,
+      "explain": "factorial(3) came back with 6. Resume the paused call where n = 4: 4 × 6 = 24.",
+      "vars": [
+        {
+          "name": "n",
+          "value": "4",
+          "changed": true
+        },
+        {
+          "name": "call stack",
+          "value": "factorial(4)",
+          "changed": true
+        },
+        {
+          "name": "returns",
+          "value": "24",
+          "changed": true
+        }
+      ],
+      "output": null,
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "<global>",
+            "isGlobal": true,
+            "locals": []
+          },
+          {
+            "id": "f1",
+            "name": "factorial",
+            "isGlobal": false,
+            "locals": [
+              {
+                "name": "n",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "4"
+                }
+              }
+            ],
+            "returnValue": {
+              "kind": "primitive",
+              "type": "number",
+              "value": "24"
+            }
+          }
+        ],
+        "heap": {}
+      },
+      "counters": {
+        "steps": 13,
+        "comparisons": 4,
+        "swaps": 0,
+        "calls": 4
+      },
+      "eventKind": "resume"
+    },
+    {
+      "line": 5,
+      "explain": "All the calls have finished. Print the answer, 24.",
+      "vars": [
+        {
+          "name": "result",
+          "value": "24",
+          "changed": true
+        }
+      ],
+      "output": "24",
+      "state": {
+        "frames": [
+          {
+            "id": "f0",
+            "name": "<global>",
+            "isGlobal": true,
+            "locals": [
+              {
+                "name": "result",
+                "value": {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "24"
+                }
+              }
+            ]
+          }
+        ],
+        "heap": {}
+      },
+      "counters": {
+        "steps": 14,
+        "comparisons": 4,
+        "swaps": 0,
+        "calls": 4
+      },
+      "eventKind": "resume"
+    }
+  ]
+}
