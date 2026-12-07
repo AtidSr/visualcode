@@ -142,6 +142,16 @@ def for_text(node):
     return f"FOR EACH {target} IN {ex(it)}"
 
 
+def has_compare(node):
+    if node is None:
+        return False
+    if isinstance(node, ast.Compare):
+        return True
+    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
+        return False
+    return any(has_compare(child) for child in ast.iter_child_nodes(node))
+
+
 class Pseudo:
     def __init__(self, source):
         self.source_lines = source.splitlines()
@@ -150,7 +160,11 @@ class Pseudo:
 
     def add(self, span, indent, text, kind, **extra):
         line_id = len(self.lines) + 1
-        self.lines.append({"id": line_id, "text": text, "indent": indent, "kind": kind, **extra})
+        entry = {"id": line_id, "text": text, "indent": indent, "kind": kind}
+        for k, v in extra.items():
+            if v is not None:
+                entry[k] = v
+        self.lines.append(entry)
         if span:
             self.spans.append([span[0], span[1], line_id])
 
@@ -172,7 +186,8 @@ class Pseudo:
             self.add(header(s), indent, f"CLASS {s.name}", "class", name=s.name)
             self.block(s.body, indent + 1)
         elif isinstance(s, ast.Return):
-            self.add(whole, indent, f"RETURN {ex(s.value)}" if s.value else "RETURN", "return")
+            cmp_flag = True if (s.value and has_compare(s.value)) else None
+            self.add(whole, indent, f"RETURN {ex(s.value)}" if s.value else "RETURN", "return", hasCompare=cmp_flag)
         elif isinstance(s, ast.Assign):
             self.assign(s, whole, indent)
         elif isinstance(s, ast.AugAssign):
@@ -180,7 +195,8 @@ class Pseudo:
             self.add(whole, indent, f"SET {ex(s.target)} TO {text}", "set")
         elif isinstance(s, ast.AnnAssign):
             if s.value:
-                self.add(whole, indent, f"SET {ex(s.target)} TO {ex(s.value)}", "set")
+                cmp_flag = True if has_compare(s.value) else None
+                self.add(whole, indent, f"SET {ex(s.target)} TO {ex(s.value)}", "set", hasCompare=cmp_flag)
             else:
                 self.add(whole, indent, f"DECLARE {ex(s.target)}", "other")
         elif isinstance(s, (ast.For, ast.AsyncFor)):
@@ -189,7 +205,8 @@ class Pseudo:
             self.orelse(s.orelse, indent)
         elif isinstance(s, ast.While):
             cond = ex(s.test)
-            self.add(header(s), indent, f"WHILE {cond}", "loop", cond=cond)
+            cmp_flag = True if has_compare(s.test) else None
+            self.add(header(s), indent, f"WHILE {cond}", "loop", cond=cond, hasCompare=cmp_flag)
             self.block(s.body, indent + 1)
             self.orelse(s.orelse, indent)
         elif isinstance(s, ast.If):
@@ -241,23 +258,26 @@ class Pseudo:
             self.add(whole, indent, f"SWAP {ex(target.elts[0])} AND {ex(target.elts[1])}", "swap")
             return
         names = " AND ".join(targets(t) for t in s.targets)
-        self.add(whole, indent, f"SET {names} TO {values(value)}", "set")
+        cmp_flag = True if has_compare(value) else None
+        self.add(whole, indent, f"SET {names} TO {values(value)}", "set", hasCompare=cmp_flag)
 
     def expression(self, s, whole, indent):
         value = s.value
         if isinstance(value, ast.Constant) and isinstance(value.value, str):
             return  # a docstring or a bare string does nothing
+        cmp_flag = True if has_compare(value) else None
         if isinstance(value, ast.Call) and isinstance(value.func, ast.Name) and value.func.id == "print":
             shown = [ex(a) for a in value.args]
-            self.add(whole, indent, f"PRINT {', '.join(shown)}" if shown else "PRINT", "print")
+            self.add(whole, indent, f"PRINT {', '.join(shown)}" if shown else "PRINT", "print", hasCompare=cmp_flag)
         elif isinstance(value, ast.Call):
-            self.add(whole, indent, f"CALL {ex(value)}", "call")
+            self.add(whole, indent, f"CALL {ex(value)}", "call", hasCompare=cmp_flag)
         else:
-            self.add(whole, indent, ex(value), "other")
+            self.add(whole, indent, ex(value), "other", hasCompare=cmp_flag)
 
     def if_chain(self, s, indent, word):
         cond = ex(s.test)
-        self.add(header(s), indent, f"{word} {cond} THEN", "if", cond=cond)
+        cmp_flag = True if has_compare(s.test) else None
+        self.add(header(s), indent, f"{word} {cond} THEN", "if", cond=cond, hasCompare=cmp_flag)
         self.block(s.body, indent + 1)
         rest = s.orelse
         if len(rest) == 1 and isinstance(rest[0], ast.If) and self.source_lines[rest[0].lineno - 1].lstrip().startswith("elif"):
@@ -335,6 +355,7 @@ def fmt(value):
 
 HIDDEN = (types.ModuleType, types.FunctionType, types.BuiltinFunctionType, types.MethodType, type)
 UNTRACED = {"<genexpr>", "<listcomp>", "<dictcomp>", "<setcomp>"}
+MAX_HEAP_ITEMS = 40
 
 
 def snapshot(frame):
@@ -343,6 +364,146 @@ def snapshot(frame):
         for name, value in frame.f_locals.items()
         if not name.startswith("__") and not isinstance(value, HIDDEN)
     ]
+
+
+def function_signature(fn):
+    code = fn.__code__
+    argc = code.co_argcount + code.co_kwonlyargcount
+    params = list(code.co_varnames[:code.co_argcount])
+    if code.co_flags & 0x04:
+        params.append("*" + code.co_varnames[argc])
+    kw_start = code.co_argcount
+    params.extend(code.co_varnames[kw_start:argc])
+    if code.co_flags & 0x08:
+        kw_idx = argc + (1 if (code.co_flags & 0x04) else 0)
+        params.append("**" + code.co_varnames[kw_idx])
+    return f"{fn.__name__}({', '.join(params)})"
+
+
+def instance_attrs(value):
+    attrs = []
+    if hasattr(value, "__dict__"):
+        for k, v in vars(value).items():
+            if not k.startswith("__"):
+                attrs.append((k, v))
+    else:
+        slots = getattr(type(value), "__slots__", ())
+        if isinstance(slots, str):
+            slots = (slots,)
+        for k in slots:
+            if not k.startswith("__") and hasattr(value, k):
+                attrs.append((k, getattr(value, k)))
+    return attrs
+
+
+class HeapRegistry:
+    def __init__(self, limit=5000):
+        self._entries = {}
+        self._next = 1
+        self._limit = limit
+
+    def id_for(self, obj):
+        key = id(obj)
+        hit = self._entries.get(key)
+        if hit is not None and hit[0] is obj:
+            return hit[1]
+        hid = str(self._next)
+        self._next += 1
+        if len(self._entries) < self._limit:
+            self._entries[key] = (obj, hid)
+        return hid
+
+    def encode(self, val, heap):
+        if val is None:
+            return {"kind": "primitive", "type": "none", "value": "None"}
+        if type(val) is bool:
+            return {"kind": "primitive", "type": "bool", "value": "True" if val else "False"}
+        if isinstance(val, int):
+            return {"kind": "primitive", "type": "int", "value": str(val)}
+        if isinstance(val, float):
+            return {"kind": "primitive", "type": "float", "value": repr(val)}
+        if isinstance(val, str):
+            text = val if len(val) <= 200 else val[:199] + "…"
+            return {"kind": "primitive", "type": "string", "value": text}
+
+        hid = self.id_for(val)
+        if hid in heap:
+            return {"kind": "ref", "id": hid}
+
+        heap[hid] = None
+        if isinstance(val, list):
+            items = [self.encode(item, heap) for item in val[:MAX_HEAP_ITEMS]]
+            obj = {"id": hid, "type": "list", "items": items}
+            if len(val) > MAX_HEAP_ITEMS:
+                obj["truncated"] = True
+            heap[hid] = obj
+        elif isinstance(val, tuple):
+            items = [self.encode(item, heap) for item in val[:MAX_HEAP_ITEMS]]
+            obj = {"id": hid, "type": "tuple", "items": items}
+            if len(val) > MAX_HEAP_ITEMS:
+                obj["truncated"] = True
+            heap[hid] = obj
+        elif isinstance(val, set):
+            raw = list(val)
+            items = [self.encode(item, heap) for item in raw[:MAX_HEAP_ITEMS]]
+            obj = {"id": hid, "type": "set", "items": items}
+            if len(raw) > MAX_HEAP_ITEMS:
+                obj["truncated"] = True
+            heap[hid] = obj
+        elif isinstance(val, dict):
+            raw = list(val.items())
+            entries = [{"key": self.encode(k, heap), "value": self.encode(v, heap)} for k, v in raw[:MAX_HEAP_ITEMS]]
+            obj = {"id": hid, "type": "dict", "entries": entries}
+            if len(raw) > MAX_HEAP_ITEMS:
+                obj["truncated"] = True
+            heap[hid] = obj
+        elif isinstance(val, types.FunctionType):
+            heap[hid] = {"id": hid, "type": "function", "name": function_signature(val)}
+        elif isinstance(val, type):
+            heap[hid] = {"id": hid, "type": "class", "name": val.__name__}
+        elif hasattr(val, "__dict__") or hasattr(type(val), "__slots__"):
+            raw = instance_attrs(val)
+            fields = [{"name": k, "value": self.encode(v, heap)} for k, v in raw[:MAX_HEAP_ITEMS]]
+            obj = {"id": hid, "type": "instance", "className": type(val).__name__, "fields": fields}
+            if len(raw) > MAX_HEAP_ITEMS:
+                obj["truncated"] = True
+            heap[hid] = obj
+        else:
+            heap[hid] = {"id": hid, "type": "other", "typeName": type(val).__name__, "repr": fmt(val)}
+        return {"kind": "ref", "id": hid}
+
+
+def include_in_state(name, value):
+    if name.startswith("__"):
+        return False
+    if isinstance(value, (types.ModuleType, types.BuiltinFunctionType)):
+        return False
+    if isinstance(value, type) and getattr(value, "__module__", None) != "__main__":
+        return False
+    return True
+
+
+def snapshot_state(registry, active_frames, active_ids, return_depth=None, return_val=None):
+    heap = {}
+    out_frames = []
+    for idx, (frame, fid) in enumerate(zip(active_frames, active_ids)):
+        is_global = idx == 0
+        locals_list = [
+            {"name": name, "value": registry.encode(value, heap)}
+            for name, value in frame.f_locals.items()
+            if include_in_state(name, value)
+        ]
+        entry = {
+            "id": fid,
+            "name": "<module>" if is_global else function_name(frame.f_code),
+            "isGlobal": is_global,
+            "line": frame.f_lineno,
+            "locals": locals_list,
+        }
+        if return_depth is not None and idx == return_depth:
+            entry["returnValue"] = registry.encode(return_val, heap)
+        out_frames.append(entry)
+    return {"frames": out_frames, "heap": heap}
 
 
 def function_name(code):
@@ -361,14 +522,23 @@ def run_traced(tree, max_events, time_limit):
         (n.name, min([d.lineno for d in n.decorator_list] + [n.lineno]))
         for n in ast.walk(tree) if isinstance(n, ast.ClassDef)
     }
-    events, frames, waiting, raising = [], [], [], []
+    events, frames, frame_ids, waiting, raising = [], [], [], [], []
+    registry = HeapRegistry()
+    next_frame_seq = 1
     capture = Capture()
     started = time.monotonic()
     ticks = 0
 
-    def close(depth):
+    def close(depth, has_return=False, return_val=None):
         if waiting[depth] is not None:
             waiting[depth]["vars"] = snapshot(frames[depth])
+            waiting[depth]["state"] = snapshot_state(
+                registry,
+                frames[:depth + 1],
+                frame_ids[:depth + 1],
+                return_depth=depth if has_return else None,
+                return_val=return_val,
+            )
             waiting[depth] = None
 
     def stop():
@@ -406,15 +576,18 @@ def run_traced(tree, max_events, time_limit):
             raising[depth] = True
             close(depth)
         elif event == "return":
-            close(depth)
+            has_ret = depth > 0 and not raising[depth]
+            close(depth, has_return=has_ret, return_val=arg)
             unwinding = raising.pop()
             frames.pop()
+            frame_ids.pop()
             waiting.pop()
             if frames and not unwinding:
                 record("resume", frames[-1].f_lineno, value=fmt(arg))
         return local
 
     def on_call(frame, event, arg):
+        nonlocal next_frame_seq
         code = frame.f_code
         if code.co_filename != FILENAME or code.co_name in UNTRACED or (code.co_name, code.co_firstlineno) in class_bodies:
             return None
@@ -422,6 +595,11 @@ def run_traced(tree, max_events, time_limit):
         if frames:
             close(len(frames) - 1)
         frames.append(frame)
+        if code.co_name == "<module>":
+            frame_ids.append("f0")
+        else:
+            frame_ids.append(f"f{next_frame_seq}")
+            next_frame_seq += 1
         waiting.append(None)
         raising.append(False)
         if code.co_name != "<module>":

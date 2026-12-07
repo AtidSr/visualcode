@@ -1,3 +1,4 @@
+import type { RuntimeSnapshot, RuntimeValue, StepCounters } from "../heap";
 import type { Lesson, Step } from "../lesson";
 import type { Pseudo, PseudoLine, RawTrace, TraceEvent, Vars } from "./trace";
 
@@ -6,7 +7,7 @@ export type LocalLanguage = "Python" | "JavaScript";
 export const MAX_STEPS = 200;
 
 /** A trace event placed on its pseudocode line. Repeats of one line merge into one moment. */
-type Moment = { event: TraceEvent; line: PseudoLine; vars: Vars; out: string };
+type Moment = { event: TraceEvent; line: PseudoLine; vars: Vars; out: string; state?: RuntimeSnapshot };
 
 /** Everything a sentence template may need to describe one moment. */
 type Context = {
@@ -35,6 +36,9 @@ export function buildLesson(language: LocalLanguage, pseudo: Pseudo, trace: RawT
   const steps: Step[] = [];
   const stack: string[] = []; // stack[d - 1] labels the call running at depth d
   const lastVars = new Map<number, Map<string, string>>();
+  const counters: StepCounters = { steps: 0, comparisons: 0, swaps: 0, calls: 0 };
+  let prevState: RuntimeSnapshot | undefined;
+  const preOverwrite = new Map<string, RuntimeValue[]>();
   shown.forEach((moment, i) => {
     const { event } = moment;
     const finished = event.kind === "resume" ? stack[event.depth] : undefined;
@@ -50,6 +54,14 @@ export function buildLesson(language: LocalLanguage, pseudo: Pseudo, trace: RawT
     lastVars.set(event.depth, new Map(vars));
     const changes = vars.filter(([name, value]) => name !== "call stack" && before.get(name) !== value);
     const output = moment.out === "" ? null : moment.out.replace(/\n$/, "");
+    const callee = calleeAfter(moments, i);
+
+    counters.steps = i + 1;
+    if (event.kind === "call") counters.calls += 1;
+    if (moment.line.hasCompare && event.kind !== "call" && !callee) counters.comparisons += 1;
+    if (moment.line.kind === "swap" || (moment.line.kind === "set" && detectArraySwap(prevState, moment.state, preOverwrite))) counters.swaps += 1;
+    else updateOverwriteBaseline(prevState, moment.state, preOverwrite);
+    if (moment.state) prevState = moment.state;
 
     let explain: string;
     if (event.kind === "call") {
@@ -58,7 +70,7 @@ export function buildLesson(language: LocalLanguage, pseudo: Pseudo, trace: RawT
       const context: Context = {
         changes,
         output,
-        callee: calleeAfter(moments, i),
+        callee,
         inside: wentInside(moments, i, pseudo.lines),
         again: cameFromInside(moments, i, pseudo.lines),
         returned: returnedValue(moments, i),
@@ -73,6 +85,9 @@ export function buildLesson(language: LocalLanguage, pseudo: Pseudo, trace: RawT
       explain,
       vars: vars.map(([name, value]) => ({ name, value, changed: before.get(name) !== value })),
       output,
+      ...(moment.state ? { state: moment.state } : {}),
+      counters: { ...counters },
+      eventKind: event.kind,
     });
   });
 
@@ -109,11 +124,81 @@ function toMoments(pseudo: Pseudo, events: TraceEvent[]): Moment[] {
     if (repeat) {
       last.out += event.out;
       last.vars = event.vars;
+      if (event.state) last.state = event.state;
     } else {
-      moments.push({ event, line, vars: event.vars, out: event.out });
+      moments.push({ event, line, vars: event.vars, out: event.out, state: event.state });
     }
   }
   return moments;
+}
+
+function sameRuntimeValue(a: RuntimeValue, b: RuntimeValue): boolean {
+  if (a.kind !== b.kind) return false;
+  return a.kind === "ref" && b.kind === "ref" ? a.id === b.id : a.kind === "primitive" && b.kind === "primitive" && a.type === b.type && a.value === b.value;
+}
+
+function isTransposition(a: RuntimeValue[], b: RuntimeValue[]): boolean {
+  if (a.length !== b.length) return false;
+  const diff: number[] = [];
+  for (let k = 0; k < b.length; k++) {
+    if (!sameRuntimeValue(a[k]!, b[k]!)) diff.push(k);
+  }
+  if (diff.length !== 2) return false;
+  const [p, q] = diff as [number, number];
+  return sameRuntimeValue(a[p]!, b[q]!) && sameRuntimeValue(a[q]!, b[p]!);
+}
+
+function updateOverwriteBaseline(
+  prev: RuntimeSnapshot | undefined,
+  next: RuntimeSnapshot | undefined,
+  preOverwrite: Map<string, RuntimeValue[]>,
+): void {
+  if (!prev || !next) return;
+  for (const [id, obj] of Object.entries(next.heap)) {
+    if (obj.type !== "list" && obj.type !== "array") continue;
+    const before = prev.heap[id];
+    if (!before || before.type !== obj.type || before.items.length !== obj.items.length) {
+      preOverwrite.delete(id);
+      continue;
+    }
+    const diff: number[] = [];
+    for (let k = 0; k < obj.items.length; k++) {
+      if (!sameRuntimeValue(before.items[k]!, obj.items[k]!)) diff.push(k);
+    }
+    if (diff.length === 1) {
+      const idx = diff[0]!;
+      if (obj.items.some((v, k) => k !== idx && sameRuntimeValue(v, obj.items[idx]!))) {
+        preOverwrite.set(id, before.items);
+      } else {
+        preOverwrite.delete(id);
+      }
+    } else if (diff.length > 0) {
+      preOverwrite.delete(id);
+    }
+  }
+}
+
+function detectArraySwap(
+  prev: RuntimeSnapshot | undefined,
+  next: RuntimeSnapshot | undefined,
+  preOverwrite: Map<string, RuntimeValue[]>,
+): boolean {
+  if (!prev || !next) return false;
+  for (const [id, obj] of Object.entries(next.heap)) {
+    if (obj.type !== "list" && obj.type !== "array") continue;
+    const before = prev.heap[id];
+    if (before && before.type === obj.type && isTransposition(before.items, obj.items)) {
+      preOverwrite.delete(id);
+      return true;
+    }
+    const saved = preOverwrite.get(id);
+    if (saved && isTransposition(saved, obj.items)) {
+      preOverwrite.delete(id);
+      return true;
+    }
+  }
+  updateOverwriteBaseline(prev, next, preOverwrite);
+  return false;
 }
 
 /** The pseudocode line whose span holds loc. Nested spans beat their parents. */

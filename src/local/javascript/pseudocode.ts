@@ -9,7 +9,21 @@ type Kind = WithoutText<PseudoLine>;
 
 const BINARY: Record<string, string> = { "===": "=", "==": "=", "!==": "≠", "!=": "≠", "*": "×", "%": "mod" };
 const LOGICAL: Record<string, string> = { "&&": "AND", "||": "OR", "??": "??" };
+const COMPARE_OPS = new Set(["<", "<=", ">", ">=", "==", "!=", "===", "!==", "in", "instanceof"]);
 const PRINTERS = new Set(["log", "info", "warn", "error", "debug"]);
+
+function hasCompare(node: Node): boolean {
+  if (!node || typeof node.type !== "string" || isFunction(node)) return false;
+  if (node.type === "BinaryExpression" && COMPARE_OPS.has(node.operator)) return true;
+  for (const value of Object.values(node)) {
+    if (Array.isArray(value)) {
+      if (value.some(hasCompare)) return true;
+    } else if (value && typeof value === "object" && hasCompare(value)) {
+      return true;
+    }
+  }
+  return false;
+}
 
 /** Builds pseudocode from JavaScript. Spans use character offsets, matching instrument(). Throws on a syntax error. */
 export function jsPseudocode(source: string): Pseudo {
@@ -47,29 +61,43 @@ export function jsPseudocode(source: string): Pseudo {
         const init = only?.init && unparen(only.init);
         if (s.declarations.length === 1 && only.id.type === "Identifier" && isFunction(init)) return fn(only.id.name, init, s.start, indent);
         const text = s.declarations.map((d: Node) => `SET ${src(d.id)} TO ${d.init ? ex(d.init) : "undefined"}`).join(", ");
-        return simple(s, indent, text, { kind: "set" });
+        const cmp = s.declarations.some((d: Node) => hasCompare(d.init));
+        return simple(s, indent, text, cmp ? { kind: "set", hasCompare: true } : { kind: "set" });
       }
       case "ExpressionStatement":
         return expressionStatement(s, indent);
       case "ReturnStatement":
-        return simple(s, indent, s.argument ? `RETURN ${ex(s.argument)}` : "RETURN", { kind: "return" });
+        return simple(
+          s,
+          indent,
+          s.argument ? `RETURN ${ex(s.argument)}` : "RETURN",
+          s.argument && hasCompare(s.argument) ? { kind: "return", hasCompare: true } : { kind: "return" },
+        );
       case "IfStatement":
         return ifChain(s, indent, "IF");
       case "WhileStatement": {
         const cond = ex(s.test);
-        add([s.start, s.body.start - 1], indent, `WHILE ${cond}`, { kind: "loop", cond });
+        const cmp = hasCompare(s.test);
+        add([s.start, s.body.start - 1], indent, `WHILE ${cond}`, cmp ? { kind: "loop", cond, hasCompare: true } : { kind: "loop", cond });
         return block(bodyOf(s.body), indent + 1);
       }
       case "DoWhileStatement": {
         add(null, indent, "DO", { kind: "other" });
         block(bodyOf(s.body), indent + 1);
         const cond = ex(s.test);
-        return add([s.test.start, s.end], indent, `WHILE ${cond}`, { kind: "loop", cond, bottom: true });
+        const cmp = hasCompare(s.test);
+        return add(
+          [s.test.start, s.end],
+          indent,
+          `WHILE ${cond}`,
+          cmp ? { kind: "loop", cond, bottom: true, hasCompare: true } : { kind: "loop", cond, bottom: true },
+        );
       }
       case "ForStatement": {
         const counting = countingLoop(s);
         const head = [s.init ? src(s.init) : "", s.test ? ex(s.test) : "", s.update ? ex(s.update) : ""].join("; ");
-        const kind: Kind = counting || !s.test ? { kind: "loop" } : { kind: "loop", cond: ex(s.test) };
+        const cmp = !counting && !!s.test && hasCompare(s.test);
+        const kind: Kind = counting || !s.test ? { kind: "loop" } : cmp ? { kind: "loop", cond: ex(s.test), hasCompare: true } : { kind: "loop", cond: ex(s.test) };
         add([s.start, s.body.start - 1], indent, counting ?? (head === "; ; " ? "LOOP FOREVER" : `FOR (${head})`), kind);
         return block(bodyOf(s.body), indent + 1);
       }
@@ -138,7 +166,8 @@ export function jsPseudocode(source: string): Pseudo {
 
   function ifChain(s: Node, indent: number, word: string) {
     const cond = ex(s.test);
-    add([s.start, s.consequent.start - 1], indent, `${word} ${cond} THEN`, { kind: "if", cond });
+    const cmp = hasCompare(s.test);
+    add([s.start, s.consequent.start - 1], indent, `${word} ${cond} THEN`, cmp ? { kind: "if", cond, hasCompare: true } : { kind: "if", cond });
     block(bodyOf(s.consequent), indent + 1);
     if (s.alternate?.type === "IfStatement") return ifChain(s.alternate, indent, "ELSE IF");
     if (s.alternate) {
@@ -150,9 +179,11 @@ export function jsPseudocode(source: string): Pseudo {
   function expressionStatement(s: Node, indent: number) {
     if (s.directive) return;
     const e = unparen(s.expression);
+    const cmp = hasCompare(e);
+    const withCmp = <T extends Kind>(k: T): T => (cmp ? ({ ...k, hasCompare: true } as T) : k);
     if (e.type === "CallExpression" && isConsole(e.callee)) {
       const args = e.arguments.map(ex).join(", ");
-      return simple(s, indent, args ? `PRINT ${args}` : "PRINT", { kind: "print" });
+      return simple(s, indent, args ? `PRINT ${args}` : "PRINT", withCmp({ kind: "print" }));
     }
     if (e.type === "AssignmentExpression") {
       const [a, b] = e.left.type === "ArrayPattern" ? e.left.elements : [];
@@ -161,16 +192,16 @@ export function jsPseudocode(source: string): Pseudo {
         return simple(s, indent, `SWAP ${ex(a)} AND ${ex(b)}`, { kind: "swap" });
       }
       const target = src(e.left);
-      if (e.operator === "=") return simple(s, indent, `SET ${target} TO ${ex(e.right)}`, { kind: "set" });
+      if (e.operator === "=") return simple(s, indent, `SET ${target} TO ${ex(e.right)}`, withCmp({ kind: "set" }));
       const op = e.operator.slice(0, -1);
-      return simple(s, indent, `SET ${target} TO ${target} ${BINARY[op] ?? LOGICAL[op] ?? op} ${grouped(e.right)}`, { kind: "set" });
+      return simple(s, indent, `SET ${target} TO ${target} ${BINARY[op] ?? LOGICAL[op] ?? op} ${grouped(e.right)}`, withCmp({ kind: "set" }));
     }
     if (e.type === "UpdateExpression") {
       const target = src(e.argument);
       return simple(s, indent, `SET ${target} TO ${target} ${e.operator === "++" ? "+" : "-"} 1`, { kind: "set" });
     }
-    if (e.type === "CallExpression" || e.type === "NewExpression") return simple(s, indent, `CALL ${ex(e)}`, { kind: "call" });
-    return simple(s, indent, ex(e), { kind: "other" });
+    if (e.type === "CallExpression" || e.type === "NewExpression") return simple(s, indent, `CALL ${ex(e)}`, withCmp({ kind: "call" }));
+    return simple(s, indent, ex(e), withCmp({ kind: "other" }));
   }
 
   /** `for (let i = 0; i < n; i++)` reads as FOR i FROM 0 TO n - 1. Other shapes return null. */

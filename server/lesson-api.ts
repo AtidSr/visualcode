@@ -3,7 +3,7 @@ import type { Plugin } from "vite";
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
-import { LessonSchema, type Lesson, type LessonResponse } from "../src/lesson.ts";
+import { AiLessonSchema, LessonSchema, type Lesson, type LessonResponse } from "../src/lesson.ts";
 
 const MAX_CODE_CHARS = 20_000;
 
@@ -35,7 +35,7 @@ class LessonError extends Error {
 
 const LessonRequestSchema = z.object({ code: z.string() });
 
-const lessonFormat = { type: "json_schema" as const, schema: betaZodOutputFormat(LessonSchema).schema };
+const lessonFormat = { type: "json_schema" as const, schema: betaZodOutputFormat(AiLessonSchema).schema };
 
 async function generateLesson(code: string): Promise<Lesson> {
   const client = new Anthropic();

@@ -197,4 +197,26 @@ describe("buildLesson", () => {
       "Ran 1 step in your browser. The code defines greet but never calls it. Add a call at the bottom, like greet(…), to watch it run. No AI used.",
     );
   });
+
+  it("detects a 3-line temp-variable array swap in step counters", () => {
+    const prog = pseudo([
+      { id: 1, text: "SET tmp TO arr[0]", indent: 0, kind: "set" },
+      { id: 2, text: "SET arr[0] TO arr[1]", indent: 0, kind: "set" },
+      { id: 3, text: "SET arr[1] TO tmp", indent: 0, kind: "set" },
+    ]);
+    const snap = (items: string[]): TraceEvent["state"] => ({
+      frames: [{ id: "f0", name: "<module>", isGlobal: true, locals: [{ name: "arr", value: { kind: "ref", id: "1" } }] }],
+      heap: { "1": { id: "1", type: "list", items: items.map((v) => ({ kind: "primitive", type: "int", value: v })) } },
+    });
+    const lesson = buildLesson(
+      "Python",
+      prog,
+      trace([
+        { kind: "line", loc: 1, depth: 0, vars: [["arr", "[5, 2]"]], out: "", state: snap(["5", "2"]) },
+        { kind: "line", loc: 2, depth: 0, vars: [["arr", "[2, 2]"]], out: "", state: snap(["2", "2"]) },
+        { kind: "line", loc: 3, depth: 0, vars: [["arr", "[2, 5]"]], out: "", state: snap(["2", "5"]) },
+      ]),
+    );
+    expect(lesson.steps.map((s) => s.counters?.swaps)).toEqual([0, 0, 1]);
+  });
 });

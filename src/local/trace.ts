@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { RuntimeSnapshotSchema } from "../heap";
 
 // What a language front end hands to buildLesson: pseudocode built from the
 // syntax tree, and a recorded run of the real program.
@@ -10,7 +11,7 @@ import { z } from "zod";
 const VarsSchema = z.array(z.tuple([z.string(), z.string()]));
 export type Vars = z.infer<typeof VarsSchema>;
 
-const line = { id: z.int(), text: z.string(), indent: z.int() };
+const line = { id: z.int(), text: z.string(), indent: z.int(), hasCompare: z.boolean().optional() };
 
 export const PseudoLineSchema = z.discriminatedUnion("kind", [
   z.object({ ...line, kind: z.literal("function"), name: z.string() }),
@@ -37,6 +38,8 @@ const step = {
   vars: VarsSchema,
   /** Text the program printed during this step. */
   out: z.string(),
+  /** Full call stack and heap graph once this step is done. */
+  state: RuntimeSnapshotSchema.optional(),
 };
 
 export const TraceEventSchema = z.discriminatedUnion("kind", [

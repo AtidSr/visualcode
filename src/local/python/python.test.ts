@@ -101,6 +101,44 @@ print(factorial(4))
     expect(lesson.input).toBe("count_vowels('hello'), factorial(4)");
   });
 
+  it("records stable heap object IDs, aliasing, circular refs, and counters", () => {
+    const lesson = lessonFor(`def bubble_sort(items):
+    n = len(items)
+    for i in range(n - 1):
+        for j in range(n - 1 - i):
+            if items[j] > items[j + 1]:
+                items[j], items[j + 1] = items[j + 1], items[j]
+    return items
+
+data = [5, 2, 4, 1]
+alias = data
+print(bubble_sort(data))
+`);
+    const last = lesson.steps.at(-1)!;
+    expect(last.counters).toEqual({
+      steps: lesson.steps.length,
+      comparisons: 6,
+      swaps: 5,
+      calls: 1,
+    });
+    const modBindings = Object.fromEntries(last.state!.frames[0]!.locals.map((b) => [b.name, b.value]));
+    expect(modBindings.data).toEqual(modBindings.alias);
+    expect(modBindings.data).toMatchObject({ kind: "ref" });
+
+    // Circular list test
+    const circ = lessonFor(`a = [1]
+a.append(a)
+`);
+    const cState = circ.steps.at(-1)!.state!;
+    const aRef = cState.frames[0]!.locals.find((b) => b.name === "a")!.value;
+    expect(aRef.kind).toBe("ref");
+    if (aRef.kind === "ref") {
+      const obj = cState.heap[aRef.id]!;
+      expect(obj.type).toBe("list");
+      if (obj.type === "list") expect(obj.items[1]).toEqual(aRef);
+    }
+  });
+
   it("ends with the error, explained, on the line that raised it", () => {
     const lesson = lessonFor(`scores = [3, 4]
 print(scores[2])

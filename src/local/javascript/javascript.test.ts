@@ -163,6 +163,30 @@ while (true) {
     expect(lesson.steps.at(-1)!.explain).toMatch(/stopped the program here/);
     expect(lesson.summary).toMatch(/stopped the program because it kept going/);
   });
+
+  it("records stable heap object IDs, circular references, frame IDs, and counters", () => {
+    const lesson = lessonFor(`function fact(n) {
+  if (n <= 1) return 1;
+  return n * fact(n - 1);
+}
+const arr = [10, 20];
+const alias = arr;
+arr.push(arr);
+console.log(fact(4));
+`);
+    const peak = lesson.steps.find((s) => s.state?.frames.length === 5)!;
+    const frameIds = peak.state!.frames.map((f) => f.id);
+    expect(new Set(frameIds).size).toBe(5);
+    const modLocals = Object.fromEntries(peak.state!.frames[0]!.locals.map((b) => [b.name, b.value]));
+    expect(modLocals.arr).toEqual(modLocals.alias);
+    if (modLocals.arr?.kind === "ref") {
+      const arrObj = peak.state!.heap[modLocals.arr.id]!;
+      expect(arrObj.type).toBe("array");
+      if (arrObj.type === "array") expect(arrObj.items[2]).toEqual(modLocals.arr);
+    }
+    const last = lesson.steps.at(-1)!;
+    expect(last.counters).toEqual({ steps: lesson.steps.length, comparisons: 4, swaps: 0, calls: 4 });
+  });
 });
 
 describe("formatValue", () => {
