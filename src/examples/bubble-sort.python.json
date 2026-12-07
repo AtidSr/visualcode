@@ -1,0 +1,639 @@
+{
+  "language": "Python",
+  "title": "Bubble sort",
+  "summary": "Sorts a list by repeatedly comparing neighbors and swapping them when they are out of order. Each pass pushes the largest remaining number to the end.",
+  "pseudocode": [
+    {
+      "id": 1,
+      "text": "FUNCTION bubble_sort(items)",
+      "indent": 0
+    },
+    {
+      "id": 2,
+      "text": "SET n TO length of items",
+      "indent": 1
+    },
+    {
+      "id": 3,
+      "text": "FOR i FROM 0 TO n - 2",
+      "indent": 1
+    },
+    {
+      "id": 4,
+      "text": "FOR j FROM 0 TO n - 2 - i",
+      "indent": 2
+    },
+    {
+      "id": 5,
+      "text": "IF items[j] > items[j + 1] THEN",
+      "indent": 3
+    },
+    {
+      "id": 6,
+      "text": "SWAP items[j] AND items[j + 1]",
+      "indent": 4
+    },
+    {
+      "id": 7,
+      "text": "RETURN items",
+      "indent": 1
+    },
+    {
+      "id": 8,
+      "text": "PRINT bubble_sort([5, 2, 4, 1])",
+      "indent": 0
+    }
+  ],
+  "input": "items = [5, 2, 4, 1]",
+  "steps": [
+    {
+      "line": 8,
+      "explain": "The program starts at the bottom: it calls bubble_sort with the list [5, 2, 4, 1].",
+      "vars": [],
+      "output": null
+    },
+    {
+      "line": 1,
+      "explain": "We jump into the function. Inside, the list is called items.",
+      "vars": [
+        {
+          "name": "items",
+          "value": "[5, 2, 4, 1]",
+          "changed": true
+        }
+      ],
+      "output": null
+    },
+    {
+      "line": 2,
+      "explain": "The list has 4 numbers, so n is 4.",
+      "vars": [
+        {
+          "name": "items",
+          "value": "[5, 2, 4, 1]",
+          "changed": false
+        },
+        {
+          "name": "n",
+          "value": "4",
+          "changed": true
+        }
+      ],
+      "output": null
+    },
+    {
+      "line": 3,
+      "explain": "Start pass 1 of 3. Each pass carries the biggest unsorted number to the end, like a bubble rising.",
+      "vars": [
+        {
+          "name": "items",
+          "value": "[5, 2, 4, 1]",
+          "changed": false
+        },
+        {
+          "name": "n",
+          "value": "4",
+          "changed": false
+        },
+        {
+          "name": "i",
+          "value": "0",
+          "changed": true
+        }
+      ],
+      "output": null
+    },
+    {
+      "line": 4,
+      "explain": "Look at the neighbors at positions 0 and 1.",
+      "vars": [
+        {
+          "name": "items",
+          "value": "[5, 2, 4, 1]",
+          "changed": false
+        },
+        {
+          "name": "n",
+          "value": "4",
+          "changed": false
+        },
+        {
+          "name": "i",
+          "value": "0",
+          "changed": false
+        },
+        {
+          "name": "j",
+          "value": "0",
+          "changed": true
+        }
+      ],
+      "output": null
+    },
+    {
+      "line": 5,
+      "explain": "Is 5 > 2? Yes, they are in the wrong order.",
+      "vars": [
+        {
+          "name": "items",
+          "value": "[5, 2, 4, 1]",
+          "changed": false
+        },
+        {
+          "name": "n",
+          "value": "4",
+          "changed": false
+        },
+        {
+          "name": "i",
+          "value": "0",
+          "changed": false
+        },
+        {
+          "name": "j",
+          "value": "0",
+          "changed": false
+        }
+      ],
+      "output": null
+    },
+    {
+      "line": 6,
+      "explain": "Swap them. 5 moves right, 2 moves left.",
+      "vars": [
+        {
+          "name": "items",
+          "value": "[2, 5, 4, 1]",
+          "changed": true
+        },
+        {
+          "name": "n",
+          "value": "4",
+          "changed": false
+        },
+        {
+          "name": "i",
+          "value": "0",
+          "changed": false
+        },
+        {
+          "name": "j",
+          "value": "0",
+          "changed": false
+        }
+      ],
+      "output": null
+    },
+    {
+      "line": 4,
+      "explain": "Look at the neighbors at positions 1 and 2.",
+      "vars": [
+        {
+          "name": "items",
+          "value": "[2, 5, 4, 1]",
+          "changed": false
+        },
+        {
+          "name": "n",
+          "value": "4",
+          "changed": false
+        },
+        {
+          "name": "i",
+          "value": "0",
+          "changed": false
+        },
+        {
+          "name": "j",
+          "value": "1",
+          "changed": true
+        }
+      ],
+      "output": null
+    },
+    {
+      "line": 5,
+      "explain": "Is 5 > 4? Yes, they are in the wrong order.",
+      "vars": [
+        {
+          "name": "items",
+          "value": "[2, 5, 4, 1]",
+          "changed": false
+        },
+        {
+          "name": "n",
+          "value": "4",
+          "changed": false
+        },
+        {
+          "name": "i",
+          "value": "0",
+          "changed": false
+        },
+        {
+          "name": "j",
+          "value": "1",
+          "changed": false
+        }
+      ],
+      "output": null
+    },
+    {
+      "line": 6,
+      "explain": "Swap them. 5 moves right, 4 moves left.",
+      "vars": [
+        {
+          "name": "items",
+          "value": "[2, 4, 5, 1]",
+          "changed": true
+        },
+        {
+          "name": "n",
+          "value": "4",
+          "changed": false
+        },
+        {
+          "name": "i",
+          "value": "0",
+          "changed": false
+        },
+        {
+          "name": "j",
+          "value": "1",
+          "changed": false
+        }
+      ],
+      "output": null
+    },
+    {
+      "line": 4,
+      "explain": "Look at the neighbors at positions 2 and 3.",
+      "vars": [
+        {
+          "name": "items",
+          "value": "[2, 4, 5, 1]",
+          "changed": false
+        },
+        {
+          "name": "n",
+          "value": "4",
+          "changed": false
+        },
+        {
+          "name": "i",
+          "value": "0",
+          "changed": false
+        },
+        {
+          "name": "j",
+          "value": "2",
+          "changed": true
+        }
+      ],
+      "output": null
+    },
+    {
+      "line": 5,
+      "explain": "Is 5 > 1? Yes, they are in the wrong order.",
+      "vars": [
+        {
+          "name": "items",
+          "value": "[2, 4, 5, 1]",
+          "changed": false
+        },
+        {
+          "name": "n",
+          "value": "4",
+          "changed": false
+        },
+        {
+          "name": "i",
+          "value": "0",
+          "changed": false
+        },
+        {
+          "name": "j",
+          "value": "2",
+          "changed": false
+        }
+      ],
+      "output": null
+    },
+    {
+      "line": 6,
+      "explain": "Swap them. 5 moves right, 1 moves left.",
+      "vars": [
+        {
+          "name": "items",
+          "value": "[2, 4, 1, 5]",
+          "changed": true
+        },
+        {
+          "name": "n",
+          "value": "4",
+          "changed": false
+        },
+        {
+          "name": "i",
+          "value": "0",
+          "changed": false
+        },
+        {
+          "name": "j",
+          "value": "2",
+          "changed": false
+        }
+      ],
+      "output": null
+    },
+    {
+      "line": 3,
+      "explain": "Start pass 2. The last 1 number is already in place, so this pass can stop earlier.",
+      "vars": [
+        {
+          "name": "items",
+          "value": "[2, 4, 1, 5]",
+          "changed": false
+        },
+        {
+          "name": "n",
+          "value": "4",
+          "changed": false
+        },
+        {
+          "name": "i",
+          "value": "1",
+          "changed": true
+        }
+      ],
+      "output": null
+    },
+    {
+      "line": 4,
+      "explain": "Look at the neighbors at positions 0 and 1.",
+      "vars": [
+        {
+          "name": "items",
+          "value": "[2, 4, 1, 5]",
+          "changed": false
+        },
+        {
+          "name": "n",
+          "value": "4",
+          "changed": false
+        },
+        {
+          "name": "i",
+          "value": "1",
+          "changed": false
+        },
+        {
+          "name": "j",
+          "value": "0",
+          "changed": true
+        }
+      ],
+      "output": null
+    },
+    {
+      "line": 5,
+      "explain": "Is 2 > 4? No, they are already in order, so nothing moves.",
+      "vars": [
+        {
+          "name": "items",
+          "value": "[2, 4, 1, 5]",
+          "changed": false
+        },
+        {
+          "name": "n",
+          "value": "4",
+          "changed": false
+        },
+        {
+          "name": "i",
+          "value": "1",
+          "changed": false
+        },
+        {
+          "name": "j",
+          "value": "0",
+          "changed": false
+        }
+      ],
+      "output": null
+    },
+    {
+      "line": 4,
+      "explain": "Look at the neighbors at positions 1 and 2.",
+      "vars": [
+        {
+          "name": "items",
+          "value": "[2, 4, 1, 5]",
+          "changed": false
+        },
+        {
+          "name": "n",
+          "value": "4",
+          "changed": false
+        },
+        {
+          "name": "i",
+          "value": "1",
+          "changed": false
+        },
+        {
+          "name": "j",
+          "value": "1",
+          "changed": true
+        }
+      ],
+      "output": null
+    },
+    {
+      "line": 5,
+      "explain": "Is 4 > 1? Yes, they are in the wrong order.",
+      "vars": [
+        {
+          "name": "items",
+          "value": "[2, 4, 1, 5]",
+          "changed": false
+        },
+        {
+          "name": "n",
+          "value": "4",
+          "changed": false
+        },
+        {
+          "name": "i",
+          "value": "1",
+          "changed": false
+        },
+        {
+          "name": "j",
+          "value": "1",
+          "changed": false
+        }
+      ],
+      "output": null
+    },
+    {
+      "line": 6,
+      "explain": "Swap them. 4 moves right, 1 moves left.",
+      "vars": [
+        {
+          "name": "items",
+          "value": "[2, 1, 4, 5]",
+          "changed": true
+        },
+        {
+          "name": "n",
+          "value": "4",
+          "changed": false
+        },
+        {
+          "name": "i",
+          "value": "1",
+          "changed": false
+        },
+        {
+          "name": "j",
+          "value": "1",
+          "changed": false
+        }
+      ],
+      "output": null
+    },
+    {
+      "line": 3,
+      "explain": "Start pass 3. The last 2 numbers are already in place, so this pass can stop earlier.",
+      "vars": [
+        {
+          "name": "items",
+          "value": "[2, 1, 4, 5]",
+          "changed": false
+        },
+        {
+          "name": "n",
+          "value": "4",
+          "changed": false
+        },
+        {
+          "name": "i",
+          "value": "2",
+          "changed": true
+        }
+      ],
+      "output": null
+    },
+    {
+      "line": 4,
+      "explain": "Look at the neighbors at positions 0 and 1.",
+      "vars": [
+        {
+          "name": "items",
+          "value": "[2, 1, 4, 5]",
+          "changed": false
+        },
+        {
+          "name": "n",
+          "value": "4",
+          "changed": false
+        },
+        {
+          "name": "i",
+          "value": "2",
+          "changed": false
+        },
+        {
+          "name": "j",
+          "value": "0",
+          "changed": true
+        }
+      ],
+      "output": null
+    },
+    {
+      "line": 5,
+      "explain": "Is 2 > 1? Yes, they are in the wrong order.",
+      "vars": [
+        {
+          "name": "items",
+          "value": "[2, 1, 4, 5]",
+          "changed": false
+        },
+        {
+          "name": "n",
+          "value": "4",
+          "changed": false
+        },
+        {
+          "name": "i",
+          "value": "2",
+          "changed": false
+        },
+        {
+          "name": "j",
+          "value": "0",
+          "changed": false
+        }
+      ],
+      "output": null
+    },
+    {
+      "line": 6,
+      "explain": "Swap them. 2 moves right, 1 moves left.",
+      "vars": [
+        {
+          "name": "items",
+          "value": "[1, 2, 4, 5]",
+          "changed": true
+        },
+        {
+          "name": "n",
+          "value": "4",
+          "changed": false
+        },
+        {
+          "name": "i",
+          "value": "2",
+          "changed": false
+        },
+        {
+          "name": "j",
+          "value": "0",
+          "changed": false
+        }
+      ],
+      "output": null
+    },
+    {
+      "line": 7,
+      "explain": "Every pass is done and the list is sorted. Hand it back to the caller.",
+      "vars": [
+        {
+          "name": "items",
+          "value": "[1, 2, 4, 5]",
+          "changed": false
+        },
+        {
+          "name": "n",
+          "value": "4",
+          "changed": false
+        }
+      ],
+      "output": null
+    },
+    {
+      "line": 8,
+      "explain": "Back at the bottom, print the sorted list.",
+      "vars": [
+        {
+          "name": "result",
+          "value": "[1, 2, 4, 5]",
+          "changed": true
+        }
+      ],
+      "output": "[1, 2, 4, 5]"
+    }
+  ]
+}

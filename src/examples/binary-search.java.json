@@ -1,0 +1,652 @@
+{
+  "language": "Java",
+  "title": "Binary search",
+  "summary": "Finds a number in a sorted array by checking the middle and throwing away the half that cannot contain it. It takes only a few guesses even for big arrays.",
+  "pseudocode": [
+    {
+      "id": 1,
+      "text": "FUNCTION binarySearch(arr, target)",
+      "indent": 0
+    },
+    {
+      "id": 2,
+      "text": "SET low TO 0",
+      "indent": 1
+    },
+    {
+      "id": 3,
+      "text": "SET high TO length of arr - 1",
+      "indent": 1
+    },
+    {
+      "id": 4,
+      "text": "WHILE low <= high",
+      "indent": 1
+    },
+    {
+      "id": 5,
+      "text": "SET mid TO (low + high) / 2, rounded down",
+      "indent": 2
+    },
+    {
+      "id": 6,
+      "text": "IF arr[mid] = target THEN",
+      "indent": 2
+    },
+    {
+      "id": 7,
+      "text": "RETURN mid",
+      "indent": 3
+    },
+    {
+      "id": 8,
+      "text": "ELSE IF arr[mid] < target THEN",
+      "indent": 2
+    },
+    {
+      "id": 9,
+      "text": "SET low TO mid + 1",
+      "indent": 3
+    },
+    {
+      "id": 10,
+      "text": "ELSE",
+      "indent": 2
+    },
+    {
+      "id": 11,
+      "text": "SET high TO mid - 1",
+      "indent": 3
+    },
+    {
+      "id": 12,
+      "text": "RETURN -1",
+      "indent": 1
+    },
+    {
+      "id": 13,
+      "text": "SET nums TO [2, 5, 8, 12, 16, 23, 38, 56, 72, 91]",
+      "indent": 0
+    },
+    {
+      "id": 14,
+      "text": "PRINT binarySearch(nums, 23)",
+      "indent": 0
+    }
+  ],
+  "input": "nums = [2, 5, 8, 12, 16, 23, 38, 56, 72, 91], target = 23",
+  "steps": [
+    {
+      "line": 13,
+      "explain": "Create a sorted array of 10 numbers. Binary search only works on sorted data.",
+      "vars": [
+        {
+          "name": "nums",
+          "value": "[2, 5, 8, 12, 16, 23, 38, 56, 72, 91]",
+          "changed": true
+        }
+      ],
+      "output": null
+    },
+    {
+      "line": 14,
+      "explain": "Call binarySearch to find where 23 lives in the array.",
+      "vars": [
+        {
+          "name": "nums",
+          "value": "[2, 5, 8, 12, 16, 23, 38, 56, 72, 91]",
+          "changed": false
+        }
+      ],
+      "output": null
+    },
+    {
+      "line": 1,
+      "explain": "Inside the function, the array is called arr and we are looking for 23.",
+      "vars": [
+        {
+          "name": "arr",
+          "value": "[2, 5, 8, 12, 16, 23, 38, 56, 72, 91]",
+          "changed": true
+        },
+        {
+          "name": "target",
+          "value": "23",
+          "changed": true
+        }
+      ],
+      "output": null
+    },
+    {
+      "line": 2,
+      "explain": "low marks the left edge of the part we still need to search.",
+      "vars": [
+        {
+          "name": "arr",
+          "value": "[2, 5, 8, 12, 16, 23, 38, 56, 72, 91]",
+          "changed": false
+        },
+        {
+          "name": "target",
+          "value": "23",
+          "changed": false
+        },
+        {
+          "name": "low",
+          "value": "0",
+          "changed": true
+        }
+      ],
+      "output": null
+    },
+    {
+      "line": 3,
+      "explain": "high marks the right edge: the last index, 9.",
+      "vars": [
+        {
+          "name": "arr",
+          "value": "[2, 5, 8, 12, 16, 23, 38, 56, 72, 91]",
+          "changed": false
+        },
+        {
+          "name": "target",
+          "value": "23",
+          "changed": false
+        },
+        {
+          "name": "low",
+          "value": "0",
+          "changed": false
+        },
+        {
+          "name": "high",
+          "value": "9",
+          "changed": true
+        }
+      ],
+      "output": null
+    },
+    {
+      "line": 4,
+      "explain": "low (0) <= high (9), so there is still a range to search.",
+      "vars": [
+        {
+          "name": "arr",
+          "value": "[2, 5, 8, 12, 16, 23, 38, 56, 72, 91]",
+          "changed": false
+        },
+        {
+          "name": "target",
+          "value": "23",
+          "changed": false
+        },
+        {
+          "name": "low",
+          "value": "0",
+          "changed": false
+        },
+        {
+          "name": "high",
+          "value": "9",
+          "changed": false
+        }
+      ],
+      "output": null
+    },
+    {
+      "line": 5,
+      "explain": "Pick the middle index: (0 + 9) / 2 = 4.5, rounded down to 4. arr[4] is 16.",
+      "vars": [
+        {
+          "name": "arr",
+          "value": "[2, 5, 8, 12, 16, 23, 38, 56, 72, 91]",
+          "changed": false
+        },
+        {
+          "name": "target",
+          "value": "23",
+          "changed": false
+        },
+        {
+          "name": "low",
+          "value": "0",
+          "changed": false
+        },
+        {
+          "name": "high",
+          "value": "9",
+          "changed": false
+        },
+        {
+          "name": "mid",
+          "value": "4",
+          "changed": true
+        }
+      ],
+      "output": null
+    },
+    {
+      "line": 6,
+      "explain": "Is arr[4] (16) equal to 23? No.",
+      "vars": [
+        {
+          "name": "arr",
+          "value": "[2, 5, 8, 12, 16, 23, 38, 56, 72, 91]",
+          "changed": false
+        },
+        {
+          "name": "target",
+          "value": "23",
+          "changed": false
+        },
+        {
+          "name": "low",
+          "value": "0",
+          "changed": false
+        },
+        {
+          "name": "high",
+          "value": "9",
+          "changed": false
+        },
+        {
+          "name": "mid",
+          "value": "4",
+          "changed": false
+        }
+      ],
+      "output": null
+    },
+    {
+      "line": 8,
+      "explain": "16 < 23, so the target must be to the right of mid.",
+      "vars": [
+        {
+          "name": "arr",
+          "value": "[2, 5, 8, 12, 16, 23, 38, 56, 72, 91]",
+          "changed": false
+        },
+        {
+          "name": "target",
+          "value": "23",
+          "changed": false
+        },
+        {
+          "name": "low",
+          "value": "0",
+          "changed": false
+        },
+        {
+          "name": "high",
+          "value": "9",
+          "changed": false
+        },
+        {
+          "name": "mid",
+          "value": "4",
+          "changed": false
+        }
+      ],
+      "output": null
+    },
+    {
+      "line": 9,
+      "explain": "Throw away the left half: low becomes 5.",
+      "vars": [
+        {
+          "name": "arr",
+          "value": "[2, 5, 8, 12, 16, 23, 38, 56, 72, 91]",
+          "changed": false
+        },
+        {
+          "name": "target",
+          "value": "23",
+          "changed": false
+        },
+        {
+          "name": "low",
+          "value": "5",
+          "changed": true
+        },
+        {
+          "name": "high",
+          "value": "9",
+          "changed": false
+        },
+        {
+          "name": "mid",
+          "value": "4",
+          "changed": false
+        }
+      ],
+      "output": null
+    },
+    {
+      "line": 4,
+      "explain": "low (5) <= high (9), so there is still a range to search.",
+      "vars": [
+        {
+          "name": "arr",
+          "value": "[2, 5, 8, 12, 16, 23, 38, 56, 72, 91]",
+          "changed": false
+        },
+        {
+          "name": "target",
+          "value": "23",
+          "changed": false
+        },
+        {
+          "name": "low",
+          "value": "5",
+          "changed": false
+        },
+        {
+          "name": "high",
+          "value": "9",
+          "changed": false
+        }
+      ],
+      "output": null
+    },
+    {
+      "line": 5,
+      "explain": "Pick the middle index: (5 + 9) / 2 = 7. arr[7] is 56.",
+      "vars": [
+        {
+          "name": "arr",
+          "value": "[2, 5, 8, 12, 16, 23, 38, 56, 72, 91]",
+          "changed": false
+        },
+        {
+          "name": "target",
+          "value": "23",
+          "changed": false
+        },
+        {
+          "name": "low",
+          "value": "5",
+          "changed": false
+        },
+        {
+          "name": "high",
+          "value": "9",
+          "changed": false
+        },
+        {
+          "name": "mid",
+          "value": "7",
+          "changed": true
+        }
+      ],
+      "output": null
+    },
+    {
+      "line": 6,
+      "explain": "Is arr[7] (56) equal to 23? No.",
+      "vars": [
+        {
+          "name": "arr",
+          "value": "[2, 5, 8, 12, 16, 23, 38, 56, 72, 91]",
+          "changed": false
+        },
+        {
+          "name": "target",
+          "value": "23",
+          "changed": false
+        },
+        {
+          "name": "low",
+          "value": "5",
+          "changed": false
+        },
+        {
+          "name": "high",
+          "value": "9",
+          "changed": false
+        },
+        {
+          "name": "mid",
+          "value": "7",
+          "changed": false
+        }
+      ],
+      "output": null
+    },
+    {
+      "line": 8,
+      "explain": "56 < 23? No, 56 is bigger.",
+      "vars": [
+        {
+          "name": "arr",
+          "value": "[2, 5, 8, 12, 16, 23, 38, 56, 72, 91]",
+          "changed": false
+        },
+        {
+          "name": "target",
+          "value": "23",
+          "changed": false
+        },
+        {
+          "name": "low",
+          "value": "5",
+          "changed": false
+        },
+        {
+          "name": "high",
+          "value": "9",
+          "changed": false
+        },
+        {
+          "name": "mid",
+          "value": "7",
+          "changed": false
+        }
+      ],
+      "output": null
+    },
+    {
+      "line": 10,
+      "explain": "So the target must be to the left of mid.",
+      "vars": [
+        {
+          "name": "arr",
+          "value": "[2, 5, 8, 12, 16, 23, 38, 56, 72, 91]",
+          "changed": false
+        },
+        {
+          "name": "target",
+          "value": "23",
+          "changed": false
+        },
+        {
+          "name": "low",
+          "value": "5",
+          "changed": false
+        },
+        {
+          "name": "high",
+          "value": "9",
+          "changed": false
+        },
+        {
+          "name": "mid",
+          "value": "7",
+          "changed": false
+        }
+      ],
+      "output": null
+    },
+    {
+      "line": 11,
+      "explain": "Throw away the right half: high becomes 6.",
+      "vars": [
+        {
+          "name": "arr",
+          "value": "[2, 5, 8, 12, 16, 23, 38, 56, 72, 91]",
+          "changed": false
+        },
+        {
+          "name": "target",
+          "value": "23",
+          "changed": false
+        },
+        {
+          "name": "low",
+          "value": "5",
+          "changed": false
+        },
+        {
+          "name": "high",
+          "value": "6",
+          "changed": true
+        },
+        {
+          "name": "mid",
+          "value": "7",
+          "changed": false
+        }
+      ],
+      "output": null
+    },
+    {
+      "line": 4,
+      "explain": "low (5) <= high (6), so there is still a range to search.",
+      "vars": [
+        {
+          "name": "arr",
+          "value": "[2, 5, 8, 12, 16, 23, 38, 56, 72, 91]",
+          "changed": false
+        },
+        {
+          "name": "target",
+          "value": "23",
+          "changed": false
+        },
+        {
+          "name": "low",
+          "value": "5",
+          "changed": false
+        },
+        {
+          "name": "high",
+          "value": "6",
+          "changed": false
+        }
+      ],
+      "output": null
+    },
+    {
+      "line": 5,
+      "explain": "Pick the middle index: (5 + 6) / 2 = 5.5, rounded down to 5. arr[5] is 23.",
+      "vars": [
+        {
+          "name": "arr",
+          "value": "[2, 5, 8, 12, 16, 23, 38, 56, 72, 91]",
+          "changed": false
+        },
+        {
+          "name": "target",
+          "value": "23",
+          "changed": false
+        },
+        {
+          "name": "low",
+          "value": "5",
+          "changed": false
+        },
+        {
+          "name": "high",
+          "value": "6",
+          "changed": false
+        },
+        {
+          "name": "mid",
+          "value": "5",
+          "changed": true
+        }
+      ],
+      "output": null
+    },
+    {
+      "line": 6,
+      "explain": "Is arr[5] (23) equal to 23? Yes, found it!",
+      "vars": [
+        {
+          "name": "arr",
+          "value": "[2, 5, 8, 12, 16, 23, 38, 56, 72, 91]",
+          "changed": false
+        },
+        {
+          "name": "target",
+          "value": "23",
+          "changed": false
+        },
+        {
+          "name": "low",
+          "value": "5",
+          "changed": false
+        },
+        {
+          "name": "high",
+          "value": "6",
+          "changed": false
+        },
+        {
+          "name": "mid",
+          "value": "5",
+          "changed": false
+        }
+      ],
+      "output": null
+    },
+    {
+      "line": 7,
+      "explain": "Return index 5 to the caller.",
+      "vars": [
+        {
+          "name": "arr",
+          "value": "[2, 5, 8, 12, 16, 23, 38, 56, 72, 91]",
+          "changed": false
+        },
+        {
+          "name": "target",
+          "value": "23",
+          "changed": false
+        },
+        {
+          "name": "low",
+          "value": "5",
+          "changed": false
+        },
+        {
+          "name": "high",
+          "value": "6",
+          "changed": false
+        },
+        {
+          "name": "mid",
+          "value": "5",
+          "changed": false
+        }
+      ],
+      "output": null
+    },
+    {
+      "line": 14,
+      "explain": "Back in main, print the index binarySearch returned: 5.",
+      "vars": [
+        {
+          "name": "nums",
+          "value": "[2, 5, 8, 12, 16, 23, 38, 56, 72, 91]",
+          "changed": false
+        },
+        {
+          "name": "result",
+          "value": "5",
+          "changed": true
+        }
+      ],
+      "output": "5"
+    }
+  ]
+}

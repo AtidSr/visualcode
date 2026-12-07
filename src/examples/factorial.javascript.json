@@ -1,0 +1,277 @@
+{
+  "language": "JavaScript",
+  "title": "Factorial with recursion",
+  "summary": "Computes n! (n × (n-1) × … × 1) by having the function call itself on a smaller number until it reaches 1, then multiplying the answers on the way back.",
+  "pseudocode": [
+    {
+      "id": 1,
+      "text": "FUNCTION factorial(n)",
+      "indent": 0
+    },
+    {
+      "id": 2,
+      "text": "IF n <= 1 THEN",
+      "indent": 1
+    },
+    {
+      "id": 3,
+      "text": "RETURN 1",
+      "indent": 2
+    },
+    {
+      "id": 4,
+      "text": "RETURN n × factorial(n - 1)",
+      "indent": 1
+    },
+    {
+      "id": 5,
+      "text": "PRINT factorial(4)",
+      "indent": 0
+    }
+  ],
+  "input": "n = 4",
+  "steps": [
+    {
+      "line": 5,
+      "explain": "The program starts by calling factorial(4). It needs the answer before it can print.",
+      "vars": [],
+      "output": null
+    },
+    {
+      "line": 1,
+      "explain": "Enter factorial with n = 4.",
+      "vars": [
+        {
+          "name": "n",
+          "value": "4",
+          "changed": true
+        },
+        {
+          "name": "call stack",
+          "value": "factorial(4)",
+          "changed": true
+        }
+      ],
+      "output": null
+    },
+    {
+      "line": 2,
+      "explain": "Is 4 <= 1? No, so we need factorial(3) first.",
+      "vars": [
+        {
+          "name": "n",
+          "value": "4",
+          "changed": false
+        },
+        {
+          "name": "call stack",
+          "value": "factorial(4)",
+          "changed": false
+        }
+      ],
+      "output": null
+    },
+    {
+      "line": 1,
+      "explain": "A brand-new call of factorial starts with n = 3. The earlier calls wait, paused, on the call stack.",
+      "vars": [
+        {
+          "name": "n",
+          "value": "3",
+          "changed": true
+        },
+        {
+          "name": "call stack",
+          "value": "factorial(4) → factorial(3)",
+          "changed": true
+        }
+      ],
+      "output": null
+    },
+    {
+      "line": 2,
+      "explain": "Is 3 <= 1? No, so we need factorial(2) first.",
+      "vars": [
+        {
+          "name": "n",
+          "value": "3",
+          "changed": false
+        },
+        {
+          "name": "call stack",
+          "value": "factorial(4) → factorial(3)",
+          "changed": false
+        }
+      ],
+      "output": null
+    },
+    {
+      "line": 1,
+      "explain": "A brand-new call of factorial starts with n = 2. The earlier calls wait, paused, on the call stack.",
+      "vars": [
+        {
+          "name": "n",
+          "value": "2",
+          "changed": true
+        },
+        {
+          "name": "call stack",
+          "value": "factorial(4) → factorial(3) → factorial(2)",
+          "changed": true
+        }
+      ],
+      "output": null
+    },
+    {
+      "line": 2,
+      "explain": "Is 2 <= 1? No, so we need factorial(1) first.",
+      "vars": [
+        {
+          "name": "n",
+          "value": "2",
+          "changed": false
+        },
+        {
+          "name": "call stack",
+          "value": "factorial(4) → factorial(3) → factorial(2)",
+          "changed": false
+        }
+      ],
+      "output": null
+    },
+    {
+      "line": 1,
+      "explain": "A brand-new call of factorial starts with n = 1. The earlier calls wait, paused, on the call stack.",
+      "vars": [
+        {
+          "name": "n",
+          "value": "1",
+          "changed": true
+        },
+        {
+          "name": "call stack",
+          "value": "factorial(4) → factorial(3) → factorial(2) → factorial(1)",
+          "changed": true
+        }
+      ],
+      "output": null
+    },
+    {
+      "line": 2,
+      "explain": "Is 1 <= 1? Yes. This is the base case, the point where the recursion stops.",
+      "vars": [
+        {
+          "name": "n",
+          "value": "1",
+          "changed": false
+        },
+        {
+          "name": "call stack",
+          "value": "factorial(4) → factorial(3) → factorial(2) → factorial(1)",
+          "changed": false
+        }
+      ],
+      "output": null
+    },
+    {
+      "line": 3,
+      "explain": "Return 1. No more calls are needed.",
+      "vars": [
+        {
+          "name": "n",
+          "value": "1",
+          "changed": false
+        },
+        {
+          "name": "call stack",
+          "value": "factorial(4) → factorial(3) → factorial(2) → factorial(1)",
+          "changed": false
+        },
+        {
+          "name": "returns",
+          "value": "1",
+          "changed": true
+        }
+      ],
+      "output": null
+    },
+    {
+      "line": 4,
+      "explain": "factorial(1) came back with 1. Resume the paused call where n = 2: 2 × 1 = 2.",
+      "vars": [
+        {
+          "name": "n",
+          "value": "2",
+          "changed": true
+        },
+        {
+          "name": "call stack",
+          "value": "factorial(4) → factorial(3) → factorial(2)",
+          "changed": true
+        },
+        {
+          "name": "returns",
+          "value": "2",
+          "changed": true
+        }
+      ],
+      "output": null
+    },
+    {
+      "line": 4,
+      "explain": "factorial(2) came back with 2. Resume the paused call where n = 3: 3 × 2 = 6.",
+      "vars": [
+        {
+          "name": "n",
+          "value": "3",
+          "changed": true
+        },
+        {
+          "name": "call stack",
+          "value": "factorial(4) → factorial(3)",
+          "changed": true
+        },
+        {
+          "name": "returns",
+          "value": "6",
+          "changed": true
+        }
+      ],
+      "output": null
+    },
+    {
+      "line": 4,
+      "explain": "factorial(3) came back with 6. Resume the paused call where n = 4: 4 × 6 = 24.",
+      "vars": [
+        {
+          "name": "n",
+          "value": "4",
+          "changed": true
+        },
+        {
+          "name": "call stack",
+          "value": "factorial(4)",
+          "changed": true
+        },
+        {
+          "name": "returns",
+          "value": "24",
+          "changed": true
+        }
+      ],
+      "output": null
+    },
+    {
+      "line": 5,
+      "explain": "All the calls have finished. Print the answer, 24.",
+      "vars": [
+        {
+          "name": "result",
+          "value": "24",
+          "changed": true
+        }
+      ],
+      "output": "24"
+    }
+  ]
+}
