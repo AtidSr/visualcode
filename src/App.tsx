@@ -5,6 +5,7 @@ import { LessonSchema, type Lesson } from "./lesson";
 import { LessonView } from "./LessonView";
 import type { LocalLanguage } from "./local/build-lesson";
 import { detectLanguage } from "./local/detect";
+import { persistSiteStyle, readInitialSiteStyle, SITE_STYLES, parseSiteStyle, type SiteStyle } from "./siteStyle";
 import iconUrl from "../assets/icon.svg";
 
 /** Who builds the lesson: Claude, or the code itself running in the browser. */
@@ -22,11 +23,21 @@ export function App() {
   const [code, setCode] = useState("");
   const [request, setRequest] = useState<LessonRequest>({ kind: "empty" });
   const [lessonKey, setLessonKey] = useState(0);
+  const [siteStyle, setSiteStyle] = useState<SiteStyle>(readInitialSiteStyle);
   const inflight = useRef<AbortController | null>(null);
   const latest = useRef(0);
   const stage = useRef<HTMLElement>(null);
   const detected = detectLanguage(code);
   const local = detected === "Python" || detected === "JavaScript" ? detected : null;
+
+  useEffect(() => {
+    document.documentElement.dataset.style = siteStyle;
+  }, [siteStyle]);
+
+  function changeStyle(next: SiteStyle) {
+    setSiteStyle(next);
+    persistSiteStyle(next);
+  }
 
   // On narrow screens the stage sits below the editor, so bring each new lesson into view.
   useEffect(() => {
@@ -95,6 +106,24 @@ export function App() {
         <img src={iconUrl} alt="" width={28} height={28} />
         <span className="brand">VisualCode</span>
         <span className="tagline">Paste code. Watch it run.</span>
+        <label className="style-picker">
+          <span className="style-label">Style</span>
+          <select
+            className="style-select"
+            value={siteStyle}
+            onChange={(e) => {
+              const parsed = parseSiteStyle(e.target.value);
+              if (parsed) changeStyle(parsed);
+            }}
+            aria-label="Visual style"
+          >
+            {SITE_STYLES.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.label}
+              </option>
+            ))}
+          </select>
+        </label>
       </header>
 
       <main className="layout">

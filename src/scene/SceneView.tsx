@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { Lesson } from "../lesson";
+import { parseSiteStyle } from "../siteStyle";
 import { computeSceneLayout } from "./layout";
 import { reconcileLessonSteps } from "./reconcile";
 import type {
@@ -15,25 +16,15 @@ import type {
 } from "./types";
 import "./scene.css";
 
-const THEME_STORAGE_KEY = "vc-scene-theme";
-
-function parseTheme(value: string | null): SceneTheme | null {
-  return value === "native" || value === "blueprint" || value === "paper" ? value : null;
-}
-
-function readQueryDefaults(): { theme: SceneTheme; showArrows: boolean; tier: SceneTypeTier } {
-  if (typeof window === "undefined") return { theme: "paper", showArrows: true, tier: "full" };
+function readQueryDefaults(): { themeOverride: SceneTheme | null; showArrows: boolean; tier: SceneTypeTier } {
+  if (typeof window === "undefined") return { themeOverride: null, showArrows: true, tier: "full" };
   const q = new URLSearchParams(window.location.search);
-  let storedTheme: SceneTheme | null = null;
-  try {
-    storedTheme = parseTheme(window.localStorage.getItem(THEME_STORAGE_KEY));
-  } catch {}
-  const theme = parseTheme(q.get("sceneTheme")) ?? storedTheme ?? "paper";
+  const themeOverride = parseSiteStyle(q.get("sceneTheme"));
   const a = q.get("sceneArrows");
   const showArrows = a === "0" ? false : true;
   const r = q.get("sceneTier");
   const tier: SceneTypeTier = r === "core" || r === "collections" || r === "full" ? r : "full";
-  return { theme, showArrows, tier };
+  return { themeOverride, showArrows, tier };
 }
 
 function useReducedMotion(): boolean {
@@ -71,18 +62,10 @@ function arrowPath(a: SceneArrow): string {
 
 export function SceneView({ lesson, stepIndex, speed }: { lesson: Lesson; stepIndex: number; speed: number }) {
   const defaults = useMemo(readQueryDefaults, []);
-  const [theme, setTheme] = useState<SceneTheme>(defaults.theme);
   const [showReferences, setShowReferences] = useState(defaults.showArrows);
   const [compact, setCompact] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();
-
-  function selectTheme(next: SceneTheme) {
-    setTheme(next);
-    try {
-      window.localStorage.setItem(THEME_STORAGE_KEY, next);
-    } catch {}
-  }
 
   useEffect(() => {
     const el = wrapRef.current;
@@ -153,7 +136,7 @@ export function SceneView({ lesson, stepIndex, speed }: { lesson: Lesson; stepIn
   return (
     <section
       className="card scene-panel"
-      data-scene-theme={theme}
+      data-scene-theme={defaults.themeOverride ?? "native"}
       data-reduced-motion={reducedMotion ? "true" : "false"}
       style={sceneStyle}
       aria-label="Program scene"
@@ -163,26 +146,14 @@ export function SceneView({ lesson, stepIndex, speed }: { lesson: Lesson; stepIn
           <h2>Scene</h2>
           <span className="scene-sub">Live frames &amp; memory</span>
         </div>
-        <div className="scene-controls">
-          <select
-            className="scene-select"
-            value={theme}
-            onChange={(e) => selectTheme(e.target.value as SceneTheme)}
-            aria-label="Scene style"
-          >
-            <option value="paper">Paper</option>
-            <option value="native">Native</option>
-            <option value="blueprint">Blueprint</option>
-          </select>
-          <button
-            type="button"
-            className="scene-toggle"
-            aria-pressed={showReferences}
-            onClick={() => setShowReferences((v) => !v)}
-          >
-            Arrows {showReferences ? "on" : "off"}
-          </button>
-        </div>
+        <button
+          type="button"
+          className="scene-toggle"
+          aria-pressed={showReferences}
+          onClick={() => setShowReferences((v) => !v)}
+        >
+          Arrows {showReferences ? "on" : "off"}
+        </button>
       </div>
 
       <div className="scene-counters" role="status" aria-label="Execution counters">

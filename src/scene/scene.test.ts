@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { RuntimeSnapshot } from "../heap";
 import type { Step } from "../lesson";
+import { parseSiteStyle } from "../siteStyle";
 import { computeSceneLayout } from "./layout";
 import { reconcileLessonSteps } from "./reconcile";
 
@@ -159,5 +160,15 @@ describe("computeSceneLayout", () => {
     if (layout.heapNodes[0]?.kind === "instance") {
       expect(layout.heapNodes[0].fields.map((f) => f.name)).toEqual(["x", "y"]);
     }
+  });
+});
+
+describe("parseSiteStyle", () => {
+  it("accepts known site styles and rejects unknown values", () => {
+    expect(parseSiteStyle("native")).toBe("native");
+    expect(parseSiteStyle("paper")).toBe("paper");
+    expect(parseSiteStyle("blueprint")).toBe("blueprint");
+    expect(parseSiteStyle("other")).toBeNull();
+    expect(parseSiteStyle(null)).toBeNull();
   });
 });
