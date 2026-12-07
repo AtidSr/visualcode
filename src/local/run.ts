@@ -13,6 +13,9 @@ const RUN_TIMEOUT_MS = 8_000;
 const LOAD_TIMEOUT_MS = 90_000;
 
 const TIMEOUT_MESSAGE = `Your code ran for ${RUN_TIMEOUT_MS / 1000} seconds without finishing, so VisualCode stopped it. Look for a loop that never ends, or try a smaller input.`;
+const UNEXPECTED_MESSAGE = "The runner sent back something unexpected. Please try again.";
+const PY_UNEXPECTED_MESSAGE = "Python sent back something unexpected. Please try again.";
+const RESTART_MESSAGE = "Python was restarted because an earlier run got stuck. Press Run again.";
 const EMPTY_MESSAGE = "There's nothing to run here. Add a line that does something, like a print or a function call.";
 
 export function runLocally(language: LocalLanguage, code: string, onProgress: (message: string) => void): Promise<LocalOutcome> {
@@ -36,24 +39,64 @@ async function runScript(language: "JavaScript" | "TypeScript", code: string): P
     return { kind: "error", message: `This doesn't look like valid ${language}.${where ? ` Line ${where.line}:` : ""} ${detail}.` };
   }
   const worker = new Worker(new URL("./javascript/worker.ts", import.meta.url), { type: "module" });
-  const trace = await new Promise<RawTrace | null>((resolve) => {
-    const timer = setTimeout(() => resolve(null), RUN_TIMEOUT_MS);
-    worker.onmessage = (event: MessageEvent<RawTrace>) => {
+  const outcome = await new Promise<LocalOutcome>((resolve) => {
+    const timer = setTimeout(() => finish({ kind: "error", message: TIMEOUT_MESSAGE }), RUN_TIMEOUT_MS);
+    function finish(result: LocalOutcome) {
       clearTimeout(timer);
-      resolve(event.data);
+      resolve(result);
+    }
+    worker.onmessage = (event: MessageEvent<RawTrace>) => {
+      try {
+        finish(toOutcome(buildLesson(language, pseudo, event.data)));
+      } catch {
+        finish({ kind: "error", message: UNEXPECTED_MESSAGE });
+      }
     };
+    worker.onerror = (event) => {
+      event.preventDefault();
+      finish({ kind: "error", message: crashMessage(event.message) });
+    };
+    worker.onmessageerror = () => finish({ kind: "error", message: UNEXPECTED_MESSAGE });
     worker.postMessage({ code: program, limits: LIMITS });
   });
   worker.terminate();
-  return trace ? toOutcome(buildLesson(language, pseudo, trace)) : { kind: "error", message: TIMEOUT_MESSAGE };
+  return outcome;
 }
 
-/** One Python worker lives across runs, so Pyodide downloads and starts once. */
-let python: { worker: Worker; loaded: boolean } | null = null;
+function crashMessage(detail: string | undefined): string {
+  return `VisualCode's runner crashed before your code finished${detail ? `: ${detail}` : ""}. Please try again.`;
+}
+
+/**
+ * One Python worker lives across runs, so Pyodide downloads and starts once.
+ * Every run waiting on it is listed in `pending`, so killing the worker ends them all instead of leaving them hanging.
+ */
+type PythonSession = { worker: Worker; loaded: boolean; pending: Set<(message: string) => void> };
+let python: PythonSession | null = null;
 let nextId = 0;
 
+function startPython(): PythonSession {
+  const session: PythonSession = {
+    worker: new Worker(new URL("./python/worker.ts", import.meta.url), { type: "module" }),
+    loaded: false,
+    pending: new Set(),
+  };
+  session.worker.addEventListener("error", (event) => {
+    event.preventDefault();
+    killPython(session, () => crashMessage(event.message));
+  });
+  return session;
+}
+
+/** Terminates the session's worker; the run that caused it gets `messageFor(true)`, every other waiting run gets `messageFor(false)`. */
+function killPython(session: PythonSession, messageFor: (isCause: boolean) => string, cause?: (message: string) => void) {
+  session.worker.terminate();
+  if (python === session) python = null;
+  for (const fail of [...session.pending]) fail(fail === cause ? messageFor(true) : messageFor(false));
+}
+
 function runPython(code: string, onProgress: (message: string) => void): Promise<LocalOutcome> {
-  python ??= { worker: new Worker(new URL("./python/worker.ts", import.meta.url), { type: "module" }), loaded: false };
+  python ??= startPython();
   const session = python;
   const id = ++nextId;
   onProgress(session.loaded ? "Running your code…" : "Loading Python… (first time only)");
@@ -61,16 +104,19 @@ function runPython(code: string, onProgress: (message: string) => void): Promise
   return new Promise((resolve) => {
     let timer = setTimeout(() => kill("Python took too long to load. Check your internet connection and try again."), LOAD_TIMEOUT_MS);
 
+    function fail(message: string) {
+      finish({ kind: "error", message });
+    }
+
     function finish(outcome: LocalOutcome) {
       clearTimeout(timer);
+      session.pending.delete(fail);
       session.worker.removeEventListener("message", onMessage);
       resolve(outcome);
     }
 
     function kill(message: string) {
-      session.worker.terminate();
-      if (python === session) python = null;
-      finish({ kind: "error", message });
+      killPython(session, (isCause) => (isCause ? message : RESTART_MESSAGE), fail);
     }
 
     function onMessage({ data }: MessageEvent<PythonReply>) {
@@ -81,20 +127,27 @@ function runPython(code: string, onProgress: (message: string) => void): Promise
         clearTimeout(timer);
         timer = setTimeout(() => kill(TIMEOUT_MESSAGE), RUN_TIMEOUT_MS);
       } else if (data.type === "failed") {
-        finish({ kind: "error", message: data.message });
+        fail(data.message);
       } else {
         finish(fromPython(data.json));
       }
     }
 
+    session.pending.add(fail);
     session.worker.addEventListener("message", onMessage);
     session.worker.postMessage({ id, code, limits: LIMITS } satisfies PythonRequest);
   });
 }
 
 function fromPython(json: string): LocalOutcome {
-  const result = PythonResultSchema.safeParse(JSON.parse(json));
-  if (!result.success) return { kind: "error", message: "Python sent back something unexpected. Please try again." };
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(json);
+  } catch {
+    return { kind: "error", message: PY_UNEXPECTED_MESSAGE };
+  }
+  const result = PythonResultSchema.safeParse(parsed);
+  if (!result.success) return { kind: "error", message: PY_UNEXPECTED_MESSAGE };
   if (!result.data.ok) return { kind: "error", message: `This doesn't look like valid Python. ${result.data.message}.` };
   return toOutcome(buildLesson("Python", result.data.pseudo, result.data.trace));
 }
