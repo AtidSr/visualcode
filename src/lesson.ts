@@ -36,3 +36,10 @@ export const LessonSchema = z.object({
 
 export type Lesson = z.infer<typeof LessonSchema>;
 export type Step = Lesson["steps"][number];
+
+export const LessonResponseSchema = z.discriminatedUnion("ok", [
+  z.object({ ok: z.literal(true), lesson: LessonSchema }),
+  z.object({ ok: z.literal(false), message: z.string() }),
+]);
+
+export type LessonResponse = z.infer<typeof LessonResponseSchema>;
