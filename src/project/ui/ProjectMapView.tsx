@@ -6,6 +6,7 @@ import type { ProjectBundle, ProjectMap, RouteEntry } from "../types";
 import { ComponentTreePane } from "./ComponentTreePane";
 import { ImportGraphPane } from "./ImportGraphPane";
 import { InspectorPane, type SelectionTarget } from "./InspectorPane";
+import { JourneyPane } from "./JourneyPane";
 import { FRAMEWORK_LABELS } from "./labels";
 
 type MapViewState =
@@ -29,11 +30,12 @@ function attachDirectoryAttrs(el: HTMLInputElement | null) {
 }
 
 export default function ProjectMapView(props: {
+  isVisible: boolean;
   onTraceFunction: (plan: TraceSnippetPlan) => void;
 }) {
   const [state, setState] = useState<MapViewState>({ kind: "empty" });
   const [activeRouteId, setActiveRouteId] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<"tree" | "imports">("tree");
+  const [activeTab, setActiveTab] = useState<"tree" | "imports" | "journey">("tree");
   const [selection, setSelection] = useState<SelectionTarget>({ kind: "route" });
   const [dragOver, setDragOver] = useState(false);
 
@@ -272,6 +274,15 @@ export default function ProjectMapView(props: {
             >
               Import Graph
             </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "journey"}
+              className={`pm-tab${activeTab === "journey" ? " is-active" : ""}`}
+              onClick={() => setActiveTab("journey")}
+            >
+              Journey
+            </button>
           </div>
 
           {activeTab === "tree" ? (
@@ -283,12 +294,20 @@ export default function ProjectMapView(props: {
               onSelectFile={(path) => setSelection({ kind: "file", path })}
               onTraceFunction={traceFunction}
             />
-          ) : (
+          ) : activeTab === "imports" ? (
             <ImportGraphPane
               map={map}
               activeRoute={activeRoute}
               selection={selection}
               onSelectFile={(path) => setSelection({ kind: "file", path })}
+            />
+          ) : (
+            <JourneyPane
+              map={map}
+              route={activeRoute}
+              isActive={props.isVisible && activeTab === "journey"}
+              onSelectTarget={setSelection}
+              onTraceFunction={traceFunction}
             />
           )}
         </section>

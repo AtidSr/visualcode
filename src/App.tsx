@@ -184,7 +184,7 @@ export function App() {
       {projectMounted && (
         <main className="pm-main" hidden={mode !== "project"}>
           <Suspense fallback={<div className="card pm-dropzone">Loading project map...</div>}>
-            <ProjectMapView onTraceFunction={handleTraceFunction} />
+            <ProjectMapView isVisible={mode === "project"} onTraceFunction={handleTraceFunction} />
           </Suspense>
         </main>
       )}
@@ -254,15 +254,25 @@ export function App() {
         </section>
 
         <section className="stage" aria-live="polite" ref={stage}>
-          <Stage request={request} lessonKey={lessonKey} onRetry={(source) => void (source === "ai" ? explain() : run(source))} />
+          <Stage
+            request={request}
+            lessonKey={lessonKey}
+            isActive={mode === "snippet"}
+            onRetry={(source) => void (source === "ai" ? explain() : run(source))}
+          />
         </section>
       </main>
     </div>
   );
 }
 
-function Stage(props: { request: LessonRequest; lessonKey: number; onRetry: (source: Source) => void }) {
-  const { request, lessonKey, onRetry } = props;
+function Stage(props: {
+  request: LessonRequest;
+  lessonKey: number;
+  isActive: boolean;
+  onRetry: (source: Source) => void;
+}) {
+  const { request, lessonKey, isActive, onRetry } = props;
   switch (request.kind) {
     case "empty":
       return <EmptyState />;
@@ -287,7 +297,7 @@ function Stage(props: { request: LessonRequest; lessonKey: number; onRetry: (sou
         </div>
       );
     case "ready":
-      return <LessonView key={lessonKey} lesson={request.lesson} />;
+      return <LessonView key={lessonKey} lesson={request.lesson} isActive={isActive} />;
   }
 }
 
