@@ -40,6 +40,14 @@ Limits:
 
 **Explain with AI** is still there for all three languages if you want Claude's version instead.
 
+## Project map: React & Next.js
+
+Switch to **Project map** in the top bar and open any React or Next.js project folder or `.zip` archive. VisualCode ignores `node_modules`, `.next`, `.git`, and `.d.ts` declaration files and parses your source files statically in the browser (nothing runs, no dependencies install, and no API key is needed):
+
+- **Routes** from Next.js `app/` (`page.*`, `route.*`, nested layouts, loading/error files) and `pages/` (`_app`, pages, and `pages/api/*`).
+- **Component tree** from JSX showing Server Components, `"use client"` boundaries, inherited client components, shared components, hooks, and `fetch()` calls.
+- **Import graph** layered left-to-right from routes and layouts through local modules and stylesheets.
+
 ## Connect Claude
 
 To explain code in other languages, give the dev server access to the Claude API in one of two ways:

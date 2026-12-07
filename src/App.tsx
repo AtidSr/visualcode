@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { Suspense, lazy, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { requestLesson } from "./api";
 import { examples, type Example } from "./examples";
 import { LessonSchema, type Lesson } from "./lesson";
@@ -7,6 +7,10 @@ import type { LocalLanguage } from "./local/build-lesson";
 import { detectLanguage } from "./local/detect";
 import { persistSiteStyle, readInitialSiteStyle, SITE_STYLES, parseSiteStyle, type SiteStyle } from "./siteStyle";
 import iconUrl from "../assets/icon.svg";
+
+const ProjectMapView = lazy(() => import("./project/ui/ProjectMapView"));
+
+type WorkspaceMode = "snippet" | "project";
 
 /** Who builds the lesson: Claude, or the code itself running in the browser. */
 type Source = "ai" | LocalLanguage;
@@ -20,6 +24,7 @@ type LessonRequest =
 const AI_LOADING = "Claude is reading your code and tracing it step by step…";
 
 export function App() {
+  const [mode, setMode] = useState<WorkspaceMode>("snippet");
   const [code, setCode] = useState("");
   const [request, setRequest] = useState<LessonRequest>({ kind: "empty" });
   const [lessonKey, setLessonKey] = useState(0);
@@ -106,6 +111,24 @@ export function App() {
         <img src={iconUrl} alt="" width={28} height={28} />
         <span className="brand">VisualCode</span>
         <span className="tagline">Paste code. Watch it run.</span>
+        <nav className="mode-switch" aria-label="Workspace mode">
+          <button
+            type="button"
+            className={mode === "snippet" ? "is-active" : ""}
+            aria-pressed={mode === "snippet"}
+            onClick={() => setMode("snippet")}
+          >
+            Code snippet
+          </button>
+          <button
+            type="button"
+            className={mode === "project" ? "is-active" : ""}
+            aria-pressed={mode === "project"}
+            onClick={() => setMode("project")}
+          >
+            Project map
+          </button>
+        </nav>
         <label className="style-picker">
           <span className="style-label">Style</span>
           <select
@@ -126,7 +149,14 @@ export function App() {
         </label>
       </header>
 
-      <main className="layout">
+      {mode === "project" ? (
+        <main className="pm-main">
+          <Suspense fallback={<div className="card pm-dropzone">Loading project map...</div>}>
+            <ProjectMapView />
+          </Suspense>
+        </main>
+      ) : (
+        <main className="layout">
         <section className="card editor" aria-label="Your code">
           <div className="card-head">
             <h2>Your code</h2>
@@ -181,6 +211,7 @@ export function App() {
           <Stage request={request} lessonKey={lessonKey} onRetry={(source) => void (source === "ai" ? explain() : run(source))} />
         </section>
       </main>
+      )}
     </div>
   );
 }
