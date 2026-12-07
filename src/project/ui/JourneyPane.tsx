@@ -157,7 +157,6 @@ export function JourneyPane(props: {
     count,
     isActive,
     stepDelayMs: 1800,
-    ignoreKeyTargetSelector: "textarea, input, select, button, a",
     resetKey: route?.id ?? "",
   });
   const railRef = useRef<HTMLDivElement>(null);
