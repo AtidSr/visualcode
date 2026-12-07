@@ -11,16 +11,16 @@ class FakeWorker {
   onmessage: Listener | null = null;
   onerror: Listener | null = null;
   onmessageerror: Listener | null = null;
-  private listeners: Record<string, Set<Listener>> = { message: new Set(), error: new Set() };
+  private listeners = { message: new Set<Listener>(), error: new Set<Listener>() };
 
   constructor(url: URL) {
     this.url = String(url);
     FakeWorker.all.push(this);
   }
-  addEventListener(type: string, listener: Listener) {
+  addEventListener(type: "message" | "error", listener: Listener) {
     this.listeners[type].add(listener);
   }
-  removeEventListener(type: string, listener: Listener) {
+  removeEventListener(type: "message" | "error", listener: Listener) {
     this.listeners[type].delete(listener);
   }
   postMessage(data: unknown) {
@@ -47,8 +47,15 @@ async function loadRun() {
   return import("./run");
 }
 
-function lastWorker() {
-  return FakeWorker.all[FakeWorker.all.length - 1];
+function lastWorker(): FakeWorker {
+  const worker = FakeWorker.all.at(-1);
+  if (!worker) throw new Error("no worker was started");
+  return worker;
+}
+
+/** The id of the newest Python request posted to `worker`. */
+function lastRequestId(worker: FakeWorker): number {
+  return (worker.posted.at(-1) as { id: number }).id;
 }
 
 const flush = () => new Promise((resolve) => queueMicrotask(() => resolve(undefined)));
@@ -71,8 +78,7 @@ describe("runLocally (Python worker lifecycle)", () => {
     const second = runLocally("Python", "print(1)", () => {});
     const worker = lastWorker();
     expect(FakeWorker.all).toHaveLength(1);
-    const [firstRequest] = worker.posted as { id: number }[];
-    worker.reply({ id: firstRequest.id, type: "loaded" });
+    worker.reply({ id: (worker.posted[0] as { id: number }).id, type: "loaded" });
 
     await vi.advanceTimersByTimeAsync(8_000);
 
@@ -85,7 +91,7 @@ describe("runLocally (Python worker lifecycle)", () => {
     const { runLocally } = await loadRun();
     const stuck = runLocally("Python", "while True: pass", () => {});
     const firstWorker = lastWorker();
-    firstWorker.reply({ id: (firstWorker.posted[0] as { id: number }).id, type: "loaded" });
+    firstWorker.reply({ id: lastRequestId(firstWorker), type: "loaded" });
     await vi.advanceTimersByTimeAsync(8_000);
     await stuck;
 
@@ -98,7 +104,7 @@ describe("runLocally (Python worker lifecycle)", () => {
     const { runLocally } = await loadRun();
     const run = runLocally("Python", "print(1)", () => {});
     const worker = lastWorker();
-    const { id } = worker.posted[0] as { id: number };
+    const id = lastRequestId(worker);
     worker.reply({ id, type: "loaded" });
     worker.reply({ id, type: "result", json: "{not json" });
 
@@ -111,7 +117,7 @@ describe("runLocally (Python worker lifecycle)", () => {
     for (let i = 0; i < 2; i++) {
       const run = runLocally("Python", "print(1)", () => {});
       const worker = lastWorker();
-      const { id } = worker.posted[worker.posted.length - 1] as { id: number };
+      const id = lastRequestId(worker);
       worker.reply({ id, type: "failed", message: "boom" });
       await expect(run).resolves.toEqual({ kind: "error", message: "boom" });
     }
