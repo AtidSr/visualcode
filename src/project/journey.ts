@@ -36,12 +36,10 @@ export interface JourneyTraceAction {
 export interface JourneyStateChange {
   stateName: string;
   setterName: string;
-  initialPreview?: string;
 }
 
 export interface JourneyStep {
   id: string;
-  index: number;
   kind: JourneyStepKind;
   lane: JourneyLane;
   title: string;
@@ -222,9 +220,6 @@ function toStateChanges(bindings: StateBinding[]): JourneyStateChange[] {
   return bindings.map((b) => ({
     stateName: b.stateName,
     setterName: b.setterName,
-    ...(b.initialLiteral !== undefined
-      ? { initialPreview: JSON.stringify(b.initialLiteral) }
-      : {}),
   }));
 }
 
@@ -276,16 +271,15 @@ function walkRouteComponents(map: ProjectMap, route: RouteEntry): TreeWalkResult
 }
 
 function makeStepBuilder() {
-  const steps: Omit<JourneyStep, "id" | "index">[] = [];
+  const steps: Omit<JourneyStep, "id">[] = [];
   return {
-    add(step: Omit<JourneyStep, "id" | "index">) {
+    add(step: Omit<JourneyStep, "id">) {
       steps.push(step);
     },
     build(): JourneyStep[] {
       return steps.map((step, index) => ({
         ...step,
         id: `${step.kind}-${index}`,
-        index,
       }));
     },
   };
@@ -655,6 +649,7 @@ function buildPageRouteJourney(map: ProjectMap, route: RouteEntry): RouteJourney
           files: [comp.file],
           traceActions: [action],
         });
+        const importedHelpers = collectImportedHelperActions(map, comp.file);
         builder.add({
           kind: "state-update",
           lane: "browser",
@@ -662,8 +657,8 @@ function buildPageRouteJourney(map: ProjectMap, route: RouteEntry): RouteJourney
           summary: `React applies the new state value and re-renders <${comp.name} />.`,
           componentIds: [comp.id],
           focusTarget: { kind: "component", id: comp.id },
-          files: dedupeStrings([comp.file, ...collectImportedHelperActions(map, comp.file).map((a) => a.file)]),
-          traceActions: dedupeActions([action, ...collectImportedHelperActions(map, comp.file)]),
+          files: dedupeStrings([comp.file, ...importedHelpers.map((a) => a.file)]),
+          traceActions: dedupeActions([action, ...importedHelpers]),
           stateChanges: toStateChanges(fn.stateBindings),
         });
         flowCount++;
