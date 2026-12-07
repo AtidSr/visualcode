@@ -184,6 +184,7 @@ h2 {
   border-radius: 10px;
   background: var(--surface-2);
   font: 13px/1.6 var(--mono);
+  font-variant-ligatures: none;
   tab-size: 4;
   white-space: pre;
   outline: none;
