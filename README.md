@@ -2,7 +2,9 @@
 
 # VisualCode
 
-Paste code in any programming language and watch it run. Claude turns the code into plain-English pseudocode, picks a small example input, and traces the execution. You then step through it one line at a time. The current pseudocode line lights up, the variables table shows each value as it changes, and the output console fills in as the program prints.
+Paste code and watch it run. VisualCode turns the code into plain-English pseudocode and traces the execution. You then step through it one line at a time. The current pseudocode line lights up, the variables table shows each value as it changes, and the output console fills in as the program prints.
+
+Python and JavaScript run right in your browser with no API key. For any other language, Claude reads the code, picks a small example input, and writes the trace.
 
 Three examples (Python bubble sort, JavaScript recursion, Java binary search) are bundled and work without an API key.
 
@@ -17,9 +19,29 @@ npm run dev
 
 Open the URL Vite prints (usually http://localhost:5173).
 
+## No-AI mode: Python and JavaScript
+
+Paste Python or JavaScript and press **Run it (no AI)**. Your code really runs in the browser, and every line it executes is recorded with its variables and printed output. The pseudocode comes from the code's syntax tree, so nothing is guessed.
+
+- **Python** runs on [Pyodide](https://pyodide.org) (Python 3.14 compiled to WebAssembly) in a Web Worker. The first run downloads about 12 MB of Pyodide files from the jsDelivr CDN, so it needs a network connection. After that the browser cache serves it and the worker stays loaded.
+- **JavaScript** is parsed with acorn, rewritten so every statement reports its step, and run in its own Web Worker.
+
+VisualCode picks the language from the code. When it can't tell (a one-liner like `x = 5` is valid in both), a small "Run it as Python or JavaScript" picker appears.
+
+Limits:
+
+- A lesson shows at most 200 steps. The recorder stops a program after 1,000 steps or 2 seconds, so a loop that never ends becomes a lesson whose last step says why it stopped. A program stuck inside one long builtin call is killed after 8 seconds.
+- An error ends the lesson. The last step sits on the line that failed and explains the error in plain words.
+- Python's `input()` can't wait for typing. Put the value in the code instead.
+- Python packages outside the standard library, like numpy, are not loaded.
+- `async` functions and generators run, but their bodies aren't stepped through.
+- Steps follow statements. Several statements on one Python line share a step, and `else` / `catch` lines are never steps themselves.
+
+**Explain with AI** is still there for both languages if you want Claude's version instead.
+
 ## Connect Claude
 
-The examples work offline. To explain your own code, give the dev server access to the Claude API in one of two ways:
+To explain code in other languages, give the dev server access to the Claude API in one of two ways:
 
 - Run `ant auth login` once, or
 - set `ANTHROPIC_API_KEY` in the shell that runs `npm run dev`.
@@ -32,7 +54,7 @@ The key is read only by the server (`server/lesson-api.ts`, a Vite middleware at
 | --- | --- |
 | `→` / `←` | Next / previous step |
 | `Space` | Play / pause |
-| `Ctrl` + `Enter` | Explain the code in the editor |
+| `Ctrl` + `Enter` | Run the code in the editor (no AI for Python and JavaScript, Claude for anything else) |
 
 ## Scripts
 
@@ -41,5 +63,5 @@ The key is read only by the server (`server/lesson-api.ts`, a Vite middleware at
 | `npm run dev` | Dev server with the lesson API |
 | `npm run build` | Type-check and build to `dist/` |
 | `npm run preview` | Serve the build, lesson API included |
-| `npm test` | Run the unit tests |
+| `npm test` | Run the unit tests (the Python tests load Pyodide from the npm package, no network needed) |
 | `npm run examples` | Regenerate `src/examples/*.json` by running each algorithm with a tracer |
