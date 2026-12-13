@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" fill="none">
+  <defs>
+    <linearGradient id="beam-emerald" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#34d399" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#10b981" stop-opacity="0.25"/>
+    </linearGradient>
+    <linearGradient id="prism-amber" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <linearGradient id="prism-emerald" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6ee7b7"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <filter id="glow-soft" filterUnits="userSpaceOnUse" x="-100" y="-100" width="1400" height="875">
+      <feGaussianBlur stdDeviation="7" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <g id="amber-prism">
+      <polygon points="0,-24 24,-10 0,4 -24,-10" fill="url(#prism-amber)"/>
+      <polygon points="-24,-10 0,4 0,24 -24,10" fill="#b45309"/>
+      <polygon points="24,-10 0,4 0,24 24,10" fill="#f59e0b"/>
+    </g>
+  </defs>
+
+  <!-- Vertical optical conduits linking planes -->
+  <path d="M 480 218 L 480 315 C 480 342 505 352 535 362" stroke="url(#beam-emerald)" stroke-width="2" stroke-dasharray="6 6"/>
+  <path d="M 720 218 L 720 312 C 720 345 700 375 700 456" stroke="url(#beam-emerald)" stroke-width="2" stroke-dasharray="6 6"/>
+  <path d="M 600 266 L 600 326" stroke="#34d399" stroke-width="2.2" filter="url(#glow-soft)"/>
+  <path d="M 600 420 L 600 482" stroke="#34d399" stroke-width="2.2" filter="url(#glow-soft)"/>
+
+  <!-- Swap arc between two amber data nodes -->
+  <path d="M 455 375 C 510 310 640 310 695 375" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" filter="url(#glow-soft)"/>
+
+  <g filter="url(#glow-soft)">
+    <use href="#amber-prism" transform="translate(455, 375)"/>
+    <use href="#amber-prism" transform="translate(695, 375)"/>
+  </g>
+
+  <!-- Emerald beacon prism on lower right -->
+  <g transform="translate(765, 442)" filter="url(#glow-soft)">
+    <polygon points="0,-18 18,-8 0,2 -18,-8" fill="url(#prism-emerald)"/>
+    <polygon points="-18,-8 0,2 0,18 -18,8" fill="#047857"/>
+    <polygon points="18,-8 0,2 0,18 18,8" fill="#10b981"/>
+  </g>
+
+  <!-- Optical anchor rings -->
+  <circle cx="480" cy="218" r="5" fill="#0b100e" stroke="#34d399" stroke-width="2"/>
+  <circle cx="720" cy="218" r="5" fill="#0b100e" stroke="#34d399" stroke-width="2"/>
+  <circle cx="600" cy="266" r="5.5" fill="#34d399" filter="url(#glow-soft)"/>
+  <circle cx="600" cy="482" r="5.5" fill="#34d399" filter="url(#glow-soft)"/>
+</svg>
