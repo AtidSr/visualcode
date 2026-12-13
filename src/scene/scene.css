@@ -53,12 +53,10 @@
   --sc-metric-bg: var(--surface-2);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-style="paper"]):not([data-style="blueprint"]) .scene-panel[data-scene-theme="native"] {
-    --sc-swap-bg: #451a03;
-    --sc-swap-border: #f59e0b;
-    --sc-shadow: rgb(0 0 0 / 0.35);
-  }
+:root:not([data-style="paper"]):not([data-style="blueprint"]) .scene-panel[data-scene-theme="native"] {
+  --sc-swap-bg: #451a03;
+  --sc-swap-border: #f59e0b;
+  --sc-shadow: rgb(0 0 0 / 0.35);
 }
 
 :root[data-style="paper"] .scene-panel[data-scene-theme="native"] {

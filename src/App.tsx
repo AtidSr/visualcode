@@ -8,6 +8,7 @@ import { detectLanguage } from "./local/detect";
 import type { TraceSnippetPlan } from "./project/trace-snippet";
 import { persistSiteStyle, readInitialSiteStyle, SITE_STYLES, parseSiteStyle, type SiteStyle } from "./siteStyle";
 import iconUrl from "../assets/icon.svg";
+import { LandingHero, LandingPreview, LandingShowcase } from "./LandingSections";
 
 const ProjectMapView = lazy(() => import("./project/ui/ProjectMapView"));
 
@@ -136,13 +137,15 @@ export function App() {
 
   const loading = request.kind === "loading";
   const busyWith = loading ? request.source : null;
+  const isLanding = mode === "snippet" && request.kind === "empty";
 
   return (
     <div className="app">
       <header className="topbar">
-        <img src={iconUrl} alt="" width={28} height={28} />
-        <span className="brand">VisualCode</span>
-        <span className="tagline">Paste code. Watch it run.</span>
+        <div className="brand-lockup">
+          <img src={iconUrl} alt="" width={30} height={30} className="brand-icon" />
+          <span className="brand">VisualCode</span>
+        </div>
         <nav className="mode-switch" aria-label="Workspace mode">
           <button
             type="button"
@@ -188,11 +191,12 @@ export function App() {
           </Suspense>
         </main>
       )}
-      <main className="layout" hidden={mode !== "snippet"}>
+      {isLanding && <LandingHero />}
+      <main className={request.kind === "empty" ? "layout is-landing" : "layout"} hidden={mode !== "snippet"}>
         <section className="card editor" aria-label="Your code">
           <div className="card-head">
             <h2>Your code</h2>
-            <span className="chip">{local ?? (request.kind === "ready" ? request.lesson.language : "Any language")}</span>
+            <span className="lang-meta">{local ?? (request.kind === "ready" ? request.lesson.language : "Any language")}</span>
           </div>
           {traceOrigin && (
             <div className="trace-banner">
@@ -262,6 +266,7 @@ export function App() {
           />
         </section>
       </main>
+      {isLanding && <LandingShowcase />}
     </div>
   );
 }
@@ -275,7 +280,7 @@ function Stage(props: {
   const { request, lessonKey, isActive, onRetry } = props;
   switch (request.kind) {
     case "empty":
-      return <EmptyState />;
+      return <LandingPreview />;
     case "loading":
       return <LoadingState message={request.message} />;
     case "error":
@@ -304,21 +309,6 @@ function Stage(props: {
 /** Renders `backticked` spans of a server message as inline code. */
 function withInlineCode(message: string) {
   return message.split("`").map((part, i) => (i % 2 === 1 ? <code key={i}>{part}</code> : part));
-}
-
-function EmptyState() {
-  return (
-    <div className="card empty">
-      <h1>See how code thinks.</h1>
-      <p className="lede">Paste code and watch it run one line at a time, in plain-English pseudocode, with every variable change. Python, JavaScript, and TypeScript run right in your browser with no API key. Claude can explain any other language.</p>
-      <ol className="how">
-        <li><span>1</span>Paste code in any language</li>
-        <li><span>2</span>Read it as simple pseudocode</li>
-        <li><span>3</span>Step through it like a movie</li>
-      </ol>
-      <p className="hint">No code handy? Try one of the examples on the left.</p>
-    </div>
-  );
 }
 
 function LoadingState({ message }: { message: string }) {
