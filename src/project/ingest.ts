@@ -1,4 +1,5 @@
 import { unzipSync } from "fflate";
+import type { GitHubSource } from "./github";
 import type { ProjectBundle } from "./types";
 
 export const IGNORED_DIRS = new Set([
@@ -140,17 +141,40 @@ export function normalizeProjectEntries(
 }
 
 /**
+ * With `innerRoot` set (even to ""), the archive is treated as one wrapper folder, like GitHub's `repo-main/`:
+ * the wrapper is dropped and only entries under `innerRoot` are kept, re-rooted there.
+ */
+function projectPathMapper(innerRoot: string | undefined): (entryName: string) => string | null {
+  if (innerRoot === undefined) return (name) => normalizeRelPath(name) || null;
+  const prefix = normalizeRelPath(innerRoot).replace(/\/+$/, "");
+  return (name) => {
+    const rel = normalizeRelPath(name);
+    const slash = rel.indexOf("/");
+    if (slash < 0) return null;
+    const inWrapper = rel.slice(slash + 1);
+    if (!prefix) return inWrapper || null;
+    return inWrapper.startsWith(`${prefix}/`) ? inWrapper.slice(prefix.length + 1) || null : null;
+  };
+}
+
+/**
  * Only entries worth keeping are decompressed: fflate's `filter` runs on each entry's header before inflating it,
  * so a zip that still contains node_modules or .next never expands those into memory.
  */
-export function readZipBytes(bytes: Uint8Array, fileName = "project.zip"): ProjectBundle {
+export function readZipBytes(
+  bytes: Uint8Array,
+  fileName = "project.zip",
+  options: { innerRoot?: string } = {},
+): ProjectBundle {
+  const toProjectPath = projectPathMapper(options.innerRoot);
   let skippedCount = 0;
   let truncated = false;
   let kept = 0;
   const raw = unzipSync(bytes, {
     filter: (entry) => {
-      const rel = normalizeRelPath(entry.name);
-      if (!rel || entry.name.endsWith("/")) return false;
+      if (entry.name.endsWith("/")) return false;
+      const rel = toProjectPath(entry.name);
+      if (!rel) return false;
       if (!isRelevantProjectFile(rel) || entry.originalSize > MAX_FILE_BYTES) {
         skippedCount++;
         return false;
@@ -172,7 +196,7 @@ export function readZipBytes(bytes: Uint8Array, fileName = "project.zip"): Proje
       skippedCount++;
       continue;
     }
-    accepted.push({ path: normalizeRelPath(entryPath), content: decoder.decode(data) });
+    accepted.push({ path: toProjectPath(entryPath)!, content: decoder.decode(data) });
   }
 
   return buildBundle(accepted, skippedCount, truncated, fileName);
@@ -214,4 +238,47 @@ export async function readFileList(fileList: FileList | readonly File[], fallbac
   );
 
   return buildBundle(decoded, skippedCount, truncated, fallbackName);
+}
+
+/** Errors whose message is written for the user and shown as-is. */
+export class GitHubImportError extends Error {}
+
+/** Downloads the repository archive through the dev server (GitHub's zip host has no CORS for other origins). */
+export async function fetchGitHubProject(
+  src: GitHubSource,
+  fetchImpl: typeof fetch = fetch,
+  signal?: AbortSignal,
+): Promise<ProjectBundle> {
+  const params = new URLSearchParams({ owner: src.owner, repo: src.repo });
+  if (src.ref) params.set("ref", src.ref);
+  let res: Response;
+  try {
+    res = await fetchImpl(`/api/github-zip?${params}`, signal ? { signal } : undefined);
+  } catch (err) {
+    if (signal?.aborted) throw err;
+    throw new GitHubImportError("Couldn't reach the VisualCode server. Make sure `npm run dev` is running.");
+  }
+  if (!res.ok) {
+    const body: unknown = await res.json().catch(() => null);
+    const message =
+      body && typeof body === "object" && "message" in body && typeof body.message === "string"
+        ? body.message
+        : `GitHub download failed (HTTP ${res.status}).`;
+    throw new GitHubImportError(message);
+  }
+  if (!res.headers.get("content-type")?.includes("zip")) {
+    throw new GitHubImportError("GitHub links need the VisualCode dev server. Run `npm run dev` and open the app from there.");
+  }
+  let bytes: Uint8Array;
+  try {
+    bytes = new Uint8Array(await res.arrayBuffer());
+  } catch (err) {
+    if (signal?.aborted) throw err;
+    throw new GitHubImportError("The download from GitHub was interrupted. Try again.");
+  }
+  const bundle = readZipBytes(bytes, src.repo, { innerRoot: src.subdir ?? "" });
+  if (bundle.files.size === 0 && src.subdir) {
+    throw new GitHubImportError(`No JavaScript or TypeScript files were found under "${src.subdir}" in ${src.owner}/${src.repo}.`);
+  }
+  return bundle;
 }

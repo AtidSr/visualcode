@@ -2,7 +2,9 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import type { Lesson } from "../lesson";
 import { parseSiteStyle } from "../siteStyle";
 import { computeSceneLayout } from "./layout";
+import { scenePackets } from "./packets";
 import { reconcileLessonSteps } from "./reconcile";
+import { ScenePackets } from "./ScenePackets";
 import type {
   LayoutFrame,
   LayoutHeapNode,
@@ -10,7 +12,9 @@ import type {
   LayoutSeq,
   LayoutString,
   LayoutTable,
+  ReconciledStep,
   SceneArrow,
+  SceneLayout,
   SceneTheme,
   SceneTypeTier,
 } from "./types";
@@ -39,6 +43,18 @@ function useReducedMotion(): boolean {
     return () => mq.removeEventListener("change", update);
   }, []);
   return reduced;
+}
+
+function layoutAtStep(
+  lesson: Lesson,
+  reconciledSteps: ReconciledStep[],
+  index: number,
+  options: { compact: boolean; showReferences: boolean; typeTier: SceneTypeTier },
+): SceneLayout | null {
+  const state = lesson.steps[index]?.state;
+  const reconciled = reconciledSteps[index];
+  if (!state || !reconciled) return null;
+  return computeSceneLayout({ state, reconciled, ...options });
 }
 
 function arrowPath(a: SceneArrow): string {
@@ -80,62 +96,35 @@ export function SceneView({ lesson, stepIndex, speed }: { lesson: Lesson; stepIn
 
   const reconciledSteps = useMemo(() => reconcileLessonSteps(lesson.steps), [lesson.steps]);
   const current = lesson.steps[stepIndex];
-  const previous = lesson.steps[stepIndex - 1];
-  const reconciled = reconciledSteps[stepIndex];
 
-  const layout = useMemo(() => {
-    if (!current?.state || !reconciled) return null;
-    return computeSceneLayout({
-      state: current.state,
-      reconciled,
-      compact,
-      showReferences,
-      typeTier: defaults.tier,
-    });
-  }, [current?.state, reconciled, compact, showReferences, defaults.tier]);
+  const layoutOptions = useMemo(
+    () => ({ compact, showReferences, typeTier: defaults.tier }),
+    [compact, showReferences, defaults.tier],
+  );
+  const layout = useMemo(
+    () => layoutAtStep(lesson, reconciledSteps, stepIndex, layoutOptions),
+    [lesson, reconciledSteps, stepIndex, layoutOptions],
+  );
+  const packets = useMemo(() => {
+    if (!current || !layout) return [];
+    const prevLayout =
+      current.eventKind === "resume" ? layoutAtStep(lesson, reconciledSteps, stepIndex - 1, layoutOptions) : null;
+    return scenePackets({ step: current, layout, prevLayout });
+  }, [lesson, reconciledSteps, stepIndex, layoutOptions, current, layout]);
 
   if (!current?.state || !layout) return null;
 
-  const counters = current.counters ?? {
-    steps: stepIndex + 1,
-    comparisons: 0,
-    swaps: 0,
-    calls: 0,
-  };
-  const prevCounters = previous?.counters;
   const durMs = reducedMotion ? 0 : Math.min(240, Math.floor((1600 / speed) * 0.55));
   const sceneStyle = { "--vc-dur": `${durMs}ms` } as CSSProperties;
 
   const orderedFrames = [...layout.frames].sort((a, b) => (Number(a.id.slice(1)) || 0) - (Number(b.id.slice(1)) || 0));
-  const metricItems = [
-    { key: "steps", label: "Steps", value: `${counters.steps} / ${lesson.steps.length}`, bumped: false },
-    {
-      key: "comparisons",
-      label: "Comparisons",
-      value: String(counters.comparisons),
-      bumped: prevCounters !== undefined && counters.comparisons > prevCounters.comparisons,
-    },
-    {
-      key: "swaps",
-      label: "Swaps",
-      value: String(counters.swaps),
-      bumped: prevCounters !== undefined && counters.swaps > prevCounters.swaps,
-    },
-    {
-      key: "calls",
-      label: "Calls",
-      value: String(counters.calls),
-      bumped: prevCounters !== undefined && counters.calls > prevCounters.calls,
-    },
-  ];
-
   const ariaSummary = `Program scene at step ${stepIndex + 1}: ${layout.frames.length} stack frame(s) and ${layout.heapNodes.length} heap object(s).`;
 
   const arrowColors = [...new Set(layout.arrows.map((a) => a.color))];
 
   return (
     <section
-      className="card scene-panel"
+      className="scene-panel"
       data-scene-theme={defaults.themeOverride ?? "native"}
       data-reduced-motion={reducedMotion ? "true" : "false"}
       style={sceneStyle}
@@ -143,7 +132,7 @@ export function SceneView({ lesson, stepIndex, speed }: { lesson: Lesson; stepIn
     >
       <div className="scene-head">
         <div className="scene-title-wrap">
-          <h2>Scene</h2>
+          <h2 className="kicker">Scene</h2>
           <span className="scene-sub">Live frames &amp; memory</span>
         </div>
         <button
@@ -156,21 +145,9 @@ export function SceneView({ lesson, stepIndex, speed }: { lesson: Lesson; stepIn
         </button>
       </div>
 
-      <div className="scene-counters" role="status" aria-label="Execution counters">
-        {metricItems.map((m) => (
-          <div key={m.key} className={`scene-metric${m.bumped ? " bumped" : ""}`} data-counter={m.key}>
-            <span className="scene-metric-k">{m.label}</span>
-            <span className="scene-metric-v">{m.value}</span>
-          </div>
-        ))}
-      </div>
-
       <div className="scene-canvas-wrap" ref={wrapRef}>
         <svg className="scene-svg" viewBox={`0 0 ${layout.width} ${layout.height}`} role="img" aria-label={ariaSummary}>
           <defs>
-            <pattern id="vc-grid-dots" width="22" height="22" patternUnits="userSpaceOnUse">
-              <circle cx="2" cy="2" r="1" className="scene-grid-dot" />
-            </pattern>
             {arrowColors.map((color) => (
               <marker
                 key={color}
@@ -186,7 +163,6 @@ export function SceneView({ lesson, stepIndex, speed }: { lesson: Lesson; stepIn
               </marker>
             ))}
           </defs>
-          <rect width={layout.width} height={layout.height} fill="url(#vc-grid-dots)" />
 
           <g className="scene-frames">
             {orderedFrames.map((f) => (
@@ -220,6 +196,8 @@ export function SceneView({ lesson, stepIndex, speed }: { lesson: Lesson; stepIn
               />
             ))}
           </g>
+
+          {!reducedMotion && <ScenePackets packets={packets} stepIndex={stepIndex} speed={speed} width={layout.width} />}
         </svg>
       </div>
     </section>

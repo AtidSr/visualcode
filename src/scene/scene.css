@@ -1,12 +1,23 @@
+/* The diagram panel: an inset floor with a faint flat line grid. */
 .scene-panel {
-  padding: 16px 18px 18px;
+  --sc-packet-bg: var(--sc-text);
+  --sc-packet-ink: var(--sc-card);
+  --sc-floor: color-mix(in srgb, var(--sc-dot) 60%, transparent);
+  padding: 14px 16px 16px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
+  border: 1px solid var(--sc-border);
+  border-radius: var(--radius);
+  background-color: var(--sc-bg);
+  background-image:
+    linear-gradient(var(--sc-floor) 1px, transparent 1px),
+    linear-gradient(90deg, var(--sc-floor) 1px, transparent 1px);
+  background-size: 28px 28px;
+  color: var(--sc-text);
 }
 
 .scene-panel[data-scene-theme="paper"] {
-  --sc-panel-bg: #fdfcf9;
   --sc-bg: #faf8f3;
   --sc-card: #ffffff;
   --sc-frame: #f7f5ef;
@@ -26,9 +37,6 @@
   --sc-muted: #5c6158;
   --sc-arrow: #2563eb;
   --sc-metric-bg: #f5f2ea;
-  background: var(--sc-panel-bg);
-  border-color: var(--sc-border);
-  color: var(--sc-text);
 }
 
 .scene-panel[data-scene-theme="native"] {
@@ -80,7 +88,6 @@
 }
 
 .scene-panel[data-scene-theme="blueprint"] {
-  --sc-panel-bg: #f8fbff;
   --sc-bg: #f0f6ff;
   --sc-card: #ffffff;
   --sc-frame: #f8fbff;
@@ -100,9 +107,6 @@
   --sc-muted: #475569;
   --sc-arrow: #1d4ed8;
   --sc-metric-bg: #eff6ff;
-  background: var(--sc-panel-bg);
-  border-color: var(--sc-border);
-  color: var(--sc-text);
 }
 
 .scene-head {
@@ -113,7 +117,7 @@
   gap: 10px;
 }
 
-.scene-panel h2 {
+.scene-panel .kicker {
   color: var(--sc-muted);
 }
 
@@ -124,13 +128,13 @@
 }
 
 .scene-sub {
-  font-size: 0.8rem;
+  font-size: var(--text-sm);
   color: var(--sc-muted);
 }
 
 .scene-toggle {
   padding: 4px 10px;
-  border-radius: 999px;
+  border-radius: 6px;
   border: 1px solid var(--sc-border);
   background: var(--sc-metric-bg);
   color: var(--sc-text);
@@ -144,54 +148,11 @@
   color: var(--sc-accent-strong);
 }
 
-.scene-counters {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
-}
-
-@media (max-width: 520px) {
-  .scene-counters {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-.scene-metric {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 7px 10px;
-  border-radius: 10px;
-  background: var(--sc-metric-bg);
-  border: 1px solid var(--sc-border);
-  color: var(--sc-text);
-  transition: border-color 0.2s, background 0.2s;
-}
-
-.scene-metric.bumped {
-  border-color: var(--sc-accent);
-  background: var(--sc-accent-soft);
-}
-
-.scene-metric-k {
-  font-size: 0.68rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--sc-muted);
-}
-
-.scene-metric-v {
-  font: 700 1rem/1.2 var(--mono);
-  font-variant-numeric: tabular-nums;
-  color: var(--sc-text);
-}
-
 .scene-canvas-wrap {
   width: 100%;
-  border-radius: 12px;
-  border: 1px solid var(--sc-border);
-  background: var(--sc-bg);
+  min-height: clamp(240px, 38vh, 440px);
+  display: grid;
+  align-content: center;
   overflow: hidden;
 }
 
@@ -204,10 +165,6 @@
 .scene-mono {
   font-family: var(--mono);
   font-variant-ligatures: none;
-}
-
-.scene-grid-dot {
-  fill: var(--sc-dot);
 }
 
 .scene-shadow {
@@ -302,6 +259,47 @@
   fill: var(--sc-text);
 }
 
+.scene-packet[data-kind="call"] {
+  --sc-packet-kind: var(--sc-arrow);
+}
+
+.scene-packet[data-kind="return"] {
+  --sc-packet-kind: var(--sc-swap-border);
+}
+
+.scene-packet[data-kind="pointer"],
+.scene-packet[data-kind="pop"] {
+  --sc-packet-kind: var(--sc-accent);
+}
+
+.scene-packet-chip {
+  fill: var(--sc-packet-bg);
+  stroke: var(--sc-packet-kind);
+  stroke-width: 1.2;
+}
+
+.scene-packet-dot {
+  fill: var(--sc-packet-kind);
+}
+
+.scene-packet-text {
+  fill: var(--sc-packet-ink);
+}
+
+.scene-packet-trail {
+  fill: none;
+  stroke: var(--sc-packet-kind);
+  stroke-width: 1.6;
+  stroke-dasharray: 3 4;
+  opacity: 0.85;
+}
+
+.scene-packet-ring {
+  fill: none;
+  stroke: var(--sc-packet-kind);
+  stroke-width: 2;
+}
+
 .scene-frame-drop {
   animation: vc-frame-drop var(--vc-dur, 220ms) cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -320,7 +318,6 @@
 @media (prefers-reduced-motion: reduce) {
   .scene-cell,
   .scene-frame,
-  .scene-metric,
   .scene-frame-drop {
     transition-duration: 0.001ms !important;
     animation-duration: 0.001ms !important;
