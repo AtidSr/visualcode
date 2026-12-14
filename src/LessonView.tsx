@@ -1,6 +1,7 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import type { Lesson, Step } from "./lesson";
 import { PlayerBar, usePlaybackController } from "./PlayerBar";
+import { nextStepForLine } from "./playback";
 import { SceneView } from "./scene/SceneView";
 
 export function LessonView({ lesson, isActive = true }: { lesson: Lesson; isActive?: boolean }) {
@@ -8,6 +9,16 @@ export function LessonView({ lesson, isActive = true }: { lesson: Lesson; isActi
   const { step, playing, speed, setSpeed, dispatch } = usePlaybackController({ count, isActive });
   const current = lesson.steps[step];
   const previous = lesson.steps[step - 1];
+  const stepCard = useRef<HTMLDivElement>(null);
+  const runnable = useMemo(() => new Set(lesson.steps.map((s) => s.line)), [lesson.steps]);
+
+  function playFromLine(line: number) {
+    const target = nextStepForLine(lesson.steps, line, step);
+    if (target === undefined) return;
+    dispatch({ type: "playFrom", step: target });
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    stepCard.current?.scrollIntoView({ block: "start", behavior: reduced ? "auto" : "smooth" });
+  }
 
   if (!current) {
     return (
@@ -32,7 +43,7 @@ export function LessonView({ lesson, isActive = true }: { lesson: Lesson; isActi
         )}
       </div>
 
-      <div className="card step-card">
+      <div className="card step-card" ref={stepCard}>
         <div className="step-label">
           Step {step + 1} <span className="muted">of {count}</span>
           <span className="line-ref">line {current.line}</span>
@@ -51,7 +62,7 @@ export function LessonView({ lesson, isActive = true }: { lesson: Lesson; isActi
       {current.state && <SceneView lesson={lesson} stepIndex={step} speed={speed} />}
 
       <div className="panels">
-        <Pseudocode lesson={lesson} line={current.line} />
+        <Pseudocode lesson={lesson} line={current.line} runnable={runnable} onPick={playFromLine} />
         <div className="side">
           <Variables step={current} previous={previous} stepIndex={step} />
           <Output steps={lesson.steps} upTo={step} />
@@ -67,7 +78,17 @@ function highlight(text: string) {
   return text.split(KEYWORDS).map((part, i) => (i % 2 === 1 ? <b key={i}>{part}</b> : part));
 }
 
-function Pseudocode({ lesson, line }: { lesson: Lesson; line: number }) {
+function Pseudocode({
+  lesson,
+  line,
+  runnable,
+  onPick,
+}: {
+  lesson: Lesson;
+  line: number;
+  runnable: ReadonlySet<number>;
+  onPick: (line: number) => void;
+}) {
   const scroller = useRef<HTMLOListElement>(null);
   useEffect(() => {
     const box = scroller.current;
@@ -80,14 +101,27 @@ function Pseudocode({ lesson, line }: { lesson: Lesson; line: number }) {
     <section className="card panel code-panel" aria-label="Pseudocode">
       <h2>Pseudocode</h2>
       <ol className="pseudo" ref={scroller}>
-        {lesson.pseudocode.map((row) => (
-          <li key={row.id} className={row.id === line ? "active" : undefined} aria-current={row.id === line ? "step" : undefined}>
-            <span className="ln">{row.id}</span>
-            <span className="txt" style={{ paddingLeft: `${row.indent * 1.5}rem` }}>
-              {highlight(row.text)}
-            </span>
-          </li>
-        ))}
+        {lesson.pseudocode.map((row) => {
+          const content = (
+            <>
+              <span className="ln">{row.id}</span>
+              <span className="txt" style={{ paddingLeft: `${row.indent * 1.5}rem` }}>
+                {highlight(row.text)}
+              </span>
+            </>
+          );
+          return (
+            <li key={row.id} className={row.id === line ? "active" : undefined} aria-current={row.id === line ? "step" : undefined}>
+              {runnable.has(row.id) ? (
+                <button type="button" aria-label={`Play from line ${row.id}`} onClick={() => onPick(row.id)}>
+                  {content}
+                </button>
+              ) : (
+                content
+              )}
+            </li>
+          );
+        })}
       </ol>
     </section>
   );

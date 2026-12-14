@@ -1196,6 +1196,25 @@ input:focus-visible {
   transition: background 0.25s, border-color 0.25s;
 }
 
+.pseudo button {
+  flex: 1;
+  display: flex;
+  gap: 12px;
+  margin: -4px -18px;
+  padding: 4px 18px;
+  background: none;
+  text-align: left;
+  border-radius: 0;
+}
+
+.pseudo li:not(.active) button:hover {
+  background: var(--surface-2);
+}
+
+.pseudo button:focus-visible {
+  outline-offset: -2px;
+}
+
 .pseudo .ln {
   flex: none;
   width: 2ch;
