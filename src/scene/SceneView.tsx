@@ -45,53 +45,6 @@ function useReducedMotion(): boolean {
   return reduced;
 }
 
-const ISO_COS = Math.cos((25 * Math.PI) / 180);
-const ISO_SIN = Math.sin((25 * Math.PI) / 180);
-const DEPTH = { frame: 9, activeFrame: 16, heap: 11, cell: 7 } as const;
-const ACTIVE_LIFT = 4;
-const SWAP_LIFT = 7;
-
-function Block({
-  x = 0,
-  y = 0,
-  w,
-  h,
-  depth,
-  drop,
-  className,
-}: {
-  x?: number;
-  y?: number;
-  w: number;
-  h: number;
-  depth: number;
-  drop: number;
-  className: string;
-}) {
-  const ox = depth * ISO_COS;
-  const oy = depth * ISO_SIN;
-  const side = `M ${w} 0 L ${w + ox} ${-oy} L ${w + ox} ${h - oy} L ${w} ${h} Z`;
-  return (
-    <g transform={x || y ? `translate(${x}, ${y})` : undefined}>
-      <path
-        d={`M -2 ${h - 2} L ${w - 2} ${h - 2} L ${w + ox - 2} ${h - oy + drop * 0.4} L ${w + ox - 2} ${h + drop} L -2 ${h + drop} Z`}
-        className="scene-block-shadow"
-        filter={drop > 4 ? "url(#vc-soft)" : "url(#vc-soft-sm)"}
-      />
-      <path d={`M 0 0 L ${ox} ${-oy} L ${w + ox} ${-oy} L ${w} 0 Z`} className="scene-block-face scene-block-top" />
-      <path d={side} className="scene-block-face scene-block-side" />
-      <path d={side} className="scene-block-face scene-block-hatch" />
-      <rect width={w} height={h} rx="2.5" className={className} />
-    </g>
-  );
-}
-
-function liftArrow(a: SceneArrow, active: LayoutFrame | undefined): SceneArrow {
-  if (!active) return a;
-  const inside = a.x1 >= active.x && a.x1 <= active.x + active.width && a.y1 >= active.y && a.y1 <= active.y + active.height;
-  return inside ? { ...a, y1: a.y1 - ACTIVE_LIFT } : a;
-}
-
 function layoutAtStep(
   lesson: Lesson,
   reconciledSteps: ReconciledStep[],
@@ -172,8 +125,7 @@ export function SceneView({ lesson, stepIndex, speed }: { lesson: Lesson; stepIn
   const durMs = reducedMotion ? 0 : Math.min(240, Math.floor((1600 / speed) * 0.55));
   const sceneStyle = { "--vc-dur": `${durMs}ms` } as CSSProperties;
 
-  const orderedFrames = [...layout.frames].sort((a, b) => (Number(b.id.slice(1)) || 0) - (Number(a.id.slice(1)) || 0));
-  const activeFrame = layout.frames.find((f) => f.isActive);
+  const orderedFrames = [...layout.frames].sort((a, b) => (Number(a.id.slice(1)) || 0) - (Number(b.id.slice(1)) || 0));
   const metricItems = [
     { key: "steps", label: "Steps", value: `${counters.steps} / ${lesson.steps.length}`, bumped: false },
     {
@@ -238,15 +190,6 @@ export function SceneView({ lesson, stepIndex, speed }: { lesson: Lesson; stepIn
             <pattern id="vc-grid-dots" width="22" height="22" patternUnits="userSpaceOnUse">
               <circle cx="2" cy="2" r="1" className="scene-grid-dot" />
             </pattern>
-            <pattern id="vc-hatch" width="4.3" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
-              <rect width="2.2" height="8" className="scene-hatch-line" />
-            </pattern>
-            <filter id="vc-soft" x="-20%" y="-30%" width="140%" height="160%">
-              <feGaussianBlur stdDeviation="3.2" />
-            </filter>
-            <filter id="vc-soft-sm" x="-20%" y="-30%" width="140%" height="160%">
-              <feGaussianBlur stdDeviation="1.4" />
-            </filter>
             {arrowColors.map((color) => (
               <marker
                 key={color}
@@ -286,7 +229,7 @@ export function SceneView({ lesson, stepIndex, speed }: { lesson: Lesson; stepIn
             {layout.arrows.map((a) => (
               <path
                 key={a.id}
-                d={arrowPath(liftArrow(a, activeFrame))}
+                d={arrowPath(a)}
                 fill="none"
                 stroke={a.color}
                 strokeWidth="2"
@@ -312,16 +255,16 @@ function FrameCard({ frame, durMs }: { frame: LayoutFrame; durMs: number }) {
       data-active={frame.isActive ? "true" : "false"}
       className={`scene-frame${frame.isActive ? " active" : ""}`}
       style={{
-        transform: `translate(${frame.x}px, ${frame.y - (frame.isActive ? ACTIVE_LIFT : 0)}px)`,
+        transform: `translate(${frame.x}px, ${frame.y}px)`,
         transition: durMs ? `transform ${durMs}ms cubic-bezier(0.22, 1, 0.36, 1)` : "none",
       }}
     >
       <g className={frame.entering && durMs > 0 ? "scene-frame-drop" : undefined}>
-        <Block
-          w={frame.width}
-          h={frame.height}
-          depth={frame.isActive ? DEPTH.activeFrame : DEPTH.frame}
-          drop={frame.isActive ? 14 : 10}
+        <rect x="0" y="3" width={frame.width} height={frame.height} rx="12" className="scene-shadow" />
+        <rect
+          width={frame.width}
+          height={frame.height}
+          rx="12"
           className={`scene-card-box${frame.isActive ? " is-active" : ""}`}
         />
         <text x="12" y="20" fontSize="12.5" fontWeight="700" className="scene-mono scene-frame-title">
@@ -345,10 +288,9 @@ function FrameCard({ frame, durMs }: { frame: LayoutFrame; durMs: number }) {
               <rect
                 width={frame.width - 20}
                 height="24"
-                rx="3"
+                rx="6"
                 className={`scene-var-box${b.changed ? " changed" : ""}${isRef ? " is-ref" : ""}`}
               />
-              {b.changed && <rect width="4" height="24" className="scene-var-bar" />}
               <text x="8" y="16" fontSize="11.5" className="scene-mono scene-var-name">
                 {b.name}
               </text>
@@ -369,7 +311,7 @@ function FrameCard({ frame, durMs }: { frame: LayoutFrame; durMs: number }) {
         })}
         {frame.returnText !== undefined && (
           <g transform={`translate(10, ${28 + Math.max(frame.bindings.length, 1) * 30})`}>
-            <rect width={frame.width - 20} height="22" rx="3" className="scene-return-box" />
+            <rect width={frame.width - 20} height="22" rx="6" className="scene-return-box" />
             <text x="8" y="15" fontSize="11" fontWeight="700" className="scene-mono scene-return-text">
               returns → {clipLabel(frame.returnText, 16)}
             </text>
@@ -391,7 +333,8 @@ function HeapNodeView({ node, durMs }: { node: LayoutHeapNode; durMs: number }) 
     case "other":
       return (
         <g data-object-id={node.id} transform={`translate(${node.x}, ${node.y})`}>
-          <Block w={node.width} h={node.height} depth={DEPTH.heap} drop={10} className="scene-heap-box" />
+          <rect x="0" y="3" width={node.width} height={node.height} rx="12" className="scene-shadow" />
+          <rect width={node.width} height={node.height} rx="12" className="scene-heap-box" />
           <text x="12" y="20" fontSize="11" fontWeight="700" className="scene-mono scene-muted">
             {node.typeLabel} #{node.id}
           </text>
@@ -407,11 +350,21 @@ function SeqView({ node, durMs }: { node: LayoutSeq; durMs: number }) {
   const orderedCells = [...node.cells].sort((a, b) => a.key.localeCompare(b.key));
   return (
     <g data-object-id={node.id}>
-      <Block x={node.x} y={node.y} w={node.width} h={node.height} depth={DEPTH.heap} drop={10} className="scene-heap-box" />
+      <rect x={node.x} y={node.y + 3} width={node.width} height={node.height} rx="12" className="scene-shadow" />
+      <rect x={node.x} y={node.y} width={node.width} height={node.height} rx="12" className="scene-heap-box" />
       <text x={node.x + 14} y={node.y + 20} fontSize="11" fontWeight="700" className="scene-mono scene-muted">
         {node.typeLabel} · #{node.id}
         {node.truncated ? " (truncated)" : ""}
       </text>
+
+      {node.cursors.map((c) => (
+        <g key={`${node.id}:cur:${c.name}`} transform={`translate(${c.x}, ${c.y})`}>
+          <rect x="-18" y="-12" width="36" height="18" rx="5" fill="#fef3c7" stroke={c.color} strokeWidth="1.2" />
+          <text x="0" y="1" textAnchor="middle" fontSize="10.5" fontWeight="700" fill={c.color} className="scene-mono">
+            {c.name}={c.index}
+          </text>
+        </g>
+      ))}
 
       {node.cells.length === 0 && (
         <text x={node.x + 14} y={node.y + 46} fontSize="12" className="scene-mono scene-muted">
@@ -419,43 +372,31 @@ function SeqView({ node, durMs }: { node: LayoutSeq; durMs: number }) {
         </text>
       )}
 
-      {orderedCells.map((cell) => {
-        const lift = cell.swapped ? SWAP_LIFT : 0;
-        return (
-          <g
-            key={cell.key}
-            data-cell-key={cell.key}
-            data-cell-index={cell.index}
-            data-cell-value={cell.label}
-            data-swapped={cell.swapped ? "true" : "false"}
-            className="scene-cell"
-            style={{
-              transform: `translate(${cell.x}px, ${cell.y - lift}px)`,
-              transition: durMs ? `transform ${durMs}ms cubic-bezier(0.22, 1, 0.36, 1)` : "none",
-            }}
-          >
-            <Block
-              w={cell.width}
-              h={cell.height}
-              depth={DEPTH.cell}
-              drop={cell.swapped ? 4 : 3}
-              className={`scene-cell-box${cell.swapped ? " is-swapped" : cell.changed ? " is-changed" : ""}`}
-            />
-            <text x={cell.width / 2} y="29" textAnchor="middle" fontSize="15.5" fontWeight="700" className="scene-mono scene-cell-val">
-              {clipLabel(cell.label, 6)}
-            </text>
-            <text x={cell.width / 2} y={cell.height + 15 + lift} textAnchor="middle" fontSize="10.5" className="scene-mono scene-muted">
-              [{cell.index}]
-            </text>
-          </g>
-        );
-      })}
-
-      {node.cursors.map((c) => (
-        <g key={`${node.id}:cur:${c.name}`} transform={`translate(${c.x}, ${c.y})`}>
-          <rect x="-18" y="-12" width="36" height="18" rx="5" fill="#fef3c7" stroke={c.color} strokeWidth="1.2" />
-          <text x="0" y="1" textAnchor="middle" fontSize="10.5" fontWeight="700" fill={c.color} className="scene-mono">
-            {c.name}={c.index}
+      {orderedCells.map((cell) => (
+        <g
+          key={cell.key}
+          data-cell-key={cell.key}
+          data-cell-index={cell.index}
+          data-cell-value={cell.label}
+          data-swapped={cell.swapped ? "true" : "false"}
+          className="scene-cell"
+          style={{
+            transform: `translate(${cell.x}px, ${cell.y}px)`,
+            transition: durMs ? `transform ${durMs}ms cubic-bezier(0.22, 1, 0.36, 1)` : "none",
+          }}
+        >
+          <rect x="0" y="3" width={cell.width} height={cell.height} rx="9" className="scene-shadow" />
+          <rect
+            width={cell.width}
+            height={cell.height}
+            rx="9"
+            className={`scene-cell-box${cell.swapped ? " is-swapped" : cell.changed ? " is-changed" : ""}`}
+          />
+          <text x={cell.width / 2} y="29" textAnchor="middle" fontSize="15.5" fontWeight="700" className="scene-mono scene-cell-val">
+            {clipLabel(cell.label, 6)}
+          </text>
+          <text x={cell.width / 2} y={cell.height + 15} textAnchor="middle" fontSize="10.5" className="scene-mono scene-muted">
+            [{cell.index}]
           </text>
         </g>
       ))}
@@ -478,7 +419,8 @@ function SeqView({ node, durMs }: { node: LayoutSeq; durMs: number }) {
 function TableView({ node }: { node: LayoutTable }) {
   return (
     <g data-object-id={node.id}>
-      <Block x={node.x} y={node.y} w={node.width} h={node.height} depth={DEPTH.heap} drop={10} className="scene-heap-box" />
+      <rect x={node.x} y={node.y + 3} width={node.width} height={node.height} rx="12" className="scene-shadow" />
+      <rect x={node.x} y={node.y} width={node.width} height={node.height} rx="12" className="scene-heap-box" />
       <text x={node.x + 14} y={node.y + 21} fontSize="11" fontWeight="700" className="scene-mono scene-muted">
         {node.typeLabel} · #{node.id}
       </text>
@@ -508,7 +450,8 @@ function TableView({ node }: { node: LayoutTable }) {
 function InstanceView({ node }: { node: LayoutInstance }) {
   return (
     <g data-object-id={node.id}>
-      <Block x={node.x} y={node.y} w={node.width} h={node.height} depth={DEPTH.heap} drop={10} className="scene-heap-box" />
+      <rect x={node.x} y={node.y + 3} width={node.width} height={node.height} rx="12" className="scene-shadow" />
+      <rect x={node.x} y={node.y} width={node.width} height={node.height} rx="12" className="scene-heap-box" />
       <text x={node.x + 12} y={node.y + 20} fontSize="11" fontWeight="700" className="scene-mono scene-muted">
         {node.className} #{node.id}
       </text>
@@ -537,13 +480,14 @@ function InstanceView({ node }: { node: LayoutInstance }) {
 function StringStrip({ str }: { str: LayoutString }) {
   return (
     <g data-string-var={str.varName}>
-      <Block x={str.x} y={str.y} w={str.width} h={str.height} depth={DEPTH.heap} drop={10} className="scene-heap-box" />
+      <rect x={str.x} y={str.y + 3} width={str.width} height={str.height} rx="12" className="scene-shadow" />
+      <rect x={str.x} y={str.y} width={str.width} height={str.height} rx="12" className="scene-heap-box" />
       <text x={str.x + 12} y={str.y + 18} fontSize="11" fontWeight="700" className="scene-mono scene-muted">
         STRING · {str.varName}
       </text>
       {str.chars.map((c) => (
         <g key={c.key} transform={`translate(${c.x}, ${c.y})`}>
-          <Block w={c.width} h={c.height} depth={DEPTH.cell} drop={3} className={`scene-cell-box${c.active ? " is-swapped" : ""}`} />
+          <rect width={c.width} height={c.height} rx="7" className={`scene-cell-box${c.active ? " is-swapped" : ""}`} />
           <text x={c.width / 2} y="22" textAnchor="middle" fontSize="14" fontWeight="700" className="scene-mono scene-cell-val">
             {c.ch}
           </text>

@@ -485,8 +485,7 @@ export function computeSceneLayout(params: {
   const viewWidth = compact ? 340 : 720;
   const pad = compact ? 12 : 18;
   const frameX = pureStack ? (compact ? 14 : 110) : pad;
-  const depthRoom = compact ? 4 : 0;
-  const frameWidth = (pureStack ? viewWidth - frameX * 2 : compact ? viewWidth - pad * 2 : 228) - depthRoom;
+  const frameWidth = pureStack ? viewWidth - frameX * 2 : compact ? viewWidth - pad * 2 : 228;
 
   const { frames: layoutFrames, bottomY: stackBottom } = layoutFramesSection(
     state,

@@ -1,8 +1,4 @@
 .scene-panel {
-  --sc-block-ink: color-mix(in srgb, var(--sc-text) 78%, var(--sc-frame));
-  --sc-block-top: color-mix(in srgb, var(--sc-frame), #fff 55%);
-  --sc-block-side: color-mix(in srgb, var(--sc-frame), var(--sc-text) 8%);
-  --sc-block-hatch: var(--sc-accent-line);
   --sc-packet-bg: var(--sc-text);
   --sc-packet-ink: var(--sc-card);
   padding: 16px 18px 18px;
@@ -26,7 +22,7 @@
   --sc-swap-bg: #fef3c7;
   --sc-swap-border: #d97706;
   --sc-changed-bg: #dcfce7;
-  --sc-shadow: rgb(70 56 30 / 0.3);
+  --sc-shadow: #e4dfd4;
   --sc-dot: #ddd7ca;
   --sc-text: #1c221d;
   --sc-muted: #5c6158;
@@ -51,7 +47,7 @@
   --sc-swap-bg: #fef3c7;
   --sc-swap-border: #d97706;
   --sc-changed-bg: var(--accent-soft);
-  --sc-shadow: rgb(16 24 20 / 0.24);
+  --sc-shadow: rgb(16 24 20 / 0.08);
   --sc-dot: var(--border);
   --sc-text: var(--text);
   --sc-muted: var(--muted);
@@ -62,18 +58,14 @@
 :root:not([data-style="paper"]):not([data-style="blueprint"]) .scene-panel[data-scene-theme="native"] {
   --sc-swap-bg: #451a03;
   --sc-swap-border: #f59e0b;
-  --sc-shadow: rgb(0 0 0 / 0.7);
-  --sc-frame-active: color-mix(in srgb, var(--accent) 16%, var(--surface));
-  --sc-block-ink: color-mix(in srgb, var(--sc-text) 46%, var(--sc-frame));
-  --sc-block-top: color-mix(in srgb, var(--sc-frame), #fff 9%);
-  --sc-block-side: color-mix(in srgb, var(--sc-frame), #000 30%);
+  --sc-shadow: rgb(0 0 0 / 0.35);
 }
 
 :root[data-style="paper"] .scene-panel[data-scene-theme="native"] {
   --sc-bg: #faf8f3;
   --sc-frame: #f7f5ef;
   --sc-frame-active: #ecfdf5;
-  --sc-shadow: rgb(70 56 30 / 0.3);
+  --sc-shadow: #e4dfd4;
   --sc-dot: #ddd7ca;
   --sc-arrow: #2563eb;
 }
@@ -84,7 +76,7 @@
   --sc-frame-active: #dbeafe;
   --sc-swap-bg: #ffedd5;
   --sc-swap-border: #ea580c;
-  --sc-shadow: rgb(29 78 216 / 0.24);
+  --sc-shadow: #dbeafe;
   --sc-dot: #bfdbfe;
   --sc-arrow: #1d4ed8;
 }
@@ -104,7 +96,7 @@
   --sc-swap-bg: #ffedd5;
   --sc-swap-border: #ea580c;
   --sc-changed-bg: #dbeafe;
-  --sc-shadow: rgb(29 78 216 / 0.24);
+  --sc-shadow: #dbeafe;
   --sc-dot: #bfdbfe;
   --sc-text: #0f172a;
   --sc-muted: #475569;
@@ -220,45 +212,26 @@
   fill: var(--sc-dot);
 }
 
-.scene-block-shadow {
+.scene-shadow {
   fill: var(--sc-shadow);
 }
 
-.scene-block-face {
-  stroke: var(--sc-block-ink);
-  stroke-width: 1.6;
-  stroke-linejoin: round;
-}
-
-.scene-block-top {
-  fill: var(--sc-block-top);
-}
-
-.scene-block-side {
-  fill: var(--sc-block-side);
-  stroke: none;
-}
-
-.scene-block-hatch {
-  fill: url(#vc-hatch);
-}
-
-.scene-hatch-line {
-  fill: var(--sc-block-hatch);
-}
-
-.scene-card-box,
-.scene-heap-box {
+.scene-card-box {
   fill: var(--sc-frame);
-  stroke: var(--sc-block-ink);
-  stroke-width: 1.6;
-  stroke-linejoin: round;
+  stroke: var(--sc-border);
+  stroke-width: 1.4;
 }
 
 .scene-card-box.is-active {
   fill: var(--sc-frame-active);
-  stroke: var(--sc-accent);
-  stroke-width: 2.2;
+  stroke: var(--sc-border-strong);
+  stroke-width: 1.8;
+}
+
+.scene-heap-box {
+  fill: var(--sc-frame);
+  stroke: var(--sc-border);
+  stroke-width: 1.4;
 }
 
 .scene-frame-title {
@@ -293,10 +266,6 @@
   stroke: var(--sc-accent);
 }
 
-.scene-var-bar {
-  fill: var(--sc-accent);
-}
-
 .scene-var-name {
   fill: var(--sc-muted);
 }
@@ -317,9 +286,8 @@
 
 .scene-cell-box {
   fill: var(--sc-card);
-  stroke: var(--sc-block-ink);
-  stroke-width: 1.6;
-  stroke-linejoin: round;
+  stroke: var(--sc-accent);
+  stroke-width: 1.7;
 }
 
 .scene-cell-box.is-swapped {
