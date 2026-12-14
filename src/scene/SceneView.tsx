@@ -96,7 +96,6 @@ export function SceneView({ lesson, stepIndex, speed }: { lesson: Lesson; stepIn
 
   const reconciledSteps = useMemo(() => reconcileLessonSteps(lesson.steps), [lesson.steps]);
   const current = lesson.steps[stepIndex];
-  const previous = lesson.steps[stepIndex - 1];
   const reconciled = reconciledSteps[stepIndex];
 
   const layoutOptions = useMemo(
@@ -115,46 +114,17 @@ export function SceneView({ lesson, stepIndex, speed }: { lesson: Lesson; stepIn
 
   if (!current?.state || !layout) return null;
 
-  const counters = current.counters ?? {
-    steps: stepIndex + 1,
-    comparisons: 0,
-    swaps: 0,
-    calls: 0,
-  };
-  const prevCounters = previous?.counters;
   const durMs = reducedMotion ? 0 : Math.min(240, Math.floor((1600 / speed) * 0.55));
   const sceneStyle = { "--vc-dur": `${durMs}ms` } as CSSProperties;
 
   const orderedFrames = [...layout.frames].sort((a, b) => (Number(a.id.slice(1)) || 0) - (Number(b.id.slice(1)) || 0));
-  const metricItems = [
-    { key: "steps", label: "Steps", value: `${counters.steps} / ${lesson.steps.length}`, bumped: false },
-    {
-      key: "comparisons",
-      label: "Comparisons",
-      value: String(counters.comparisons),
-      bumped: prevCounters !== undefined && counters.comparisons > prevCounters.comparisons,
-    },
-    {
-      key: "swaps",
-      label: "Swaps",
-      value: String(counters.swaps),
-      bumped: prevCounters !== undefined && counters.swaps > prevCounters.swaps,
-    },
-    {
-      key: "calls",
-      label: "Calls",
-      value: String(counters.calls),
-      bumped: prevCounters !== undefined && counters.calls > prevCounters.calls,
-    },
-  ];
-
   const ariaSummary = `Program scene at step ${stepIndex + 1}: ${layout.frames.length} stack frame(s) and ${layout.heapNodes.length} heap object(s).`;
 
   const arrowColors = [...new Set(layout.arrows.map((a) => a.color))];
 
   return (
     <section
-      className="card scene-panel"
+      className="scene-panel"
       data-scene-theme={defaults.themeOverride ?? "native"}
       data-reduced-motion={reducedMotion ? "true" : "false"}
       style={sceneStyle}
@@ -162,7 +132,7 @@ export function SceneView({ lesson, stepIndex, speed }: { lesson: Lesson; stepIn
     >
       <div className="scene-head">
         <div className="scene-title-wrap">
-          <h2>Scene</h2>
+          <h2 className="kicker">Scene</h2>
           <span className="scene-sub">Live frames &amp; memory</span>
         </div>
         <button
@@ -175,21 +145,9 @@ export function SceneView({ lesson, stepIndex, speed }: { lesson: Lesson; stepIn
         </button>
       </div>
 
-      <div className="scene-counters" role="status" aria-label="Execution counters">
-        {metricItems.map((m) => (
-          <div key={m.key} className={`scene-metric${m.bumped ? " bumped" : ""}`} data-counter={m.key}>
-            <span className="scene-metric-k">{m.label}</span>
-            <span className="scene-metric-v">{m.value}</span>
-          </div>
-        ))}
-      </div>
-
       <div className="scene-canvas-wrap" ref={wrapRef}>
         <svg className="scene-svg" viewBox={`0 0 ${layout.width} ${layout.height}`} role="img" aria-label={ariaSummary}>
           <defs>
-            <pattern id="vc-grid-dots" width="22" height="22" patternUnits="userSpaceOnUse">
-              <circle cx="2" cy="2" r="1" className="scene-grid-dot" />
-            </pattern>
             {arrowColors.map((color) => (
               <marker
                 key={color}
@@ -205,7 +163,6 @@ export function SceneView({ lesson, stepIndex, speed }: { lesson: Lesson; stepIn
               </marker>
             ))}
           </defs>
-          <rect width={layout.width} height={layout.height} fill="url(#vc-grid-dots)" />
 
           <g className="scene-frames">
             {orderedFrames.map((f) => (

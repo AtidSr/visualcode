@@ -351,29 +351,26 @@ function LoadingState({ message }: { message: string }) {
     return () => clearInterval(id);
   }, []);
   return (
-    <div className="loading" aria-busy>
-      <div className="card skeleton-card">
+    <div className="lesson" aria-busy>
+      <div className="card lesson-main">
         <div className="sk sk-title" />
-        <div className="sk sk-line" />
         <div className="sk sk-line short" />
-      </div>
-      <p className="loading-text">
-        <span className="pulse-dot" /> {message} <span className="muted">{seconds}s</span>
-      </p>
-      <div className="panels">
-        <div className="card skeleton-card tall">
+        <p className="loading-text">
+          <span className="pulse-dot" /> {message} <span className="muted">{seconds}s</span>
+        </p>
+        <div className="skeleton-card tall">
           {Array.from({ length: 8 }, (_, i) => (
             <div key={i} className="sk sk-line" style={{ width: `${45 + ((i * 37) % 45)}%`, marginLeft: `${(i % 3) * 1.25}rem` }} />
           ))}
         </div>
-        <div className="side">
-          <div className="card skeleton-card">
-            <div className="sk sk-line" />
-            <div className="sk sk-line" />
-          </div>
-          <div className="card skeleton-card">
-            <div className="sk sk-line short" />
-          </div>
+      </div>
+      <div className="lesson-side">
+        <div className="card skeleton-card">
+          <div className="sk sk-line" />
+          <div className="sk sk-line" />
+        </div>
+        <div className="card skeleton-card">
+          <div className="sk sk-line short" />
         </div>
       </div>
     </div>
