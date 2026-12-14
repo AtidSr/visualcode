@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ScenePacket, ScenePoint } from "./packets";
 
 const CHIP_H = 18;
@@ -49,18 +49,23 @@ export function ScenePackets({
 }) {
   const [clock, setClock] = useState<{ step: number; ms: number } | null>(null);
   const timing = packetTiming(speed);
+  const speedRef = useRef(speed);
+  speedRef.current = speed;
+  const hasPackets = packets.length > 0;
 
+  // Keyed on the step, not on `packets`: re-laying out the same step (arrows toggle, resize) moves the chips
+  // without replaying them.
   useEffect(() => {
-    if (packets.length === 0) return;
-    const { total } = packetTiming(speed);
+    if (!hasPackets) return;
     const start = performance.now();
     let raf = requestAnimationFrame(function tick(now) {
+      const total = packetTiming(speedRef.current).total;
       const ms = Math.min(now - start, total);
       setClock({ step: stepIndex, ms });
       if (ms < total) raf = requestAnimationFrame(tick);
     });
     return () => cancelAnimationFrame(raf);
-  }, [packets, stepIndex, speed]);
+  }, [stepIndex, hasPackets]);
 
   if (!clock || clock.step !== stepIndex || clock.ms >= timing.total) return null;
 
@@ -73,7 +78,7 @@ export function ScenePackets({
   return (
     <g className="scene-packets" pointerEvents="none" aria-hidden="true">
       {packets.map((p, idx) => {
-        const chipW = p.label.length * CHAR_W + 22;
+        const chipW = Math.min(p.label.length * CHAR_W + 22, width - 4);
         const clampX = (x: number) => Math.max(chipW / 2 + 2, Math.min(width - chipW / 2 - 2, x));
         if (p.kind === "pop") {
           const scale = 0.6 + 0.4 * travelled;

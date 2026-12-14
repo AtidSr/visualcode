@@ -80,20 +80,34 @@ describe("scenePackets", () => {
     expect(packets).toEqual([]);
   });
 
-  it("sends a return chip from the finished frame back to the frame that resumes", () => {
+  it("returns the finished frame's value, dropping from where that frame sat above the caller into the caller", () => {
     const index = stepWhere(factorial, (i) => factorial.steps[i]!.eventKind === "resume");
     const { packets, layout, prevLayout } = packetsAt(factorial, index);
     const finished = prevLayout!.frames.find((f) => f.isActive)!;
     const resumed = layout.frames.find((f) => f.isActive)!;
 
     expect(finished.id).not.toBe(resumed.id);
-    expect(packets).toEqual([
-      {
-        kind: "return",
-        label: "↩ factorial",
-        from: { x: finished.x + finished.width / 2, y: finished.y + finished.height / 2 },
-        to: { x: resumed.x + resumed.width / 2, y: resumed.y },
-      },
-    ]);
+    expect(finished.returnText).toBe("1");
+    expect(packets).toHaveLength(1);
+    const chip = packets[0]!;
+    expect(chip).toMatchObject({ kind: "return", label: "↩ 1", to: { x: resumed.x + resumed.width / 2, y: resumed.y + resumed.height / 2 } });
+    if (chip.kind !== "return") throw new Error("expected a return chip");
+    expect(chip.from.y).toBeLessThan(resumed.y);
+    expect(chip.to.y - chip.from.y).toBeGreaterThan(resumed.height / 2 + finished.height / 2);
+  });
+
+  it("collapses many changed cells of one list into a single chip", () => {
+    const before = bubbleSort.steps.find((step) => Object.values(step.state!.heap).some((o) => o.type === "list"))!;
+    const after = structuredClone(before);
+    const list = Object.values(after.state!.heap).find((o) => o.type === "list");
+    if (!list || list.type !== "list") throw new Error("bubble sort example should hold a list");
+    list.items = [list.items.at(-1)!, ...list.items.slice(0, -1)];
+    const lesson: Lesson = { ...bubbleSort, steps: [before, { ...after, eventKind: "line" }] };
+    const { packets } = packetsAt(lesson, 1);
+    const cellChips = packets.filter((p) => p.kind === "pop" && /cells changed|\[\d+\]/.test(p.label));
+
+    expect(cellChips).toHaveLength(1);
+    expect(cellChips[0]!.label).toMatch(/: \d+ cells changed$/);
+    expect(packets.length).toBeLessThanOrEqual(4);
   });
 });
