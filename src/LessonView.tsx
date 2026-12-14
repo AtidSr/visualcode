@@ -154,7 +154,7 @@ function Counters({ steps, stepIndex }: { steps: Step[]; stepIndex: number }) {
   ];
   return (
     <section className="card panel stats">
-      <h2>Counters</h2>
+      <PanelTitle icon="M4 20V11M10 20V5M16 20v-6M21 20H3">Counters</PanelTitle>
       <div className="stat-rows" role="status" aria-label="Execution counters">
         {rows.map((r) => (
           <div key={r.key} className={`stat-row${r.bumped ? " bumped" : ""}`} data-counter={r.key}>
@@ -178,6 +178,17 @@ function highlight(text: string) {
   return text.split(KEYWORDS).map((part, i) => (i % 2 === 1 ? <b key={i}>{part}</b> : part));
 }
 
+function PanelTitle({ icon, children }: { icon: string; children: string }) {
+  return (
+    <h2 className="panel-title">
+      <svg viewBox="0 0 24 24" aria-hidden className="panel-icon">
+        <path d={icon} />
+      </svg>
+      {children}
+    </h2>
+  );
+}
+
 function Pseudocode({ lesson, line }: { lesson: Lesson; line: number }) {
   const scroller = useRef<HTMLOListElement>(null);
   useEffect(() => {
@@ -189,12 +200,7 @@ function Pseudocode({ lesson, line }: { lesson: Lesson; line: number }) {
 
   return (
     <section className="card panel code-panel" aria-label="Pseudocode">
-      <h2 className="panel-title">
-        <svg viewBox="0 0 24 24" aria-hidden className="panel-icon">
-          <path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" />
-        </svg>
-        Pseudocode
-      </h2>
+      <PanelTitle icon="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01">Pseudocode</PanelTitle>
       <ol className="pseudo" ref={scroller}>
         {lesson.pseudocode.map((row) => (
           <li key={row.id} className={row.id === line ? "active" : undefined} aria-current={row.id === line ? "step" : undefined}>
@@ -213,7 +219,7 @@ function Variables({ step, previous, stepIndex }: { step: Step; previous: Step |
   const before = new Map(previous?.vars.map((v) => [v.name, v.value]));
   return (
     <section className="card panel" aria-label="Variables">
-      <h2>Variables</h2>
+      <PanelTitle icon="M4 7h4M4 12h4M4 17h4M12 7h8M12 12h8M12 17h6">Variables</PanelTitle>
       {step.vars.length === 0 ? (
         <p className="placeholder">No variables yet.</p>
       ) : (
@@ -242,7 +248,7 @@ function Output({ steps, upTo }: { steps: Step[]; upTo: number }) {
   const lines = steps.slice(0, upTo + 1).flatMap((s, i) => (s.output === null ? [] : [{ text: s.output, fresh: i === upTo, at: i }]));
   return (
     <section className="card panel" aria-label="Output">
-      <h2>Output</h2>
+      <PanelTitle icon="M4 17l6-5-6-5M12 19h8">Output</PanelTitle>
       <pre className="console">
         {lines.length === 0 ? (
           <span className="placeholder">Nothing printed yet.</span>

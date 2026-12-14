@@ -1,4 +1,4 @@
-/* The diagram panel: an inset floor with a faint isometric line grid. */
+/* The diagram panel: an inset floor with a faint flat line grid. */
 .scene-panel {
   --sc-packet-bg: var(--sc-text);
   --sc-packet-ink: var(--sc-card);
@@ -11,8 +11,9 @@
   border-radius: var(--radius);
   background-color: var(--sc-bg);
   background-image:
-    repeating-linear-gradient(30deg, var(--sc-floor) 0 1px, transparent 1px 30px),
-    repeating-linear-gradient(150deg, var(--sc-floor) 0 1px, transparent 1px 30px);
+    linear-gradient(var(--sc-floor) 1px, transparent 1px),
+    linear-gradient(90deg, var(--sc-floor) 1px, transparent 1px);
+  background-size: 28px 28px;
   color: var(--sc-text);
 }
 
