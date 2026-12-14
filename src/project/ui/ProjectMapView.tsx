@@ -1,6 +1,6 @@
-import { useRef, useState, type DragEvent } from "react";
+import { useEffect, useRef, useState, type DragEvent } from "react";
 import { analyzeProject } from "../analyze";
-import { describeGitHubSource, parseGitHubUrl } from "../github";
+import { describeGitHubSource, parseGitHubUrl, type GitHubSource } from "../github";
 import { fetchGitHubProject, GitHubImportError, readFileList, readZipFile } from "../ingest";
 import { buildFunctionTrace, type TraceSnippetPlan } from "../trace-snippet";
 import type { ProjectBundle, ProjectMap, RouteEntry } from "../types";
@@ -10,11 +10,12 @@ import { InspectorPane, type SelectionTarget } from "./InspectorPane";
 import { JourneyPane } from "./JourneyPane";
 import { FRAMEWORK_LABELS } from "./labels";
 
+type LoadBanner = { kind: "loading"; label: string } | { kind: "error"; message: string };
+
 type MapViewState =
   | { kind: "empty" }
-  | { kind: "loading"; label: string }
-  | { kind: "error"; message: string }
-  | { kind: "ready"; map: ProjectMap; sources: Map<string, string> };
+  | LoadBanner
+  | { kind: "ready"; map: ProjectMap; sources: Map<string, string>; banner: LoadBanner | null };
 
 function pickDefaultRoute(map: ProjectMap): RouteEntry | null {
   const nonRootWithComponents = map.routes.find((r) => {
@@ -24,14 +25,26 @@ function pickDefaultRoute(map: ProjectMap): RouteEntry | null {
   return nonRootWithComponents ?? map.routes[0] ?? null;
 }
 
-function GitHubLinkForm(props: { disabled: boolean; compact?: boolean; onOpen: (link: string) => void }) {
-  const [link, setLink] = useState("");
+function GitHubLinkForm(props: {
+  value: string;
+  onChange: (value: string) => void;
+  disabled: boolean;
+  compact?: boolean;
+  onOpen: (source: GitHubSource) => void;
+  onInvalid: () => void;
+}) {
   return (
     <form
       className={`pm-github${props.compact ? " is-compact" : ""}`}
       onSubmit={(e) => {
         e.preventDefault();
-        if (link.trim()) props.onOpen(link);
+        if (!props.value.trim()) return;
+        const source = parseGitHubUrl(props.value);
+        if (!source) {
+          props.onInvalid();
+          return;
+        }
+        props.onOpen(source);
       }}
     >
       <input
@@ -39,18 +52,19 @@ function GitHubLinkForm(props: { disabled: boolean; compact?: boolean; onOpen: (
         inputMode="url"
         aria-label="GitHub repository link"
         placeholder="Paste a GitHub link, e.g. github.com/owner/repo"
-        value={link}
+        value={props.value}
         disabled={props.disabled}
-        onChange={(e) => setLink(e.target.value)}
+        onChange={(e) => props.onChange(e.target.value)}
         onPaste={(e) => {
           const pasted = e.clipboardData.getData("text");
-          if (!parseGitHubUrl(pasted)) return;
+          const source = parseGitHubUrl(pasted);
+          if (!source) return;
           e.preventDefault();
-          setLink(pasted.trim());
-          props.onOpen(pasted);
+          props.onChange(pasted.trim());
+          props.onOpen(source);
         }}
       />
-      <button type="submit" className="secondary" disabled={props.disabled || !link.trim()}>
+      <button type="submit" className="secondary" disabled={props.disabled || !props.value.trim()}>
         Open GitHub repo
       </button>
     </form>
@@ -68,6 +82,7 @@ export default function ProjectMapView(props: {
   onTraceFunction: (plan: TraceSnippetPlan) => void;
 }) {
   const [state, setState] = useState<MapViewState>({ kind: "empty" });
+  const [githubLink, setGithubLink] = useState("");
   const [activeRouteId, setActiveRouteId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<"tree" | "imports" | "journey">("tree");
   const [selection, setSelection] = useState<SelectionTarget>({ kind: "route" });
@@ -75,46 +90,56 @@ export default function ProjectMapView(props: {
 
   const folderInputRef = useRef<HTMLInputElement>(null);
   const zipInputRef = useRef<HTMLInputElement>(null);
+  const loadIdRef = useRef(0);
+  const abortRef = useRef<AbortController | null>(null);
 
-  async function ingestBundle(label: string, load: () => Promise<ProjectBundle>) {
-    setState({ kind: "loading", label });
+  useEffect(() => () => abortRef.current?.abort(), []);
+
+  const isLoading = state.kind === "loading" || (state.kind === "ready" && state.banner?.kind === "loading");
+
+  function showError(message: string) {
+    setState((prev) => (prev.kind === "ready" ? { ...prev, banner: { kind: "error", message } } : { kind: "error", message }));
+  }
+
+  async function ingestBundle(label: string, load: (signal: AbortSignal) => Promise<ProjectBundle>) {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    const loadId = ++loadIdRef.current;
+
+    setState((prev) => (prev.kind === "ready" ? { ...prev, banner: { kind: "loading", label } } : { kind: "loading", label }));
     try {
-      const bundle = await load();
+      const bundle = await load(controller.signal);
+      if (loadId !== loadIdRef.current || controller.signal.aborted) return;
       const map = analyzeProject(bundle);
       if (map.stats.fileCount === 0) {
-        setState({
-          kind: "error",
-          message: "No JavaScript, TypeScript, JSX, or TSX files were found in that folder or archive.",
-        });
+        showError("No JavaScript, TypeScript, JSX, or TSX files were found in that folder or archive.");
         return;
       }
       const firstRoute = pickDefaultRoute(map);
       setActiveRouteId(firstRoute?.id ?? null);
       setActiveTab("tree");
       setSelection({ kind: "route" });
-      setState({ kind: "ready", map, sources: bundle.files });
+      setState({ kind: "ready", map, sources: bundle.files, banner: null });
     } catch (err) {
+      if (loadId !== loadIdRef.current || controller.signal.aborted) return;
       const msg = err instanceof Error ? err.message : String(err);
-      setState({
-        kind: "error",
-        message:
-          err instanceof GitHubImportError
-            ? msg
-            : `Could not read that project (${msg}). Make sure it is a readable folder or .zip archive.`,
-      });
+      showError(
+        err instanceof GitHubImportError
+          ? msg
+          : `Could not read that project (${msg}). Make sure it is a readable folder or .zip archive.`,
+      );
     }
   }
 
-  function handleGitHubLink(link: string) {
-    const source = parseGitHubUrl(link);
-    if (!source) {
-      setState({
-        kind: "error",
-        message: "That isn't a GitHub repository link. Use one like https://github.com/owner/repo.",
-      });
-      return;
-    }
-    void ingestBundle(`Downloading ${describeGitHubSource(source)} from GitHub...`, () => fetchGitHubProject(source));
+  function handleGitHubSource(source: GitHubSource) {
+    void ingestBundle(`Downloading ${describeGitHubSource(source)} from GitHub...`, (signal) =>
+      fetchGitHubProject(source, fetch, signal),
+    );
+  }
+
+  function handleInvalidGitHubLink() {
+    showError("That isn't a GitHub repository link. Use one like https://github.com/owner/repo.");
   }
 
   function handleFolderChange(files: FileList | null) {
@@ -133,15 +158,13 @@ export default function ProjectMapView(props: {
   function onDrop(event: DragEvent<HTMLDivElement>) {
     event.preventDefault();
     setDragOver(false);
+    if (isLoading) return;
     const file = event.dataTransfer.files[0];
     if (!file) return;
     if (file.name.toLowerCase().endsWith(".zip")) {
       void ingestBundle(`Reading "${file.name}"...`, () => readZipFile(file));
     } else {
-      setState({
-        kind: "error",
-        message: "Drop a .zip archive here, or use Open folder to pick a project directory.",
-      });
+      showError("Drop a .zip archive here, or use Open folder to pick a project directory.");
     }
   }
 
@@ -211,7 +234,13 @@ export default function ProjectMapView(props: {
               Open .zip
             </button>
           </div>
-          <GitHubLinkForm disabled={state.kind === "loading"} onOpen={handleGitHubLink} />
+          <GitHubLinkForm
+            value={githubLink}
+            onChange={setGithubLink}
+            disabled={isLoading}
+            onOpen={handleGitHubSource}
+            onInvalid={handleInvalidGitHubLink}
+          />
           {state.kind === "loading" && (
             <p className="status">
               <span className="pulse-dot" /> {state.label}
@@ -233,7 +262,7 @@ export default function ProjectMapView(props: {
     );
   }
 
-  const { map, sources } = state;
+  const { map, sources, banner } = state;
   const activeRoute = map.routes.find((r) => r.id === activeRouteId) ?? map.routes[0] ?? null;
 
   function traceFunction(functionId: string) {
@@ -263,16 +292,35 @@ export default function ProjectMapView(props: {
             <span className="pm-stat">{map.stats.sharedComponents} Shared</span>
           </div>
           <div className="pm-head-actions">
-            <button type="button" className="secondary" onClick={() => folderInputRef.current?.click()}>
+            <button type="button" className="secondary" disabled={isLoading} onClick={() => folderInputRef.current?.click()}>
               Open folder
             </button>
-            <button type="button" className="secondary" onClick={() => zipInputRef.current?.click()}>
+            <button type="button" className="secondary" disabled={isLoading} onClick={() => zipInputRef.current?.click()}>
               Open .zip
             </button>
           </div>
-          <GitHubLinkForm compact disabled={false} onOpen={handleGitHubLink} />
+          <GitHubLinkForm
+            compact
+            value={githubLink}
+            onChange={setGithubLink}
+            disabled={isLoading}
+            onOpen={handleGitHubSource}
+            onInvalid={handleInvalidGitHubLink}
+          />
         </div>
       </header>
+
+      {banner?.kind === "loading" && (
+        <p className="status">
+          <span className="pulse-dot" /> {banner.label}
+        </p>
+      )}
+      {banner?.kind === "error" && (
+        <div className="notice" role="alert">
+          <strong>Could not open project</strong>
+          <p>{banner.message}</p>
+        </div>
+      )}
 
       <div className="pm-workspace">
         <section className="card pm-routes" aria-label="Routes">

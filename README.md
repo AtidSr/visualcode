@@ -54,7 +54,7 @@ Switch to **Project map** in the top bar and paste a GitHub link, or open any Re
 
 Paste a link like `https://github.com/owner/repo` into the GitHub field and the map loads as soon as you paste. A folder link, such as `https://github.com/owner/repo/tree/main/apps/web`, maps just that folder, which is what you want for a monorepo. `owner/repo` and `git@github.com:owner/repo.git` work too.
 
-The dev server downloads the repository's zip from GitHub (`server/github-api.ts`, `GET /api/github-zip`), because GitHub doesn't let other sites download it from the browser. Archives over 100 MB are refused, so link a folder inside a big repo instead. Public repos need nothing. For a private repo, set `GITHUB_TOKEN` to a token that can read it before `npm run dev`; it stays on the server. In a tree link, the first segment after `tree/` is taken as the branch, so a branch name with a slash in it won't work there.
+The dev server downloads the repository's zip from GitHub (`server/github-api.ts`, `GET /api/github-zip`), because GitHub doesn't let other sites download it from the browser. GitHub always serves the whole repository as one archive, and archives over 100 MB are refused (open a local clone or smaller `.zip` instead). Public repos need nothing. For a private repo, set `GITHUB_TOKEN` to a token that can read it before `npm run dev`; it stays on the server. In a tree link, the first segment after `tree/` is taken as the branch, so a branch name with a slash in it won't work there.
 
 ## Connect Claude
 

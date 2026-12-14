@@ -244,13 +244,18 @@ export async function readFileList(fileList: FileList | readonly File[], fallbac
 export class GitHubImportError extends Error {}
 
 /** Downloads the repository archive through the dev server (GitHub's zip host has no CORS for other origins). */
-export async function fetchGitHubProject(src: GitHubSource, fetchImpl: typeof fetch = fetch): Promise<ProjectBundle> {
+export async function fetchGitHubProject(
+  src: GitHubSource,
+  fetchImpl: typeof fetch = fetch,
+  signal?: AbortSignal,
+): Promise<ProjectBundle> {
   const params = new URLSearchParams({ owner: src.owner, repo: src.repo });
   if (src.ref) params.set("ref", src.ref);
   let res: Response;
   try {
-    res = await fetchImpl(`/api/github-zip?${params}`);
-  } catch {
+    res = await fetchImpl(`/api/github-zip?${params}`, signal ? { signal } : undefined);
+  } catch (err) {
+    if (signal?.aborted) throw err;
     throw new GitHubImportError("Couldn't reach the VisualCode server. Make sure `npm run dev` is running.");
   }
   if (!res.ok) {
@@ -264,7 +269,13 @@ export async function fetchGitHubProject(src: GitHubSource, fetchImpl: typeof fe
   if (!res.headers.get("content-type")?.includes("zip")) {
     throw new GitHubImportError("GitHub links need the VisualCode dev server. Run `npm run dev` and open the app from there.");
   }
-  const bytes = new Uint8Array(await res.arrayBuffer());
+  let bytes: Uint8Array;
+  try {
+    bytes = new Uint8Array(await res.arrayBuffer());
+  } catch (err) {
+    if (signal?.aborted) throw err;
+    throw new GitHubImportError("The download from GitHub was interrupted. Try again.");
+  }
   const bundle = readZipBytes(bytes, src.repo, { innerRoot: src.subdir ?? "" });
   if (bundle.files.size === 0 && src.subdir) {
     throw new GitHubImportError(`No JavaScript or TypeScript files were found under "${src.subdir}" in ${src.owner}/${src.repo}.`);

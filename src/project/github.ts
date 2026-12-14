@@ -14,8 +14,13 @@ export function isSafeRef(ref: string): boolean {
   return REF_RE.test(ref) && !ref.split("/").some((seg) => seg === "" || seg === "." || seg === "..");
 }
 
-function isRepoName(name: string): boolean {
+export function isRepoName(name: string): boolean {
   return REPO_RE.test(name) && name !== "." && name !== "..";
+}
+
+export function isSafeSubdir(subdir: string): boolean {
+  if (!subdir || subdir.length > 500 || /[\x00-\x1f\x7f\\]/.test(subdir)) return false;
+  return !subdir.split("/").some((seg) => seg === "" || seg === "." || seg === "..");
 }
 
 /**
@@ -25,12 +30,22 @@ function isRepoName(name: string): boolean {
  */
 export function parseGitHubUrl(input: string): GitHubSource | null {
   let text = input.trim().replace(/[?#].*$/, "");
+  let hasExplicitHost = false;
   const ssh = /^git@github\.com:(.+)$/i.exec(text);
-  if (ssh) text = ssh[1]!;
-  else text = text.replace(/^(?:https?:\/\/)?(?:www\.)?github\.com\//i, "");
+  if (ssh) {
+    text = ssh[1]!;
+    hasExplicitHost = true;
+  } else {
+    const stripped = text.replace(/^(?:https?:\/\/)?(?:www\.)?github\.com\//i, "");
+    if (stripped !== text) {
+      text = stripped;
+      hasExplicitHost = true;
+    }
+  }
   if (/^[a-z]+:\/\//i.test(text) || text.includes(":")) return null;
 
   const segments = text.split("/").filter(Boolean);
+  if (!hasExplicitHost && segments.length !== 2) return null;
   const [owner, rawRepo, kind, ref, ...rest] = segments;
   if (!owner || !rawRepo) return null;
   const repo = rawRepo.replace(/\.git$/i, "");
@@ -38,8 +53,15 @@ export function parseGitHubUrl(input: string): GitHubSource | null {
 
   if (kind !== "tree" || !ref) return { owner, repo, ref: null, subdir: null };
   if (!isSafeRef(ref)) return null;
-  const subdir = rest.join("/");
-  if (subdir && !isSafeRef(subdir)) return null;
+  let subdir = "";
+  if (rest.length > 0) {
+    try {
+      subdir = rest.map(decodeURIComponent).join("/");
+    } catch {
+      return null;
+    }
+    if (!isSafeSubdir(subdir)) return null;
+  }
   return { owner, repo, ref, subdir: subdir || null };
 }
 

@@ -15,6 +15,10 @@ describe("parseGitHubUrl", () => {
       "https://github.com/vercel/next-learn/tree/main/dashboard/final-example#readme",
       { owner: "vercel", repo: "next-learn", ref: "main", subdir: "dashboard/final-example" },
     ],
+    [
+      "https://github.com/vercel/next-learn/tree/main/apps/(marketing)/[id]/@modal/my%20app",
+      { owner: "vercel", repo: "next-learn", ref: "main", subdir: "apps/(marketing)/[id]/@modal/my app" },
+    ],
   ])("parses %s", (input, expected) => {
     expect(parseGitHubUrl(input)).toEqual(expected);
   });
@@ -27,6 +31,9 @@ describe("parseGitHubUrl", () => {
     "https://github.com/owner/repo/tree/main/../../x",
     "https://github.com/-bad/repo",
     "https://github.com/owner/..",
+    "https://github.com/owner/repo/tree/main/%2e%2e/secret",
+    "https://github.com/owner/repo/tree/main/%ZZ",
+    "src/project/github.ts",
     "C:/projects/app",
   ])("rejects %s", (input) => {
     expect(parseGitHubUrl(input)).toBeNull();
@@ -82,5 +89,29 @@ describe("GitHub archive ingestion", () => {
     const attempt = fetchGitHubProject({ owner: "acme", repo: "nope", ref: null, subdir: null }, fakeFetch);
     await expect(attempt).rejects.toThrow(GitHubImportError);
     await expect(attempt).rejects.toThrow("GitHub couldn't find acme/nope.");
+  });
+
+  it("wraps mid-transfer read failures in GitHubImportError", async () => {
+    const fakeFetch = (async () =>
+      ({
+        ok: true,
+        status: 200,
+        headers: new Headers({ "Content-Type": "application/zip" }),
+        arrayBuffer: () => Promise.reject(new TypeError("network error")),
+      }) as Response) as typeof fetch;
+    await expect(
+      fetchGitHubProject({ owner: "acme", repo: "shop", ref: null, subdir: null }, fakeFetch),
+    ).rejects.toThrow(GitHubImportError);
+  });
+
+  it("propagates aborts without wrapping them as server errors", async () => {
+    const controller = new AbortController();
+    const fakeFetch = (async (_url: string, init?: RequestInit) => {
+      controller.abort(new DOMException("Aborted", "AbortError"));
+      throw init?.signal?.reason ?? new Error("aborted");
+    }) as typeof fetch;
+    await expect(
+      fetchGitHubProject({ owner: "acme", repo: "shop", ref: null, subdir: null }, fakeFetch, controller.signal),
+    ).rejects.not.toBeInstanceOf(GitHubImportError);
   });
 });
