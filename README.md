@@ -42,7 +42,7 @@ Limits:
 
 ## Project map
 
-Switch to **Project map** in the top bar and open a project folder or `.zip` archive. VisualCode ignores build folders, dependency caches (`node_modules`, `.next`, `.nuxt`, `.svelte-kit`, `.astro`, `.venv`, `__pycache__`, `dist`, `build`, `.git`), and `.d.ts` files, then parses the source statically in your browser. Nothing runs, no dependencies install, and no API key is needed.
+Switch to **Project map** in the top bar and paste a GitHub link, or open a project folder or `.zip` archive. VisualCode ignores build folders, dependency caches (`node_modules`, `.next`, `.nuxt`, `.svelte-kit`, `.astro`, `.venv`, `__pycache__`, `dist`, `build`, `.git`), and `.d.ts` files, then parses the source statically in your browser. Nothing runs, no dependencies install, and no API key is needed.
 
 Supported stacks:
 
@@ -61,6 +61,12 @@ Each mapped project gives you:
 - **Import graph** layered left-to-right from routes and entrypoints through local modules and stylesheets.
 - **Journey** stepping through request, render, hydration, API call, and state update flows with playback controls.
 - **Function tracing** right in the browser for JavaScript, TypeScript, SFC script functions, Express/Fastify/Hono and Nuxt server handlers, and Python functions (using stdlib + extracted sample inputs).
+
+### From a GitHub link
+
+Paste a link like `https://github.com/owner/repo` into the GitHub field and the map loads as soon as you paste. A folder link, such as `https://github.com/owner/repo/tree/main/apps/web`, maps just that folder, which is what you want for a monorepo. `owner/repo` and `git@github.com:owner/repo.git` work too.
+
+The dev server downloads the repository's zip from GitHub (`server/github-api.ts`, `GET /api/github-zip`), because GitHub doesn't let other sites download it from the browser. GitHub always serves the whole repository as one archive, and archives over 100 MB are refused (open a local clone or smaller `.zip` instead). Public repos need nothing. For a private repo, set `GITHUB_TOKEN` to a token that can read it before `npm run dev`; it stays on the server. In a tree link, the first segment after `tree/` is taken as the branch, so a branch name with a slash in it won't work there.
 
 ## Connect Claude
 

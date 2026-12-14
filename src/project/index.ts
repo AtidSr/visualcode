@@ -1,6 +1,9 @@
 export { analyzeProject } from "./analyze";
 export { FRAMEWORK_LABELS, FRAMEWORK_META, type FrameworkMeta } from "./frameworks";
+export { describeGitHubSource, parseGitHubUrl, type GitHubSource } from "./github";
 export {
+  fetchGitHubProject,
+  GitHubImportError,
   IGNORED_DIRS,
   isRelevantProjectFile,
   normalizeProjectEntries,

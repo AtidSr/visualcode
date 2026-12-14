@@ -107,7 +107,8 @@ export function SceneView({ lesson, stepIndex, speed }: { lesson: Lesson; stepIn
   );
   const packets = useMemo(() => {
     if (!current || !layout) return [];
-    const prevLayout = layoutAtStep(lesson, reconciledSteps, stepIndex - 1, layoutOptions);
+    const prevLayout =
+      current.eventKind === "resume" ? layoutAtStep(lesson, reconciledSteps, stepIndex - 1, layoutOptions) : null;
     return scenePackets({ step: current, layout, prevLayout });
   }, [lesson, reconciledSteps, stepIndex, layoutOptions, current, layout]);
 
