@@ -22,7 +22,6 @@ function packetsAt(lesson: Lesson, index: number) {
     step: lesson.steps[index]!,
     layout,
     prevLayout: index > 0 ? layoutAt(index - 1) : null,
-    reconciled: reconciled[index]!,
   });
   return { packets, layout, prevLayout: index > 0 ? layoutAt(index - 1) : null };
 }
