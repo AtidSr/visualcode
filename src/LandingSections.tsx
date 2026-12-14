@@ -5,6 +5,7 @@ import stageFgUrl from "../assets/stage-fg.svg";
 export function LandingHero() {
   return (
     <section className="hero" aria-label="Introduction">
+      <span className="kicker">Step-by-step code tracer</span>
       <h1>See how code thinks.</h1>
       <p className="hero-copy">
         Paste code and watch it run line by line in plain-English pseudocode with every variable change. Python, JavaScript, and TypeScript run locally in your browser.
@@ -17,13 +18,13 @@ export function LandingPreview() {
   return (
     <div className="card empty">
       <div className="card-head">
-        <h2>Sample execution trace</h2>
+        <h2 className="kicker">Sample execution trace</h2>
         <span className="lang-meta">bubble_sort([5, 2, 4, 1])</span>
       </div>
 
       <div className="preview-narration">
         <div className="preview-step-meta">
-          <span>Step 4 of 18</span>
+          <span className="kicker">Step 4 / 18</span>
           <span className="preview-line-tag">line 5</span>
         </div>
         <p className="preview-explain">
@@ -108,7 +109,8 @@ export function LandingPreview() {
 export function LandingShowcase() {
   return (
     <section className="showcase" aria-label="Layered execution architecture">
-      <div className="showcase-copy">
+      <div className="card showcase-copy">
+        <span className="kicker">How it works</span>
         <h2>Every execution step, separated by layer</h2>
         <p className="showcase-desc">
           VisualCode splits each program into three synchronized views so you can trace source syntax, plain-English steps, and live memory updates without losing context.
