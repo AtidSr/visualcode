@@ -91,7 +91,7 @@ describe("scenePackets", () => {
       {
         kind: "return",
         label: "↩ factorial",
-        from: { x: finished.x + finished.width / 2, y: finished.y },
+        from: { x: finished.x + finished.width / 2, y: finished.y + finished.height / 2 },
         to: { x: resumed.x + resumed.width / 2, y: resumed.y },
       },
     ]);

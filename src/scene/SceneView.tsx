@@ -2,7 +2,9 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import type { Lesson } from "../lesson";
 import { parseSiteStyle } from "../siteStyle";
 import { computeSceneLayout } from "./layout";
+import { scenePackets } from "./packets";
 import { reconcileLessonSteps } from "./reconcile";
+import { ScenePackets } from "./ScenePackets";
 import type {
   LayoutFrame,
   LayoutHeapNode,
@@ -10,7 +12,9 @@ import type {
   LayoutSeq,
   LayoutString,
   LayoutTable,
+  ReconciledStep,
   SceneArrow,
+  SceneLayout,
   SceneTheme,
   SceneTypeTier,
 } from "./types";
@@ -88,6 +92,18 @@ function liftArrow(a: SceneArrow, active: LayoutFrame | undefined): SceneArrow {
   return inside ? { ...a, y1: a.y1 - ACTIVE_LIFT } : a;
 }
 
+function layoutAtStep(
+  lesson: Lesson,
+  reconciledSteps: ReconciledStep[],
+  index: number,
+  options: { compact: boolean; showReferences: boolean; typeTier: SceneTypeTier },
+): SceneLayout | null {
+  const state = lesson.steps[index]?.state;
+  const reconciled = reconciledSteps[index];
+  if (!state || !reconciled) return null;
+  return computeSceneLayout({ state, reconciled, ...options });
+}
+
 function arrowPath(a: SceneArrow): string {
   const dx = a.x2 - a.x1;
   const dy = a.y2 - a.y1;
@@ -130,16 +146,19 @@ export function SceneView({ lesson, stepIndex, speed }: { lesson: Lesson; stepIn
   const previous = lesson.steps[stepIndex - 1];
   const reconciled = reconciledSteps[stepIndex];
 
-  const layout = useMemo(() => {
-    if (!current?.state || !reconciled) return null;
-    return computeSceneLayout({
-      state: current.state,
-      reconciled,
-      compact,
-      showReferences,
-      typeTier: defaults.tier,
-    });
-  }, [current?.state, reconciled, compact, showReferences, defaults.tier]);
+  const layoutOptions = useMemo(
+    () => ({ compact, showReferences, typeTier: defaults.tier }),
+    [compact, showReferences, defaults.tier],
+  );
+  const layout = useMemo(
+    () => layoutAtStep(lesson, reconciledSteps, stepIndex, layoutOptions),
+    [lesson, reconciledSteps, stepIndex, layoutOptions],
+  );
+  const packets = useMemo(() => {
+    if (!current || !layout || !reconciled) return [];
+    const prevLayout = layoutAtStep(lesson, reconciledSteps, stepIndex - 1, layoutOptions);
+    return scenePackets({ step: current, layout, prevLayout, reconciled });
+  }, [lesson, reconciledSteps, stepIndex, layoutOptions, current, layout, reconciled]);
 
   if (!current?.state || !layout) return null;
 
@@ -277,6 +296,8 @@ export function SceneView({ lesson, stepIndex, speed }: { lesson: Lesson; stepIn
               />
             ))}
           </g>
+
+          {!reducedMotion && <ScenePackets packets={packets} stepIndex={stepIndex} speed={speed} width={layout.width} />}
         </svg>
       </div>
     </section>

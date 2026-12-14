@@ -3,6 +3,8 @@
   --sc-block-top: color-mix(in srgb, var(--sc-frame), #fff 55%);
   --sc-block-side: color-mix(in srgb, var(--sc-frame), var(--sc-text) 8%);
   --sc-block-hatch: var(--sc-accent-line);
+  --sc-packet-bg: var(--sc-text);
+  --sc-packet-ink: var(--sc-card);
   padding: 16px 18px 18px;
   display: flex;
   flex-direction: column;
@@ -332,6 +334,47 @@
 
 .scene-cell-val {
   fill: var(--sc-text);
+}
+
+.scene-packet[data-kind="call"] {
+  --sc-packet-kind: var(--sc-arrow);
+}
+
+.scene-packet[data-kind="return"] {
+  --sc-packet-kind: var(--sc-swap-border);
+}
+
+.scene-packet[data-kind="pointer"],
+.scene-packet[data-kind="pop"] {
+  --sc-packet-kind: var(--sc-accent);
+}
+
+.scene-packet-chip {
+  fill: var(--sc-packet-bg);
+  stroke: var(--sc-packet-kind);
+  stroke-width: 1.2;
+}
+
+.scene-packet-dot {
+  fill: var(--sc-packet-kind);
+}
+
+.scene-packet-text {
+  fill: var(--sc-packet-ink);
+}
+
+.scene-packet-trail {
+  fill: none;
+  stroke: var(--sc-packet-kind);
+  stroke-width: 1.6;
+  stroke-dasharray: 3 4;
+  opacity: 0.85;
+}
+
+.scene-packet-ring {
+  fill: none;
+  stroke: var(--sc-packet-kind);
+  stroke-width: 2;
 }
 
 .scene-frame-drop {

@@ -42,7 +42,7 @@ function returnPackets({ step, layout, prevLayout }: PacketArgs): ScenePacket[] 
   const returned = prevLayout ? activeFrame(prevLayout) : undefined;
   if (!resumed || !returned || returned.id === resumed.id) return [];
   const label = step.output ? `↩ ${step.output}` : `↩ ${returned.name}`;
-  return [{ kind: "return", label: clip(label, LABEL_MAX), from: topCentre(returned), to: topCentre(resumed) }];
+  return [{ kind: "return", label: clip(label, LABEL_MAX), from: centre(returned), to: topCentre(resumed) }];
 }
 
 function assignmentPackets({ layout }: PacketArgs): ScenePacket[] {
@@ -83,6 +83,10 @@ function activeFrame(layout: SceneLayout): LayoutFrame | undefined {
 
 function topCentre(frame: LayoutFrame): ScenePoint {
   return { x: frame.x + frame.width / 2, y: frame.y };
+}
+
+function centre(frame: LayoutFrame): ScenePoint {
+  return { x: frame.x + frame.width / 2, y: frame.y + frame.height / 2 };
 }
 
 function objectEntry(node: LayoutHeapNode): ScenePoint {
