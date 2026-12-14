@@ -1566,6 +1566,25 @@ h1 {
   transition: background 0.25s;
 }
 
+.pseudo button {
+  flex: 1;
+  display: flex;
+  gap: 14px;
+  margin-right: -16px;
+  padding: 0 16px 0 0;
+  background: none;
+  text-align: left;
+  border-radius: 0;
+}
+
+.pseudo li:not(.active) button:hover {
+  background: var(--surface-2);
+}
+
+.pseudo button:focus-visible {
+  outline-offset: -2px;
+}
+
 .pseudo .ln {
   flex: none;
   width: 3rem;
@@ -1581,7 +1600,7 @@ h1 {
   white-space: pre-wrap;
 }
 
-.pseudo li:first-child > * {
+.pseudo li:first-child :is(.ln, .txt) {
   padding-top: 10px;
 }
 

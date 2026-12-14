@@ -1,6 +1,7 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useMemo, useRef } from "react";
 import type { Lesson, Step } from "./lesson";
 import { PlayerBar, usePlaybackController } from "./PlayerBar";
+import { nextStepForLine } from "./playback";
 import { SceneView } from "./scene/SceneView";
 
 export function LessonView({ lesson, isActive = true }: { lesson: Lesson; isActive?: boolean }) {
@@ -8,6 +9,15 @@ export function LessonView({ lesson, isActive = true }: { lesson: Lesson; isActi
   const { step, playing, speed, setSpeed, dispatch } = usePlaybackController({ count, isActive });
   const current = lesson.steps[step];
   const previous = lesson.steps[step - 1];
+  const stepCard = useRef<HTMLElement>(null);
+  const runnable = useMemo(() => new Set(lesson.steps.map((s) => s.line)), [lesson.steps]);
+
+  function playFromLine(line: number) {
+    const target = nextStepForLine(lesson.steps, line, step);
+    if (target === undefined) return;
+    dispatch({ type: "playFrom", step: target });
+    stepCard.current?.scrollIntoView({ block: "start", behavior: scrollBehavior() });
+  }
 
   if (!current) {
     return (
@@ -51,7 +61,7 @@ export function LessonView({ lesson, isActive = true }: { lesson: Lesson; isActi
         {hasScene ? (
           <SceneView lesson={lesson} stepIndex={step} speed={speed} />
         ) : (
-          <Pseudocode lesson={lesson} line={current.line} />
+          <Pseudocode lesson={lesson} line={current.line} runnable={runnable} onPick={playFromLine} />
         )}
 
         <section className="stepper" aria-label="In this lesson">
@@ -67,7 +77,7 @@ export function LessonView({ lesson, isActive = true }: { lesson: Lesson; isActi
       </div>
 
       <aside className="lesson-side">
-        <section className="card step-card">
+        <section className="card step-card" ref={stepCard}>
           <div className="step-card-head">
             <span className="kicker">
               Step {step + 1} / {count} · line {current.line}
@@ -86,7 +96,7 @@ export function LessonView({ lesson, isActive = true }: { lesson: Lesson; isActi
           </div>
         </section>
 
-        {hasScene && <Pseudocode lesson={lesson} line={current.line} />}
+        {hasScene && <Pseudocode lesson={lesson} line={current.line} runnable={runnable} onPick={playFromLine} />}
         {hasScene && <Counters steps={lesson.steps} stepIndex={step} />}
         <Variables step={current} previous={previous} stepIndex={step} />
         <Output steps={lesson.steps} upTo={step} />
@@ -174,6 +184,10 @@ function Counters({ steps, stepIndex }: { steps: Step[]; stepIndex: number }) {
 
 const KEYWORDS = /\b(FUNCTION|CLASS|SET|TO|IF|THEN|ELSE|FOR|EACH|FROM|DOWN|STEP|IN|WHILE|DO|LOOP|FOREVER|RETURN|PRINT|CALL|SWAP|AND|OR|NOT|END|REPEAT|UNTIL|BREAK|CONTINUE|INPUT|OUTPUT|TRY|CATCH|EXCEPT|FINALLY|THROW|RAISE|IMPORT|CHECK|CASE|DEFAULT)\b/;
 
+function scrollBehavior(): ScrollBehavior {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+}
+
 function highlight(text: string) {
   return text.split(KEYWORDS).map((part, i) => (i % 2 === 1 ? <b key={i}>{part}</b> : part));
 }
@@ -189,27 +203,62 @@ function PanelTitle({ icon, children }: { icon: string; children: string }) {
   );
 }
 
-function Pseudocode({ lesson, line }: { lesson: Lesson; line: number }) {
+function Pseudocode({
+  lesson,
+  line,
+  runnable,
+  onPick,
+}: {
+  lesson: Lesson;
+  line: number;
+  runnable: ReadonlySet<number>;
+  onPick: (line: number) => void;
+}) {
   const scroller = useRef<HTMLOListElement>(null);
+  const hint = useId();
   useEffect(() => {
     const box = scroller.current;
     const active = box?.querySelector<HTMLElement>(".active");
     if (!box || !active) return;
-    box.scrollTo({ top: active.offsetTop - box.clientHeight / 2 + active.clientHeight / 2, behavior: "smooth" });
+    box.scrollTo({ top: active.offsetTop - box.clientHeight / 2 + active.clientHeight / 2, behavior: scrollBehavior() });
   }, [line]);
 
   return (
     <section className="card panel code-panel" aria-label="Pseudocode">
       <PanelTitle icon="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01">Pseudocode</PanelTitle>
+      <span id={hint} hidden>
+        Play from this line
+      </span>
       <ol className="pseudo" ref={scroller}>
-        {lesson.pseudocode.map((row) => (
-          <li key={row.id} className={row.id === line ? "active" : undefined} aria-current={row.id === line ? "step" : undefined}>
-            <span className="ln">{row.id}</span>
-            <span className="txt" style={{ paddingLeft: `${row.indent * 1.5}rem` }}>
-              {highlight(row.text)}
-            </span>
-          </li>
-        ))}
+        {lesson.pseudocode.map((row) => {
+          const content = (
+            <>
+              <span className="ln">{row.id}</span>
+              <span className="txt" style={{ paddingLeft: `${row.indent * 1.5}rem` }}>
+                {highlight(row.text)}
+              </span>
+            </>
+          );
+          const current = row.id === line ? "step" : undefined;
+          const playable = runnable.has(row.id);
+          return (
+            <li key={row.id} className={current && "active"} aria-current={playable ? undefined : current}>
+              {playable ? (
+                <button
+                  type="button"
+                  title="Play from here"
+                  aria-describedby={hint}
+                  aria-current={current}
+                  onClick={() => onPick(row.id)}
+                >
+                  {content}
+                </button>
+              ) : (
+                content
+              )}
+            </li>
+          );
+        })}
       </ol>
     </section>
   );

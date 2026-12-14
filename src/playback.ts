@@ -4,6 +4,7 @@ export type PlaybackAction =
   | { type: "next" }
   | { type: "prev" }
   | { type: "seek"; step: number }
+  | { type: "playFrom"; step: number }
   | { type: "toggle" }
   | { type: "reset" }
   | { type: "tick" };
@@ -20,6 +21,10 @@ export function playback(state: Playback, action: PlaybackAction, stepCount: num
       return { status: "idle", step: clamp(state.step - 1) };
     case "seek":
       return { status: "idle", step: clamp(action.step) };
+    case "playFrom": {
+      const step = clamp(action.step);
+      return { status: step >= last ? "idle" : "playing", step };
+    }
     case "reset":
       return initialPlayback;
     case "toggle":
@@ -31,4 +36,11 @@ export function playback(state: Playback, action: PlaybackAction, stepCount: num
       return { status: step >= last ? "idle" : "playing", step };
     }
   }
+}
+
+export function nextStepForLine(steps: readonly { line: number }[], line: number, from: number): number | undefined {
+  const after = steps.findIndex((s, i) => i > from && s.line === line);
+  if (after !== -1) return after;
+  const first = steps.findIndex((s) => s.line === line);
+  return first === -1 ? undefined : first;
 }
