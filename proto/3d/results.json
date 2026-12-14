@@ -1,0 +1,3500 @@
+[
+ {
+  "trace": "ex-python",
+  "title": "Example: Python · bubble sort",
+  "kind": "scene",
+  "variant": "flat",
+  "camera": "front",
+  "steps": 25,
+  "occludedPct": 0,
+  "illegiblePct": 0,
+  "minLabel": 12,
+  "medLabel": 13.92,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "history": {
+    "pass": 0,
+    "n": 22
+   },
+   "swap": {
+    "pass": 1,
+    "n": 5
+   },
+   "beforeSwap": {
+    "pass": 0,
+    "n": 5
+   }
+  }
+ },
+ {
+  "trace": "ex-python",
+  "title": "Example: Python · bubble sort",
+  "kind": "scene",
+  "variant": "time",
+  "camera": "oblique",
+  "steps": 25,
+  "occludedPct": 0,
+  "illegiblePct": 0.24666666666666662,
+  "minLabel": 7.194776687166508,
+  "medLabel": 10.460804047657861,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "history": {
+    "pass": 0,
+    "n": 22
+   },
+   "swap": {
+    "pass": 1,
+    "n": 5
+   },
+   "beforeSwap": {
+    "pass": 0,
+    "n": 5
+   }
+  }
+ },
+ {
+  "trace": "ex-python",
+  "title": "Example: Python · bubble sort",
+  "kind": "scene",
+  "variant": "time",
+  "camera": "steep",
+  "steps": 25,
+  "occludedPct": 0,
+  "illegiblePct": 0.8457142857142856,
+  "minLabel": 6.922780693719356,
+  "medLabel": 9.042456858985977,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "history": {
+    "pass": 0,
+    "n": 22
+   },
+   "swap": {
+    "pass": 0,
+    "n": 5
+   },
+   "beforeSwap": {
+    "pass": 0,
+    "n": 5
+   }
+  }
+ },
+ {
+  "trace": "ex-python",
+  "title": "Example: Python · bubble sort",
+  "kind": "scene",
+  "variant": "time",
+  "camera": "side",
+  "steps": 25,
+  "occludedPct": 0,
+  "illegiblePct": 0.9542857142857143,
+  "minLabel": 2.954178384831972,
+  "medLabel": 5.682303720599546,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "history": {
+    "pass": 0,
+    "n": 22
+   },
+   "swap": {
+    "pass": 0,
+    "n": 5
+   },
+   "beforeSwap": {
+    "pass": 0,
+    "n": 5
+   }
+  }
+ },
+ {
+  "trace": "ex-python",
+  "title": "Example: Python · bubble sort",
+  "kind": "scene",
+  "variant": "stack",
+  "camera": "oblique",
+  "steps": 25,
+  "occludedPct": 0.1314285714285714,
+  "illegiblePct": 0,
+  "minLabel": 9.804853042064451,
+  "medLabel": 13.698529162500675,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "history": {
+    "pass": 0,
+    "n": 22
+   },
+   "swap": {
+    "pass": 1,
+    "n": 5
+   },
+   "beforeSwap": {
+    "pass": 0,
+    "n": 5
+   }
+  }
+ },
+ {
+  "trace": "ex-python",
+  "title": "Example: Python · bubble sort",
+  "kind": "scene",
+  "variant": "stack",
+  "camera": "steep",
+  "steps": 25,
+  "occludedPct": 0.12571428571428567,
+  "illegiblePct": 0.15428571428571425,
+  "minLabel": 8.661896411869739,
+  "medLabel": 11.291081825854002,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "history": {
+    "pass": 0,
+    "n": 22
+   },
+   "swap": {
+    "pass": 1,
+    "n": 5
+   },
+   "beforeSwap": {
+    "pass": 0,
+    "n": 5
+   }
+  }
+ },
+ {
+  "trace": "ex-python",
+  "title": "Example: Python · bubble sort",
+  "kind": "scene",
+  "variant": "stack",
+  "camera": "side",
+  "steps": 25,
+  "occludedPct": 0.1314285714285714,
+  "illegiblePct": 0.44095238095238104,
+  "minLabel": 6.183210344202928,
+  "medLabel": 9.528036995369101,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "history": {
+    "pass": 0,
+    "n": 22
+   },
+   "swap": {
+    "pass": 0.6,
+    "n": 5
+   },
+   "beforeSwap": {
+    "pass": 0,
+    "n": 5
+   }
+  }
+ },
+ {
+  "trace": "ex-python",
+  "title": "Example: Python · bubble sort",
+  "kind": "scene",
+  "variant": "heap",
+  "camera": "oblique",
+  "steps": 25,
+  "occludedPct": 0,
+  "illegiblePct": 0,
+  "minLabel": 9.285321656051579,
+  "medLabel": 12.107527817088178,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "history": {
+    "pass": 0,
+    "n": 22
+   },
+   "swap": {
+    "pass": 1,
+    "n": 5
+   },
+   "beforeSwap": {
+    "pass": 0,
+    "n": 5
+   }
+  }
+ },
+ {
+  "trace": "ex-python",
+  "title": "Example: Python · bubble sort",
+  "kind": "scene",
+  "variant": "heap",
+  "camera": "steep",
+  "steps": 25,
+  "occludedPct": 0,
+  "illegiblePct": 0.26952380952380944,
+  "minLabel": 8.341713666116027,
+  "medLabel": 10.34729680607042,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "history": {
+    "pass": 0,
+    "n": 22
+   },
+   "swap": {
+    "pass": 1,
+    "n": 5
+   },
+   "beforeSwap": {
+    "pass": 0,
+    "n": 5
+   }
+  }
+ },
+ {
+  "trace": "ex-python",
+  "title": "Example: Python · bubble sort",
+  "kind": "scene",
+  "variant": "heap",
+  "camera": "side",
+  "steps": 25,
+  "occludedPct": 0,
+  "illegiblePct": 0.3095238095238094,
+  "minLabel": 5.975419621598762,
+  "medLabel": 10.001064865999652,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "history": {
+    "pass": 0,
+    "n": 22
+   },
+   "swap": {
+    "pass": 1,
+    "n": 5
+   },
+   "beforeSwap": {
+    "pass": 0,
+    "n": 5
+   }
+  }
+ },
+ {
+  "trace": "ex-python",
+  "title": "Example: Python · bubble sort",
+  "kind": "scene",
+  "variant": "strip",
+  "camera": "front",
+  "steps": 25,
+  "occludedPct": 0,
+  "illegiblePct": 0,
+  "minLabel": 12,
+  "medLabel": 13.92,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 622,
+  "tasks": {
+   "history": {
+    "pass": 1,
+    "n": 22
+   },
+   "swap": {
+    "pass": 1,
+    "n": 5
+   },
+   "beforeSwap": {
+    "pass": 1,
+    "n": 5
+   }
+  }
+ },
+ {
+  "trace": "ex-javascript",
+  "title": "Example: JavaScript · recursion",
+  "kind": "scene",
+  "variant": "flat",
+  "camera": "front",
+  "steps": 14,
+  "occludedPct": 0,
+  "illegiblePct": 0,
+  "minLabel": 12,
+  "medLabel": 12,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "depth": {
+    "pass": 1,
+    "n": 9
+   },
+   "history": {
+    "pass": 0,
+    "n": 11
+   }
+  }
+ },
+ {
+  "trace": "ex-javascript",
+  "title": "Example: JavaScript · recursion",
+  "kind": "scene",
+  "variant": "time",
+  "camera": "oblique",
+  "steps": 14,
+  "occludedPct": 0,
+  "illegiblePct": 0,
+  "minLabel": 9.97104505031658,
+  "medLabel": 11.021837179741455,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "depth": {
+    "pass": 1,
+    "n": 9
+   },
+   "history": {
+    "pass": 0,
+    "n": 11
+   }
+  }
+ },
+ {
+  "trace": "ex-javascript",
+  "title": "Example: JavaScript · recursion",
+  "kind": "scene",
+  "variant": "time",
+  "camera": "steep",
+  "steps": 14,
+  "occludedPct": 0,
+  "illegiblePct": 0.5428571428571428,
+  "minLabel": 5.516183500382182,
+  "medLabel": 8.86323211114421,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "depth": {
+    "pass": 0.2222222222222222,
+    "n": 9
+   },
+   "history": {
+    "pass": 0,
+    "n": 11
+   }
+  }
+ },
+ {
+  "trace": "ex-javascript",
+  "title": "Example: JavaScript · recursion",
+  "kind": "scene",
+  "variant": "time",
+  "camera": "side",
+  "steps": 14,
+  "occludedPct": 0,
+  "illegiblePct": 1,
+  "minLabel": 4.333116917495029,
+  "medLabel": 5.582028232391074,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "depth": {
+    "pass": 0,
+    "n": 9
+   },
+   "history": {
+    "pass": 0,
+    "n": 11
+   }
+  }
+ },
+ {
+  "trace": "ex-javascript",
+  "title": "Example: JavaScript · recursion",
+  "kind": "scene",
+  "variant": "stack",
+  "camera": "oblique",
+  "steps": 14,
+  "occludedPct": 0.5821428571428571,
+  "illegiblePct": 0,
+  "minLabel": 10.739251213584426,
+  "medLabel": 12.55398651703854,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "depth": {
+    "pass": 0,
+    "n": 9
+   },
+   "history": {
+    "pass": 0,
+    "n": 11
+   }
+  }
+ },
+ {
+  "trace": "ex-javascript",
+  "title": "Example: JavaScript · recursion",
+  "kind": "scene",
+  "variant": "stack",
+  "camera": "steep",
+  "steps": 14,
+  "occludedPct": 0.09166666666666666,
+  "illegiblePct": 0,
+  "minLabel": 9.98220328962935,
+  "medLabel": 11.376964464856966,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "depth": {
+    "pass": 0,
+    "n": 9
+   },
+   "history": {
+    "pass": 0,
+    "n": 11
+   }
+  }
+ },
+ {
+  "trace": "ex-javascript",
+  "title": "Example: JavaScript · recursion",
+  "kind": "scene",
+  "variant": "stack",
+  "camera": "side",
+  "steps": 14,
+  "occludedPct": 0.5821428571428571,
+  "illegiblePct": 1,
+  "minLabel": 6.981788814656589,
+  "medLabel": 8.202101321954201,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "depth": {
+    "pass": 0,
+    "n": 9
+   },
+   "history": {
+    "pass": 0,
+    "n": 11
+   }
+  }
+ },
+ {
+  "trace": "ex-javascript",
+  "title": "Example: JavaScript · recursion",
+  "kind": "scene",
+  "variant": "heap",
+  "camera": "oblique",
+  "steps": 14,
+  "occludedPct": 0,
+  "illegiblePct": 0,
+  "minLabel": 11.435234554177168,
+  "medLabel": 12.666520484082211,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "depth": {
+    "pass": 1,
+    "n": 9
+   },
+   "history": {
+    "pass": 0,
+    "n": 11
+   }
+  }
+ },
+ {
+  "trace": "ex-javascript",
+  "title": "Example: JavaScript · recursion",
+  "kind": "scene",
+  "variant": "heap",
+  "camera": "steep",
+  "steps": 14,
+  "occludedPct": 0,
+  "illegiblePct": 0,
+  "minLabel": 9.890549274325195,
+  "medLabel": 11.781919549076239,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "depth": {
+    "pass": 1,
+    "n": 9
+   },
+   "history": {
+    "pass": 0,
+    "n": 11
+   }
+  }
+ },
+ {
+  "trace": "ex-javascript",
+  "title": "Example: JavaScript · recursion",
+  "kind": "scene",
+  "variant": "heap",
+  "camera": "side",
+  "steps": 14,
+  "occludedPct": 0,
+  "illegiblePct": 1,
+  "minLabel": 7.002466827561204,
+  "medLabel": 8.03615631820591,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "depth": {
+    "pass": 0,
+    "n": 9
+   },
+   "history": {
+    "pass": 0,
+    "n": 11
+   }
+  }
+ },
+ {
+  "trace": "ex-javascript",
+  "title": "Example: JavaScript · recursion",
+  "kind": "scene",
+  "variant": "strip",
+  "camera": "front",
+  "steps": 14,
+  "occludedPct": 0,
+  "illegiblePct": 0,
+  "minLabel": 12,
+  "medLabel": 12,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 1234,
+  "tasks": {
+   "depth": {
+    "pass": 1,
+    "n": 9
+   },
+   "history": {
+    "pass": 1,
+    "n": 11
+   }
+  }
+ },
+ {
+  "trace": "ex-java",
+  "title": "Example: Java · binary search",
+  "kind": "scene",
+  "variant": "flat",
+  "camera": "front",
+  "steps": 21,
+  "occludedPct": 0,
+  "illegiblePct": 0,
+  "minLabel": 12,
+  "medLabel": 14,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "alias": {
+    "pass": 1,
+    "n": 18
+   },
+   "history": {
+    "pass": 0,
+    "n": 18
+   }
+  }
+ },
+ {
+  "trace": "ex-java",
+  "title": "Example: Java · binary search",
+  "kind": "scene",
+  "variant": "time",
+  "camera": "oblique",
+  "steps": 21,
+  "occludedPct": 0,
+  "illegiblePct": 0.1358363858363858,
+  "minLabel": 7.159695307724128,
+  "medLabel": 10.832279894152943,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "alias": {
+    "pass": 1,
+    "n": 18
+   },
+   "history": {
+    "pass": 0,
+    "n": 18
+   }
+  }
+ },
+ {
+  "trace": "ex-java",
+  "title": "Example: Java · binary search",
+  "kind": "scene",
+  "variant": "time",
+  "camera": "steep",
+  "steps": 21,
+  "occludedPct": 0,
+  "illegiblePct": 0.7295482295482296,
+  "minLabel": 6.517458715488255,
+  "medLabel": 8.770291257494474,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "alias": {
+    "pass": 0,
+    "n": 18
+   },
+   "history": {
+    "pass": 0,
+    "n": 18
+   }
+  }
+ },
+ {
+  "trace": "ex-java",
+  "title": "Example: Java · binary search",
+  "kind": "scene",
+  "variant": "time",
+  "camera": "side",
+  "steps": 21,
+  "occludedPct": 0,
+  "illegiblePct": 0.9023199023199023,
+  "minLabel": 2.911715404208591,
+  "medLabel": 5.943835984829003,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "alias": {
+    "pass": 0,
+    "n": 18
+   },
+   "history": {
+    "pass": 0,
+    "n": 18
+   }
+  }
+ },
+ {
+  "trace": "ex-java",
+  "title": "Example: Java · binary search",
+  "kind": "scene",
+  "variant": "stack",
+  "camera": "oblique",
+  "steps": 21,
+  "occludedPct": 0.06593406593406591,
+  "illegiblePct": 0,
+  "minLabel": 9.741689503360496,
+  "medLabel": 14.201236061264797,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 0.9000000000000001,
+  "scrollPx": 0,
+  "tasks": {
+   "alias": {
+    "pass": 0,
+    "n": 18
+   },
+   "history": {
+    "pass": 0,
+    "n": 18
+   }
+  }
+ },
+ {
+  "trace": "ex-java",
+  "title": "Example: Java · binary search",
+  "kind": "scene",
+  "variant": "stack",
+  "camera": "steep",
+  "steps": 21,
+  "occludedPct": 0.06593406593406591,
+  "illegiblePct": 0.19413919413919417,
+  "minLabel": 8.334820622922402,
+  "medLabel": 10.958678843073542,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "alias": {
+    "pass": 0.05555555555555555,
+    "n": 18
+   },
+   "history": {
+    "pass": 0,
+    "n": 18
+   }
+  }
+ },
+ {
+  "trace": "ex-java",
+  "title": "Example: Java · binary search",
+  "kind": "scene",
+  "variant": "stack",
+  "camera": "side",
+  "steps": 21,
+  "occludedPct": 0.06593406593406591,
+  "illegiblePct": 0.2756410256410255,
+  "minLabel": 6.2506226863785255,
+  "medLabel": 9.747397261678108,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 0.5714285714285714,
+  "scrollPx": 0,
+  "tasks": {
+   "alias": {
+    "pass": 0,
+    "n": 18
+   },
+   "history": {
+    "pass": 0,
+    "n": 18
+   }
+  }
+ },
+ {
+  "trace": "ex-java",
+  "title": "Example: Java · binary search",
+  "kind": "scene",
+  "variant": "heap",
+  "camera": "oblique",
+  "steps": 21,
+  "occludedPct": 0,
+  "illegiblePct": 0,
+  "minLabel": 9.228903560002845,
+  "medLabel": 12.453793939571234,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "alias": {
+    "pass": 1,
+    "n": 18
+   },
+   "history": {
+    "pass": 0,
+    "n": 18
+   }
+  }
+ },
+ {
+  "trace": "ex-java",
+  "title": "Example: Java · binary search",
+  "kind": "scene",
+  "variant": "heap",
+  "camera": "steep",
+  "steps": 21,
+  "occludedPct": 0,
+  "illegiblePct": 0.15567765567765562,
+  "minLabel": 8.02885983192526,
+  "medLabel": 10.137303394192518,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "alias": {
+    "pass": 0,
+    "n": 18
+   },
+   "history": {
+    "pass": 0,
+    "n": 18
+   }
+  }
+ },
+ {
+  "trace": "ex-java",
+  "title": "Example: Java · binary search",
+  "kind": "scene",
+  "variant": "heap",
+  "camera": "side",
+  "steps": 21,
+  "occludedPct": 0,
+  "illegiblePct": 0.14377289377289373,
+  "minLabel": 5.955598760410963,
+  "medLabel": 10.17156232891,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "alias": {
+    "pass": 1,
+    "n": 18
+   },
+   "history": {
+    "pass": 0,
+    "n": 18
+   }
+  }
+ },
+ {
+  "trace": "ex-java",
+  "title": "Example: Java · binary search",
+  "kind": "scene",
+  "variant": "strip",
+  "camera": "front",
+  "steps": 21,
+  "occludedPct": 0,
+  "illegiblePct": 0,
+  "minLabel": 12,
+  "medLabel": 14,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 770,
+  "tasks": {
+   "alias": {
+    "pass": 1,
+    "n": 18
+   },
+   "history": {
+    "pass": 1,
+    "n": 18
+   }
+  }
+ },
+ {
+  "trace": "py-1",
+  "title": "1. Bubble sort",
+  "kind": "scene",
+  "variant": "flat",
+  "camera": "front",
+  "steps": 31,
+  "occludedPct": 0,
+  "illegiblePct": 0,
+  "minLabel": 12,
+  "medLabel": 13.935483870967742,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "alias": {
+    "pass": 1,
+    "n": 28
+   },
+   "history": {
+    "pass": 0,
+    "n": 28
+   },
+   "swap": {
+    "pass": 1,
+    "n": 5
+   },
+   "beforeSwap": {
+    "pass": 0,
+    "n": 5
+   }
+  }
+ },
+ {
+  "trace": "py-1",
+  "title": "1. Bubble sort",
+  "kind": "scene",
+  "variant": "time",
+  "camera": "oblique",
+  "steps": 31,
+  "occludedPct": 0,
+  "illegiblePct": 0.25422427035330253,
+  "minLabel": 7.194776687166508,
+  "medLabel": 10.41975787277044,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "alias": {
+    "pass": 1,
+    "n": 28
+   },
+   "history": {
+    "pass": 0,
+    "n": 28
+   },
+   "swap": {
+    "pass": 1,
+    "n": 5
+   },
+   "beforeSwap": {
+    "pass": 0,
+    "n": 5
+   }
+  }
+ },
+ {
+  "trace": "py-1",
+  "title": "1. Bubble sort",
+  "kind": "scene",
+  "variant": "time",
+  "camera": "steep",
+  "steps": 31,
+  "occludedPct": 0,
+  "illegiblePct": 0.8586789554531491,
+  "minLabel": 6.832210015685224,
+  "medLabel": 9.010180795836781,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "alias": {
+    "pass": 0,
+    "n": 28
+   },
+   "history": {
+    "pass": 0,
+    "n": 28
+   },
+   "swap": {
+    "pass": 0,
+    "n": 5
+   },
+   "beforeSwap": {
+    "pass": 0,
+    "n": 5
+   }
+  }
+ },
+ {
+  "trace": "py-1",
+  "title": "1. Bubble sort",
+  "kind": "scene",
+  "variant": "time",
+  "camera": "side",
+  "steps": 31,
+  "occludedPct": 0,
+  "illegiblePct": 0.9569892473118279,
+  "minLabel": 2.9415046766038624,
+  "medLabel": 5.575595406975911,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "alias": {
+    "pass": 0,
+    "n": 28
+   },
+   "history": {
+    "pass": 0,
+    "n": 28
+   },
+   "swap": {
+    "pass": 0,
+    "n": 5
+   },
+   "beforeSwap": {
+    "pass": 0,
+    "n": 5
+   }
+  }
+ },
+ {
+  "trace": "py-1",
+  "title": "1. Bubble sort",
+  "kind": "scene",
+  "variant": "stack",
+  "camera": "oblique",
+  "steps": 31,
+  "occludedPct": 0.12442396313364051,
+  "illegiblePct": 0,
+  "minLabel": 9.804853042064451,
+  "medLabel": 13.74566289449906,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 0.8419354838709681,
+  "scrollPx": 0,
+  "tasks": {
+   "alias": {
+    "pass": 0.03571428571428571,
+    "n": 28
+   },
+   "history": {
+    "pass": 0,
+    "n": 28
+   },
+   "swap": {
+    "pass": 1,
+    "n": 5
+   },
+   "beforeSwap": {
+    "pass": 0,
+    "n": 5
+   }
+  }
+ },
+ {
+  "trace": "py-1",
+  "title": "1. Bubble sort",
+  "kind": "scene",
+  "variant": "stack",
+  "camera": "steep",
+  "steps": 31,
+  "occludedPct": 0.11981566820276494,
+  "illegiblePct": 0.1474654377880184,
+  "minLabel": 8.63066812677085,
+  "medLabel": 11.294290285449282,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "alias": {
+    "pass": 0.10714285714285714,
+    "n": 28
+   },
+   "history": {
+    "pass": 0,
+    "n": 28
+   },
+   "swap": {
+    "pass": 1,
+    "n": 5
+   },
+   "beforeSwap": {
+    "pass": 0,
+    "n": 5
+   }
+  }
+ },
+ {
+  "trace": "py-1",
+  "title": "1. Bubble sort",
+  "kind": "scene",
+  "variant": "stack",
+  "camera": "side",
+  "steps": 31,
+  "occludedPct": 0.12442396313364051,
+  "illegiblePct": 0.4216589861751153,
+  "minLabel": 6.183210344202928,
+  "medLabel": 9.565908932365277,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 0.5645161290322581,
+  "scrollPx": 0,
+  "tasks": {
+   "alias": {
+    "pass": 0.03571428571428571,
+    "n": 28
+   },
+   "history": {
+    "pass": 0,
+    "n": 28
+   },
+   "swap": {
+    "pass": 0.6,
+    "n": 5
+   },
+   "beforeSwap": {
+    "pass": 0,
+    "n": 5
+   }
+  }
+ },
+ {
+  "trace": "py-1",
+  "title": "1. Bubble sort",
+  "kind": "scene",
+  "variant": "heap",
+  "camera": "oblique",
+  "steps": 31,
+  "occludedPct": 0,
+  "illegiblePct": 0,
+  "minLabel": 9.285321656051579,
+  "medLabel": 12.13780378442236,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "alias": {
+    "pass": 1,
+    "n": 28
+   },
+   "history": {
+    "pass": 0,
+    "n": 28
+   },
+   "swap": {
+    "pass": 1,
+    "n": 5
+   },
+   "beforeSwap": {
+    "pass": 0,
+    "n": 5
+   }
+  }
+ },
+ {
+  "trace": "py-1",
+  "title": "1. Bubble sort",
+  "kind": "scene",
+  "variant": "heap",
+  "camera": "steep",
+  "steps": 31,
+  "occludedPct": 0,
+  "illegiblePct": 0.2703533026113671,
+  "minLabel": 8.284120606189502,
+  "medLabel": 10.350238529477545,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "alias": {
+    "pass": 0,
+    "n": 28
+   },
+   "history": {
+    "pass": 0,
+    "n": 28
+   },
+   "swap": {
+    "pass": 1,
+    "n": 5
+   },
+   "beforeSwap": {
+    "pass": 0,
+    "n": 5
+   }
+  }
+ },
+ {
+  "trace": "py-1",
+  "title": "1. Bubble sort",
+  "kind": "scene",
+  "variant": "heap",
+  "camera": "side",
+  "steps": 31,
+  "occludedPct": 0,
+  "illegiblePct": 0.29723502304147464,
+  "minLabel": 5.964959291852992,
+  "medLabel": 10.033361842874843,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "alias": {
+    "pass": 1,
+    "n": 28
+   },
+   "history": {
+    "pass": 0,
+    "n": 28
+   },
+   "swap": {
+    "pass": 1,
+    "n": 5
+   },
+   "beforeSwap": {
+    "pass": 0,
+    "n": 5
+   }
+  }
+ },
+ {
+  "trace": "py-1",
+  "title": "1. Bubble sort",
+  "kind": "scene",
+  "variant": "strip",
+  "camera": "front",
+  "steps": 31,
+  "occludedPct": 0,
+  "illegiblePct": 0,
+  "minLabel": 12,
+  "medLabel": 13.935483870967742,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 650,
+  "tasks": {
+   "alias": {
+    "pass": 1,
+    "n": 28
+   },
+   "history": {
+    "pass": 1,
+    "n": 28
+   },
+   "swap": {
+    "pass": 1,
+    "n": 5
+   },
+   "beforeSwap": {
+    "pass": 1,
+    "n": 5
+   }
+  }
+ },
+ {
+  "trace": "py-2",
+  "title": "2. Factorial recursion",
+  "kind": "scene",
+  "variant": "flat",
+  "camera": "front",
+  "steps": 18,
+  "occludedPct": 0,
+  "illegiblePct": 0,
+  "minLabel": 12,
+  "medLabel": 12,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "history": {
+    "pass": 0,
+    "n": 15
+   },
+   "depth": {
+    "pass": 1,
+    "n": 11
+   }
+  }
+ },
+ {
+  "trace": "py-2",
+  "title": "2. Factorial recursion",
+  "kind": "scene",
+  "variant": "time",
+  "camera": "oblique",
+  "steps": 18,
+  "occludedPct": 0,
+  "illegiblePct": 0,
+  "minLabel": 9.97104505031658,
+  "medLabel": 10.915585164695104,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "history": {
+    "pass": 0,
+    "n": 15
+   },
+   "depth": {
+    "pass": 1,
+    "n": 11
+   }
+  }
+ },
+ {
+  "trace": "py-2",
+  "title": "2. Factorial recursion",
+  "kind": "scene",
+  "variant": "time",
+  "camera": "steep",
+  "steps": 18,
+  "occludedPct": 0,
+  "illegiblePct": 0.5629629629629629,
+  "minLabel": 5.516183500382182,
+  "medLabel": 8.841447635201838,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "history": {
+    "pass": 0,
+    "n": 15
+   },
+   "depth": {
+    "pass": 0.09090909090909091,
+    "n": 11
+   }
+  }
+ },
+ {
+  "trace": "py-2",
+  "title": "2. Factorial recursion",
+  "kind": "scene",
+  "variant": "time",
+  "camera": "side",
+  "steps": 18,
+  "occludedPct": 0,
+  "illegiblePct": 1,
+  "minLabel": 4.333116917495029,
+  "medLabel": 5.392151768379346,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "history": {
+    "pass": 0,
+    "n": 15
+   },
+   "depth": {
+    "pass": 0,
+    "n": 11
+   }
+  }
+ },
+ {
+  "trace": "py-2",
+  "title": "2. Factorial recursion",
+  "kind": "scene",
+  "variant": "stack",
+  "camera": "oblique",
+  "steps": 18,
+  "occludedPct": 0.5592592592592592,
+  "illegiblePct": 0,
+  "minLabel": 10.739251213584426,
+  "medLabel": 12.616738592760722,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "history": {
+    "pass": 0,
+    "n": 15
+   },
+   "depth": {
+    "pass": 0,
+    "n": 11
+   }
+  }
+ },
+ {
+  "trace": "py-2",
+  "title": "2. Factorial recursion",
+  "kind": "scene",
+  "variant": "stack",
+  "camera": "steep",
+  "steps": 18,
+  "occludedPct": 0.07129629629629629,
+  "illegiblePct": 0,
+  "minLabel": 9.98220328962935,
+  "medLabel": 11.425614416076407,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "history": {
+    "pass": 0,
+    "n": 15
+   },
+   "depth": {
+    "pass": 0,
+    "n": 11
+   }
+  }
+ },
+ {
+  "trace": "py-2",
+  "title": "2. Factorial recursion",
+  "kind": "scene",
+  "variant": "stack",
+  "camera": "side",
+  "steps": 18,
+  "occludedPct": 0.5592592592592592,
+  "illegiblePct": 1,
+  "minLabel": 6.981788814656589,
+  "medLabel": 8.21679448454512,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "history": {
+    "pass": 0,
+    "n": 15
+   },
+   "depth": {
+    "pass": 0,
+    "n": 11
+   }
+  }
+ },
+ {
+  "trace": "py-2",
+  "title": "2. Factorial recursion",
+  "kind": "scene",
+  "variant": "heap",
+  "camera": "oblique",
+  "steps": 18,
+  "occludedPct": 0,
+  "illegiblePct": 0,
+  "minLabel": 11.435234554177168,
+  "medLabel": 12.70124800943439,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "history": {
+    "pass": 0,
+    "n": 15
+   },
+   "depth": {
+    "pass": 1,
+    "n": 11
+   }
+  }
+ },
+ {
+  "trace": "py-2",
+  "title": "2. Factorial recursion",
+  "kind": "scene",
+  "variant": "heap",
+  "camera": "steep",
+  "steps": 18,
+  "occludedPct": 0,
+  "illegiblePct": 0,
+  "minLabel": 9.890549274325195,
+  "medLabel": 11.780706092521273,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "history": {
+    "pass": 0,
+    "n": 15
+   },
+   "depth": {
+    "pass": 1,
+    "n": 11
+   }
+  }
+ },
+ {
+  "trace": "py-2",
+  "title": "2. Factorial recursion",
+  "kind": "scene",
+  "variant": "heap",
+  "camera": "side",
+  "steps": 18,
+  "occludedPct": 0,
+  "illegiblePct": 1,
+  "minLabel": 7.002466827561204,
+  "medLabel": 8.073765547141539,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "history": {
+    "pass": 0,
+    "n": 15
+   },
+   "depth": {
+    "pass": 0,
+    "n": 11
+   }
+  }
+ },
+ {
+  "trace": "py-2",
+  "title": "2. Factorial recursion",
+  "kind": "scene",
+  "variant": "strip",
+  "camera": "front",
+  "steps": 18,
+  "occludedPct": 0,
+  "illegiblePct": 0,
+  "minLabel": 12,
+  "medLabel": 12,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 1234,
+  "tasks": {
+   "history": {
+    "pass": 1,
+    "n": 15
+   },
+   "depth": {
+    "pass": 1,
+    "n": 11
+   }
+  }
+ },
+ {
+  "trace": "py-3",
+  "title": "3. Aliasing and nested collections",
+  "kind": "scene",
+  "variant": "flat",
+  "camera": "front",
+  "steps": 5,
+  "occludedPct": 0,
+  "illegiblePct": 0,
+  "minLabel": 12,
+  "medLabel": 14,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "alias": {
+    "pass": 1,
+    "n": 4
+   },
+   "history": {
+    "pass": 0,
+    "n": 2
+   }
+  }
+ },
+ {
+  "trace": "py-3",
+  "title": "3. Aliasing and nested collections",
+  "kind": "scene",
+  "variant": "time",
+  "camera": "oblique",
+  "steps": 5,
+  "occludedPct": 0,
+  "illegiblePct": 0.06388888888888888,
+  "minLabel": 7.068890304711557,
+  "medLabel": 11.770286502087298,
+  "crossings": 1,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "alias": {
+    "pass": 1,
+    "n": 4
+   },
+   "history": {
+    "pass": 0,
+    "n": 2
+   }
+  }
+ },
+ {
+  "trace": "py-3",
+  "title": "3. Aliasing and nested collections",
+  "kind": "scene",
+  "variant": "time",
+  "camera": "steep",
+  "steps": 5,
+  "occludedPct": 0,
+  "illegiblePct": 0.2833333333333333,
+  "minLabel": 6.701852136545556,
+  "medLabel": 9.939117211163722,
+  "crossings": 1.8,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "alias": {
+    "pass": 0.25,
+    "n": 4
+   },
+   "history": {
+    "pass": 0,
+    "n": 2
+   }
+  }
+ },
+ {
+  "trace": "py-3",
+  "title": "3. Aliasing and nested collections",
+  "kind": "scene",
+  "variant": "time",
+  "camera": "side",
+  "steps": 5,
+  "occludedPct": 0,
+  "illegiblePct": 0.75,
+  "minLabel": 3.382181700765563,
+  "medLabel": 7.521983651494719,
+  "crossings": 1.2,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "alias": {
+    "pass": 0.25,
+    "n": 4
+   },
+   "history": {
+    "pass": 0,
+    "n": 2
+   }
+  }
+ },
+ {
+  "trace": "py-3",
+  "title": "3. Aliasing and nested collections",
+  "kind": "scene",
+  "variant": "stack",
+  "camera": "oblique",
+  "steps": 5,
+  "occludedPct": 0,
+  "illegiblePct": 0.016666666666666666,
+  "minLabel": 8.028219220437965,
+  "medLabel": 13.119930034842758,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "alias": {
+    "pass": 1,
+    "n": 4
+   },
+   "history": {
+    "pass": 0,
+    "n": 2
+   }
+  }
+ },
+ {
+  "trace": "py-3",
+  "title": "3. Aliasing and nested collections",
+  "kind": "scene",
+  "variant": "stack",
+  "camera": "steep",
+  "steps": 5,
+  "occludedPct": 0,
+  "illegiblePct": 0.14444444444444443,
+  "minLabel": 7.780087311104394,
+  "medLabel": 10.585396761715947,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "alias": {
+    "pass": 0.25,
+    "n": 4
+   },
+   "history": {
+    "pass": 0,
+    "n": 2
+   }
+  }
+ },
+ {
+  "trace": "py-3",
+  "title": "3. Aliasing and nested collections",
+  "kind": "scene",
+  "variant": "stack",
+  "camera": "side",
+  "steps": 5,
+  "occludedPct": 0,
+  "illegiblePct": 0.5361111111111111,
+  "minLabel": 4.558955601312405,
+  "medLabel": 8.82360789422157,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "alias": {
+    "pass": 0.75,
+    "n": 4
+   },
+   "history": {
+    "pass": 0,
+    "n": 2
+   }
+  }
+ },
+ {
+  "trace": "py-3",
+  "title": "3. Aliasing and nested collections",
+  "kind": "scene",
+  "variant": "heap",
+  "camera": "oblique",
+  "steps": 5,
+  "occludedPct": 0,
+  "illegiblePct": 0.06388888888888888,
+  "minLabel": 8.312204445160457,
+  "medLabel": 11.338982897424398,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 0.9640000000000001,
+  "scrollPx": 0,
+  "tasks": {
+   "alias": {
+    "pass": 1,
+    "n": 4
+   },
+   "history": {
+    "pass": 0,
+    "n": 2
+   }
+  }
+ },
+ {
+  "trace": "py-3",
+  "title": "3. Aliasing and nested collections",
+  "kind": "scene",
+  "variant": "heap",
+  "camera": "steep",
+  "steps": 5,
+  "occludedPct": 0,
+  "illegiblePct": 0.4083333333333333,
+  "minLabel": 7.097393224106481,
+  "medLabel": 9.678276819680644,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 0.9866666666666667,
+  "scrollPx": 0,
+  "tasks": {
+   "alias": {
+    "pass": 0,
+    "n": 4
+   },
+   "history": {
+    "pass": 0,
+    "n": 2
+   }
+  }
+ },
+ {
+  "trace": "py-3",
+  "title": "3. Aliasing and nested collections",
+  "kind": "scene",
+  "variant": "heap",
+  "camera": "side",
+  "steps": 5,
+  "occludedPct": 0,
+  "illegiblePct": 0.48888888888888893,
+  "minLabel": 4.334143915622103,
+  "medLabel": 9.044921940925315,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 0.9640000000000001,
+  "scrollPx": 0,
+  "tasks": {
+   "alias": {
+    "pass": 0.75,
+    "n": 4
+   },
+   "history": {
+    "pass": 0,
+    "n": 2
+   }
+  }
+ },
+ {
+  "trace": "py-3",
+  "title": "3. Aliasing and nested collections",
+  "kind": "scene",
+  "variant": "strip",
+  "camera": "front",
+  "steps": 5,
+  "occludedPct": 0,
+  "illegiblePct": 0,
+  "minLabel": 12,
+  "medLabel": 14,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 1048,
+  "tasks": {
+   "alias": {
+    "pass": 1,
+    "n": 4
+   },
+   "history": {
+    "pass": 1,
+    "n": 2
+   }
+  }
+ },
+ {
+  "trace": "py-4",
+  "title": "4. Linked list",
+  "kind": "scene",
+  "variant": "flat",
+  "camera": "front",
+  "steps": 24,
+  "occludedPct": 0,
+  "illegiblePct": 0,
+  "minLabel": 12,
+  "medLabel": 12,
+  "crossings": 0.3333333333333333,
+  "primaryCrossings": 0.3333333333333333,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "history": {
+    "pass": 0,
+    "n": 21
+   },
+   "alias": {
+    "pass": 1,
+    "n": 12
+   }
+  }
+ },
+ {
+  "trace": "py-4",
+  "title": "4. Linked list",
+  "kind": "scene",
+  "variant": "time",
+  "camera": "oblique",
+  "steps": 24,
+  "occludedPct": 0,
+  "illegiblePct": 0.2520833333333333,
+  "minLabel": 7.2580483767802235,
+  "medLabel": 10.891855224385724,
+  "crossings": 5.041666666666667,
+  "primaryCrossings": 0.3333333333333333,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "history": {
+    "pass": 0,
+    "n": 21
+   },
+   "alias": {
+    "pass": 1,
+    "n": 12
+   }
+  }
+ },
+ {
+  "trace": "py-4",
+  "title": "4. Linked list",
+  "kind": "scene",
+  "variant": "time",
+  "camera": "steep",
+  "steps": 24,
+  "occludedPct": 0,
+  "illegiblePct": 0.7659722222222222,
+  "minLabel": 6.76214592347176,
+  "medLabel": 8.291330785928489,
+  "crossings": 1.7916666666666667,
+  "primaryCrossings": 0.3333333333333333,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "history": {
+    "pass": 0,
+    "n": 21
+   },
+   "alias": {
+    "pass": 0.08333333333333333,
+    "n": 12
+   }
+  }
+ },
+ {
+  "trace": "py-4",
+  "title": "4. Linked list",
+  "kind": "scene",
+  "variant": "time",
+  "camera": "side",
+  "steps": 24,
+  "occludedPct": 0,
+  "illegiblePct": 1,
+  "minLabel": 3.203422552764846,
+  "medLabel": 5.637807368784913,
+  "crossings": 2.25,
+  "primaryCrossings": 0.3333333333333333,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "history": {
+    "pass": 0,
+    "n": 21
+   },
+   "alias": {
+    "pass": 0,
+    "n": 12
+   }
+  }
+ },
+ {
+  "trace": "py-4",
+  "title": "4. Linked list",
+  "kind": "scene",
+  "variant": "stack",
+  "camera": "oblique",
+  "steps": 24,
+  "occludedPct": 0.09791666666666667,
+  "illegiblePct": 0,
+  "minLabel": 9.901665061495411,
+  "medLabel": 13.209654541759512,
+  "crossings": 0.125,
+  "primaryCrossings": 0.125,
+  "edgeVis": 0.963888888888889,
+  "scrollPx": 0,
+  "tasks": {
+   "history": {
+    "pass": 0,
+    "n": 21
+   },
+   "alias": {
+    "pass": 0.5,
+    "n": 12
+   }
+  }
+ },
+ {
+  "trace": "py-4",
+  "title": "4. Linked list",
+  "kind": "scene",
+  "variant": "stack",
+  "camera": "steep",
+  "steps": 24,
+  "occludedPct": 0.09791666666666667,
+  "illegiblePct": 0.008333333333333333,
+  "minLabel": 8.870436434675979,
+  "medLabel": 10.638646016048803,
+  "crossings": 0.375,
+  "primaryCrossings": 0.375,
+  "edgeVis": 0.9618055555555557,
+  "scrollPx": 0,
+  "tasks": {
+   "history": {
+    "pass": 0,
+    "n": 21
+   },
+   "alias": {
+    "pass": 0.6666666666666666,
+    "n": 12
+   }
+  }
+ },
+ {
+  "trace": "py-4",
+  "title": "4. Linked list",
+  "kind": "scene",
+  "variant": "stack",
+  "camera": "side",
+  "steps": 24,
+  "occludedPct": 0.09791666666666667,
+  "illegiblePct": 0.6201388888888889,
+  "minLabel": 6.214848707374699,
+  "medLabel": 8.974656592506506,
+  "crossings": 0.08333333333333333,
+  "primaryCrossings": 0.08333333333333333,
+  "edgeVis": 0.9241666666666668,
+  "scrollPx": 0,
+  "tasks": {
+   "history": {
+    "pass": 0,
+    "n": 21
+   },
+   "alias": {
+    "pass": 0.3333333333333333,
+    "n": 12
+   }
+  }
+ },
+ {
+  "trace": "py-4",
+  "title": "4. Linked list",
+  "kind": "scene",
+  "variant": "heap",
+  "camera": "oblique",
+  "steps": 24,
+  "occludedPct": 0,
+  "illegiblePct": 0,
+  "minLabel": 9.373071605681819,
+  "medLabel": 12.35437877545394,
+  "crossings": 0.25,
+  "primaryCrossings": 0.25,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "history": {
+    "pass": 0,
+    "n": 21
+   },
+   "alias": {
+    "pass": 1,
+    "n": 12
+   }
+  }
+ },
+ {
+  "trace": "py-4",
+  "title": "4. Linked list",
+  "kind": "scene",
+  "variant": "heap",
+  "camera": "steep",
+  "steps": 24,
+  "occludedPct": 0,
+  "illegiblePct": 0.3145833333333333,
+  "minLabel": 8.379720659196018,
+  "medLabel": 10.266437612964411,
+  "crossings": 0.3333333333333333,
+  "primaryCrossings": 0.3333333333333333,
+  "edgeVis": 0.975,
+  "scrollPx": 0,
+  "tasks": {
+   "history": {
+    "pass": 0,
+    "n": 21
+   },
+   "alias": {
+    "pass": 0.5833333333333334,
+    "n": 12
+   }
+  }
+ },
+ {
+  "trace": "py-4",
+  "title": "4. Linked list",
+  "kind": "scene",
+  "variant": "heap",
+  "camera": "side",
+  "steps": 24,
+  "occludedPct": 0,
+  "illegiblePct": 0.5444444444444444,
+  "minLabel": 5.995857264843701,
+  "medLabel": 9.186720424034155,
+  "crossings": 0.2916666666666667,
+  "primaryCrossings": 0.2916666666666667,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "history": {
+    "pass": 0,
+    "n": 21
+   },
+   "alias": {
+    "pass": 0.8333333333333334,
+    "n": 12
+   }
+  }
+ },
+ {
+  "trace": "py-4",
+  "title": "4. Linked list",
+  "kind": "scene",
+  "variant": "strip",
+  "camera": "front",
+  "steps": 24,
+  "occludedPct": 0,
+  "illegiblePct": 0,
+  "minLabel": 12,
+  "medLabel": 12,
+  "crossings": 1.2916666666666667,
+  "primaryCrossings": 0.3333333333333333,
+  "edgeVis": 1,
+  "scrollPx": 540,
+  "tasks": {
+   "history": {
+    "pass": 1,
+    "n": 21
+   },
+   "alias": {
+    "pass": 1,
+    "n": 12
+   }
+  }
+ },
+ {
+  "trace": "py-5",
+  "title": "5. String and dict frequency counter",
+  "kind": "scene",
+  "variant": "flat",
+  "camera": "front",
+  "steps": 21,
+  "occludedPct": 0,
+  "illegiblePct": 0,
+  "minLabel": 12,
+  "medLabel": 14,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "history": {
+    "pass": 0,
+    "n": 18
+   }
+  }
+ },
+ {
+  "trace": "py-5",
+  "title": "5. String and dict frequency counter",
+  "kind": "scene",
+  "variant": "time",
+  "camera": "oblique",
+  "steps": 21,
+  "occludedPct": 0,
+  "illegiblePct": 0.10052910052910055,
+  "minLabel": 7.2271979707836795,
+  "medLabel": 10.735359204124459,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "history": {
+    "pass": 0,
+    "n": 18
+   }
+  }
+ },
+ {
+  "trace": "py-5",
+  "title": "5. String and dict frequency counter",
+  "kind": "scene",
+  "variant": "time",
+  "camera": "steep",
+  "steps": 21,
+  "occludedPct": 0,
+  "illegiblePct": 0.8095238095238095,
+  "minLabel": 7.243270178794404,
+  "medLabel": 9.146092206886125,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "history": {
+    "pass": 0,
+    "n": 18
+   }
+  }
+ },
+ {
+  "trace": "py-5",
+  "title": "5. String and dict frequency counter",
+  "kind": "scene",
+  "variant": "time",
+  "camera": "side",
+  "steps": 21,
+  "occludedPct": 0,
+  "illegiblePct": 0.9107142857142857,
+  "minLabel": 3.192205585504385,
+  "medLabel": 5.833959447380109,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "history": {
+    "pass": 0,
+    "n": 18
+   }
+  }
+ },
+ {
+  "trace": "py-5",
+  "title": "5. String and dict frequency counter",
+  "kind": "scene",
+  "variant": "stack",
+  "camera": "oblique",
+  "steps": 21,
+  "occludedPct": 0,
+  "illegiblePct": 0,
+  "minLabel": 10.120291809963328,
+  "medLabel": 13.988226448859553,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "history": {
+    "pass": 0,
+    "n": 18
+   }
+  }
+ },
+ {
+  "trace": "py-5",
+  "title": "5. String and dict frequency counter",
+  "kind": "scene",
+  "variant": "stack",
+  "camera": "steep",
+  "steps": 21,
+  "occludedPct": 0,
+  "illegiblePct": 0.05820105820105822,
+  "minLabel": 8.917613986183019,
+  "medLabel": 10.908476518419402,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "history": {
+    "pass": 0,
+    "n": 18
+   }
+  }
+ },
+ {
+  "trace": "py-5",
+  "title": "5. String and dict frequency counter",
+  "kind": "scene",
+  "variant": "stack",
+  "camera": "side",
+  "steps": 21,
+  "occludedPct": 0,
+  "illegiblePct": 0.1117724867724868,
+  "minLabel": 6.336865032657466,
+  "medLabel": 9.820683765267594,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "history": {
+    "pass": 0,
+    "n": 18
+   }
+  }
+ },
+ {
+  "trace": "py-5",
+  "title": "5. String and dict frequency counter",
+  "kind": "scene",
+  "variant": "heap",
+  "camera": "oblique",
+  "steps": 21,
+  "occludedPct": 0,
+  "illegiblePct": 0,
+  "minLabel": 9.301027589794074,
+  "medLabel": 12.309546890176179,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "history": {
+    "pass": 0,
+    "n": 18
+   }
+  }
+ },
+ {
+  "trace": "py-5",
+  "title": "5. String and dict frequency counter",
+  "kind": "scene",
+  "variant": "heap",
+  "camera": "steep",
+  "steps": 21,
+  "occludedPct": 0,
+  "illegiblePct": 0.21164021164021168,
+  "minLabel": 8.490048563870161,
+  "medLabel": 10.191175733273537,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "history": {
+    "pass": 0,
+    "n": 18
+   }
+  }
+ },
+ {
+  "trace": "py-5",
+  "title": "5. String and dict frequency counter",
+  "kind": "scene",
+  "variant": "heap",
+  "camera": "side",
+  "steps": 21,
+  "occludedPct": 0,
+  "illegiblePct": 0.1117724867724868,
+  "minLabel": 6.081514877197087,
+  "medLabel": 10.05692435363489,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "history": {
+    "pass": 0,
+    "n": 18
+   }
+  }
+ },
+ {
+  "trace": "py-5",
+  "title": "5. String and dict frequency counter",
+  "kind": "scene",
+  "variant": "strip",
+  "camera": "front",
+  "steps": 21,
+  "occludedPct": 0,
+  "illegiblePct": 0,
+  "minLabel": 12,
+  "medLabel": 14,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 532,
+  "tasks": {
+   "history": {
+    "pass": 1,
+    "n": 18
+   }
+  }
+ },
+ {
+  "trace": "py-6",
+  "title": "6. Binary tree insert",
+  "kind": "scene",
+  "variant": "flat",
+  "camera": "front",
+  "steps": 141,
+  "occludedPct": 0,
+  "illegiblePct": 0,
+  "minLabel": 12,
+  "medLabel": 12,
+  "crossings": 0.6808510638297872,
+  "primaryCrossings": 0.6808510638297872,
+  "edgeVis": 1,
+  "scrollPx": 32,
+  "tasks": {
+   "history": {
+    "pass": 0,
+    "n": 138
+   },
+   "depth": {
+    "pass": 1,
+    "n": 76
+   },
+   "alias": {
+    "pass": 1,
+    "n": 108
+   }
+  }
+ },
+ {
+  "trace": "py-6",
+  "title": "6. Binary tree insert",
+  "kind": "scene",
+  "variant": "time",
+  "camera": "oblique",
+  "steps": 141,
+  "occludedPct": 0,
+  "illegiblePct": 0.543081524464503,
+  "minLabel": 6.498941047543818,
+  "medLabel": 9.153327767536435,
+  "crossings": 15.035460992907801,
+  "primaryCrossings": 0.6808510638297872,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "history": {
+    "pass": 0,
+    "n": 138
+   },
+   "depth": {
+    "pass": 0.06578947368421052,
+    "n": 76
+   },
+   "alias": {
+    "pass": 0.28703703703703703,
+    "n": 108
+   }
+  }
+ },
+ {
+  "trace": "py-6",
+  "title": "6. Binary tree insert",
+  "kind": "scene",
+  "variant": "time",
+  "camera": "steep",
+  "steps": 141,
+  "occludedPct": 0,
+  "illegiblePct": 0.9001688618709895,
+  "minLabel": 4.411789308488856,
+  "medLabel": 6.87830966732263,
+  "crossings": 7.340425531914893,
+  "primaryCrossings": 0.6808510638297872,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "history": {
+    "pass": 0.014492753623188406,
+    "n": 138
+   },
+   "depth": {
+    "pass": 0,
+    "n": 76
+   },
+   "alias": {
+    "pass": 0.027777777777777776,
+    "n": 108
+   }
+  }
+ },
+ {
+  "trace": "py-6",
+  "title": "6. Binary tree insert",
+  "kind": "scene",
+  "variant": "time",
+  "camera": "side",
+  "steps": 141,
+  "occludedPct": 0,
+  "illegiblePct": 1,
+  "minLabel": 2.56697109635947,
+  "medLabel": 4.5884330423795765,
+  "crossings": 7.8936170212765955,
+  "primaryCrossings": 0.6808510638297872,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "history": {
+    "pass": 0,
+    "n": 138
+   },
+   "depth": {
+    "pass": 0,
+    "n": 76
+   },
+   "alias": {
+    "pass": 0,
+    "n": 108
+   }
+  }
+ },
+ {
+  "trace": "py-6",
+  "title": "6. Binary tree insert",
+  "kind": "scene",
+  "variant": "stack",
+  "camera": "oblique",
+  "steps": 141,
+  "occludedPct": 0.2544825151208129,
+  "illegiblePct": 0.00483558994197292,
+  "minLabel": 8.633911696992289,
+  "medLabel": 12.242787419974118,
+  "crossings": 0.05673758865248227,
+  "primaryCrossings": 0.05673758865248227,
+  "edgeVis": 0.8087960148598444,
+  "scrollPx": 0,
+  "tasks": {
+   "history": {
+    "pass": 0,
+    "n": 138
+   },
+   "depth": {
+    "pass": 0,
+    "n": 76
+   },
+   "alias": {
+    "pass": 0,
+    "n": 108
+   }
+  }
+ },
+ {
+  "trace": "py-6",
+  "title": "6. Binary tree insert",
+  "kind": "scene",
+  "variant": "stack",
+  "camera": "steep",
+  "steps": 141,
+  "occludedPct": 0.10389328953158737,
+  "illegiblePct": 0.31663724376490326,
+  "minLabel": 7.327904414161178,
+  "medLabel": 9.785423999531218,
+  "crossings": 0.5815602836879432,
+  "primaryCrossings": 0.5815602836879432,
+  "edgeVis": 0.895636046380727,
+  "scrollPx": 0,
+  "tasks": {
+   "history": {
+    "pass": 0,
+    "n": 138
+   },
+   "depth": {
+    "pass": 0,
+    "n": 76
+   },
+   "alias": {
+    "pass": 0.32407407407407407,
+    "n": 108
+   }
+  }
+ },
+ {
+  "trace": "py-6",
+  "title": "6. Binary tree insert",
+  "kind": "scene",
+  "variant": "stack",
+  "camera": "side",
+  "steps": 141,
+  "occludedPct": 0.24975438273310605,
+  "illegiblePct": 0.7095555350874495,
+  "minLabel": 4.895620220192297,
+  "medLabel": 7.912590107475685,
+  "crossings": 0.3333333333333333,
+  "primaryCrossings": 0.3333333333333333,
+  "edgeVis": 0.748309129798492,
+  "scrollPx": 0,
+  "tasks": {
+   "history": {
+    "pass": 0,
+    "n": 138
+   },
+   "depth": {
+    "pass": 0,
+    "n": 76
+   },
+   "alias": {
+    "pass": 0,
+    "n": 108
+   }
+  }
+ },
+ {
+  "trace": "py-6",
+  "title": "6. Binary tree insert",
+  "kind": "scene",
+  "variant": "heap",
+  "camera": "oblique",
+  "steps": 141,
+  "occludedPct": 0,
+  "illegiblePct": 0.29707050238965105,
+  "minLabel": 7.6940898873130905,
+  "medLabel": 10.266735203573143,
+  "crossings": 0.723404255319149,
+  "primaryCrossings": 0.723404255319149,
+  "edgeVis": 0.9574164133738594,
+  "scrollPx": 0,
+  "tasks": {
+   "history": {
+    "pass": 0,
+    "n": 138
+   },
+   "depth": {
+    "pass": 0.32894736842105265,
+    "n": 76
+   },
+   "alias": {
+    "pass": 0.9629629629629629,
+    "n": 108
+   }
+  }
+ },
+ {
+  "trace": "py-6",
+  "title": "6. Binary tree insert",
+  "kind": "scene",
+  "variant": "heap",
+  "camera": "steep",
+  "steps": 141,
+  "occludedPct": 0.0028368794326241137,
+  "illegiblePct": 0.6244691085116617,
+  "minLabel": 6.420002268489892,
+  "medLabel": 8.787069615354858,
+  "crossings": 0.5531914893617021,
+  "primaryCrossings": 0.5531914893617021,
+  "edgeVis": 0.9490335472250367,
+  "scrollPx": 0,
+  "tasks": {
+   "history": {
+    "pass": 0,
+    "n": 138
+   },
+   "depth": {
+    "pass": 0.2236842105263158,
+    "n": 76
+   },
+   "alias": {
+    "pass": 0.21296296296296297,
+    "n": 108
+   }
+  }
+ },
+ {
+  "trace": "py-6",
+  "title": "6. Binary tree insert",
+  "kind": "scene",
+  "variant": "heap",
+  "camera": "side",
+  "steps": 141,
+  "occludedPct": 0.027609427609427622,
+  "illegiblePct": 0.7431662112513172,
+  "minLabel": 3.440645293594466,
+  "medLabel": 7.487743887426094,
+  "crossings": 0.7801418439716312,
+  "primaryCrossings": 0.7801418439716312,
+  "edgeVis": 0.9612096138691876,
+  "scrollPx": 0,
+  "tasks": {
+   "history": {
+    "pass": 0,
+    "n": 138
+   },
+   "depth": {
+    "pass": 0,
+    "n": 76
+   },
+   "alias": {
+    "pass": 0.1388888888888889,
+    "n": 108
+   }
+  }
+ },
+ {
+  "trace": "py-6",
+  "title": "6. Binary tree insert",
+  "kind": "scene",
+  "variant": "strip",
+  "camera": "front",
+  "steps": 141,
+  "occludedPct": 0,
+  "illegiblePct": 0,
+  "minLabel": 12,
+  "medLabel": 12,
+  "crossings": 2.723404255319149,
+  "primaryCrossings": 0.6808510638297872,
+  "edgeVis": 1,
+  "scrollPx": 1850,
+  "tasks": {
+   "history": {
+    "pass": 1,
+    "n": 138
+   },
+   "depth": {
+    "pass": 1,
+    "n": 76
+   },
+   "alias": {
+    "pass": 1,
+    "n": 108
+   }
+  }
+ },
+ {
+  "trace": "py-7",
+  "title": "7. Deep recursion (sum to 7)",
+  "kind": "scene",
+  "variant": "flat",
+  "camera": "front",
+  "steps": 35,
+  "occludedPct": 0,
+  "illegiblePct": 0,
+  "minLabel": 12,
+  "medLabel": 13.314285714285715,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 442,
+  "tasks": {
+   "alias": {
+    "pass": 1,
+    "n": 31
+   },
+   "history": {
+    "pass": 0,
+    "n": 32
+   },
+   "depth": {
+    "pass": 1,
+    "n": 27
+   }
+  }
+ },
+ {
+  "trace": "py-7",
+  "title": "7. Deep recursion (sum to 7)",
+  "kind": "scene",
+  "variant": "time",
+  "camera": "oblique",
+  "steps": 35,
+  "occludedPct": 0,
+  "illegiblePct": 0.6038596324310611,
+  "minLabel": 3.9083604042860385,
+  "medLabel": 8.532089896097357,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "alias": {
+    "pass": 0.3870967741935484,
+    "n": 31
+   },
+   "history": {
+    "pass": 0,
+    "n": 32
+   },
+   "depth": {
+    "pass": 0,
+    "n": 27
+   }
+  }
+ },
+ {
+  "trace": "py-7",
+  "title": "7. Deep recursion (sum to 7)",
+  "kind": "scene",
+  "variant": "time",
+  "camera": "steep",
+  "steps": 35,
+  "occludedPct": 0,
+  "illegiblePct": 0.8582539682539683,
+  "minLabel": 2.70328612329335,
+  "medLabel": 6.319059716820921,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "alias": {
+    "pass": 0,
+    "n": 31
+   },
+   "history": {
+    "pass": 0,
+    "n": 32
+   },
+   "depth": {
+    "pass": 0,
+    "n": 27
+   }
+  }
+ },
+ {
+  "trace": "py-7",
+  "title": "7. Deep recursion (sum to 7)",
+  "kind": "scene",
+  "variant": "time",
+  "camera": "side",
+  "steps": 35,
+  "occludedPct": 0,
+  "illegiblePct": 0.953015873015873,
+  "minLabel": 1.540533839064731,
+  "medLabel": 4.917849547101628,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "alias": {
+    "pass": 0,
+    "n": 31
+   },
+   "history": {
+    "pass": 0,
+    "n": 32
+   },
+   "depth": {
+    "pass": 0,
+    "n": 27
+   }
+  }
+ },
+ {
+  "trace": "py-7",
+  "title": "7. Deep recursion (sum to 7)",
+  "kind": "scene",
+  "variant": "stack",
+  "camera": "oblique",
+  "steps": 35,
+  "occludedPct": 0.27281080264273544,
+  "illegiblePct": 0.10343706713454613,
+  "minLabel": 7.845728220081929,
+  "medLabel": 13.627089582191225,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 0.4110680272108842,
+  "scrollPx": 0,
+  "tasks": {
+   "alias": {
+    "pass": 0,
+    "n": 31
+   },
+   "history": {
+    "pass": 0,
+    "n": 32
+   },
+   "depth": {
+    "pass": 0,
+    "n": 27
+   }
+  }
+ },
+ {
+  "trace": "py-7",
+  "title": "7. Deep recursion (sum to 7)",
+  "kind": "scene",
+  "variant": "stack",
+  "camera": "steep",
+  "steps": 35,
+  "occludedPct": 0.09644901317170222,
+  "illegiblePct": 0.36082975847681725,
+  "minLabel": 6.4750210646745145,
+  "medLabel": 10.419792759922833,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 0.7902312925170067,
+  "scrollPx": 0,
+  "tasks": {
+   "alias": {
+    "pass": 0.0967741935483871,
+    "n": 31
+   },
+   "history": {
+    "pass": 0,
+    "n": 32
+   },
+   "depth": {
+    "pass": 0,
+    "n": 27
+   }
+  }
+ },
+ {
+  "trace": "py-7",
+  "title": "7. Deep recursion (sum to 7)",
+  "kind": "scene",
+  "variant": "stack",
+  "camera": "side",
+  "steps": 35,
+  "occludedPct": 0.1946075213302104,
+  "illegiblePct": 0.5875263671902328,
+  "minLabel": 3.733468790009938,
+  "medLabel": 8.459306586562898,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 0.4149659863945579,
+  "scrollPx": 0,
+  "tasks": {
+   "alias": {
+    "pass": 0,
+    "n": 31
+   },
+   "history": {
+    "pass": 0,
+    "n": 32
+   },
+   "depth": {
+    "pass": 0,
+    "n": 27
+   }
+  }
+ },
+ {
+  "trace": "py-7",
+  "title": "7. Deep recursion (sum to 7)",
+  "kind": "scene",
+  "variant": "heap",
+  "camera": "oblique",
+  "steps": 35,
+  "occludedPct": 0,
+  "illegiblePct": 0.4059968602825746,
+  "minLabel": 4.57018936300296,
+  "medLabel": 10.067988487260331,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "alias": {
+    "pass": 0.5161290322580645,
+    "n": 31
+   },
+   "history": {
+    "pass": 0,
+    "n": 32
+   },
+   "depth": {
+    "pass": 0.2962962962962963,
+    "n": 27
+   }
+  }
+ },
+ {
+  "trace": "py-7",
+  "title": "7. Deep recursion (sum to 7)",
+  "kind": "scene",
+  "variant": "heap",
+  "camera": "steep",
+  "steps": 35,
+  "occludedPct": 0,
+  "illegiblePct": 0.4929805115519401,
+  "minLabel": 4.052956675765037,
+  "medLabel": 8.723720410829017,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "alias": {
+    "pass": 0,
+    "n": 31
+   },
+   "history": {
+    "pass": 0,
+    "n": 32
+   },
+   "depth": {
+    "pass": 0,
+    "n": 27
+   }
+  }
+ },
+ {
+  "trace": "py-7",
+  "title": "7. Deep recursion (sum to 7)",
+  "kind": "scene",
+  "variant": "heap",
+  "camera": "side",
+  "steps": 35,
+  "occludedPct": 0,
+  "illegiblePct": 0.6631834831834832,
+  "minLabel": 2.3319737983239213,
+  "medLabel": 7.503568123158685,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "alias": {
+    "pass": 0.3548387096774194,
+    "n": 31
+   },
+   "history": {
+    "pass": 0,
+    "n": 32
+   },
+   "depth": {
+    "pass": 0,
+    "n": 27
+   }
+  }
+ },
+ {
+  "trace": "py-7",
+  "title": "7. Deep recursion (sum to 7)",
+  "kind": "scene",
+  "variant": "strip",
+  "camera": "front",
+  "steps": 35,
+  "occludedPct": 0,
+  "illegiblePct": 0,
+  "minLabel": 12,
+  "medLabel": 13.314285714285715,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 3408,
+  "tasks": {
+   "alias": {
+    "pass": 1,
+    "n": 31
+   },
+   "history": {
+    "pass": 1,
+    "n": 32
+   },
+   "depth": {
+    "pass": 1,
+    "n": 27
+   }
+  }
+ },
+ {
+  "trace": "py-8",
+  "title": "8. Long trace (selection sort 12)",
+  "kind": "scene",
+  "variant": "flat",
+  "camera": "front",
+  "steps": 200,
+  "occludedPct": 0,
+  "illegiblePct": 0,
+  "minLabel": 12,
+  "medLabel": 13.99,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "alias": {
+    "pass": 1,
+    "n": 198
+   },
+   "history": {
+    "pass": 0,
+    "n": 197
+   },
+   "swap": {
+    "pass": 1,
+    "n": 11
+   },
+   "beforeSwap": {
+    "pass": 0,
+    "n": 11
+   }
+  }
+ },
+ {
+  "trace": "py-8",
+  "title": "8. Long trace (selection sort 12)",
+  "kind": "scene",
+  "variant": "time",
+  "camera": "oblique",
+  "steps": 200,
+  "occludedPct": 0,
+  "illegiblePct": 0.13102380952380926,
+  "minLabel": 7.152274267586684,
+  "medLabel": 10.7945398817167,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "alias": {
+    "pass": 1,
+    "n": 198
+   },
+   "history": {
+    "pass": 0,
+    "n": 197
+   },
+   "swap": {
+    "pass": 1,
+    "n": 11
+   },
+   "beforeSwap": {
+    "pass": 0,
+    "n": 11
+   }
+  }
+ },
+ {
+  "trace": "py-8",
+  "title": "8. Long trace (selection sort 12)",
+  "kind": "scene",
+  "variant": "time",
+  "camera": "steep",
+  "steps": 200,
+  "occludedPct": 0,
+  "illegiblePct": 0.7208095238095233,
+  "minLabel": 6.600740714693897,
+  "medLabel": 8.380478540238222,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "alias": {
+    "pass": 0,
+    "n": 198
+   },
+   "history": {
+    "pass": 0,
+    "n": 197
+   },
+   "swap": {
+    "pass": 0,
+    "n": 11
+   },
+   "beforeSwap": {
+    "pass": 0,
+    "n": 11
+   }
+  }
+ },
+ {
+  "trace": "py-8",
+  "title": "8. Long trace (selection sort 12)",
+  "kind": "scene",
+  "variant": "time",
+  "camera": "side",
+  "steps": 200,
+  "occludedPct": 0,
+  "illegiblePct": 0.9917857142857143,
+  "minLabel": 2.9603343688274357,
+  "medLabel": 5.362840822534455,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "alias": {
+    "pass": 0.005050505050505051,
+    "n": 198
+   },
+   "history": {
+    "pass": 0,
+    "n": 197
+   },
+   "swap": {
+    "pass": 0,
+    "n": 11
+   },
+   "beforeSwap": {
+    "pass": 0,
+    "n": 11
+   }
+  }
+ },
+ {
+  "trace": "py-8",
+  "title": "8. Long trace (selection sort 12)",
+  "kind": "scene",
+  "variant": "stack",
+  "camera": "oblique",
+  "steps": 200,
+  "occludedPct": 0.0653333333333332,
+  "illegiblePct": 0,
+  "minLabel": 9.76984792928393,
+  "medLabel": 14.560425945064527,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 0.7363333333333324,
+  "scrollPx": 0,
+  "tasks": {
+   "alias": {
+    "pass": 0.015151515151515152,
+    "n": 198
+   },
+   "history": {
+    "pass": 0,
+    "n": 197
+   },
+   "swap": {
+    "pass": 1,
+    "n": 11
+   },
+   "beforeSwap": {
+    "pass": 0,
+    "n": 11
+   }
+  }
+ },
+ {
+  "trace": "py-8",
+  "title": "8. Long trace (selection sort 12)",
+  "kind": "scene",
+  "variant": "stack",
+  "camera": "steep",
+  "steps": 200,
+  "occludedPct": 0.06466666666666654,
+  "illegiblePct": 0.19566666666666677,
+  "minLabel": 8.367246148216053,
+  "medLabel": 11.02481702999824,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "alias": {
+    "pass": 0.015151515151515152,
+    "n": 198
+   },
+   "history": {
+    "pass": 0,
+    "n": 197
+   },
+   "swap": {
+    "pass": 1,
+    "n": 11
+   },
+   "beforeSwap": {
+    "pass": 0,
+    "n": 11
+   }
+  }
+ },
+ {
+  "trace": "py-8",
+  "title": "8. Long trace (selection sort 12)",
+  "kind": "scene",
+  "variant": "stack",
+  "camera": "side",
+  "steps": 200,
+  "occludedPct": 0.0653333333333332,
+  "illegiblePct": 0.26740476190476137,
+  "minLabel": 6.2506226863785255,
+  "medLabel": 9.935703005153496,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 0.3466666666666671,
+  "scrollPx": 0,
+  "tasks": {
+   "alias": {
+    "pass": 0.010101010101010102,
+    "n": 198
+   },
+   "history": {
+    "pass": 0,
+    "n": 197
+   },
+   "swap": {
+    "pass": 0.8181818181818182,
+    "n": 11
+   },
+   "beforeSwap": {
+    "pass": 0,
+    "n": 11
+   }
+  }
+ },
+ {
+  "trace": "py-8",
+  "title": "8. Long trace (selection sort 12)",
+  "kind": "scene",
+  "variant": "heap",
+  "camera": "oblique",
+  "steps": 200,
+  "occludedPct": 0,
+  "illegiblePct": 0,
+  "minLabel": 9.214537438303049,
+  "medLabel": 12.720144607168685,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "alias": {
+    "pass": 1,
+    "n": 198
+   },
+   "history": {
+    "pass": 0,
+    "n": 197
+   },
+   "swap": {
+    "pass": 1,
+    "n": 11
+   },
+   "beforeSwap": {
+    "pass": 0,
+    "n": 11
+   }
+  }
+ },
+ {
+  "trace": "py-8",
+  "title": "8. Long trace (selection sort 12)",
+  "kind": "scene",
+  "variant": "heap",
+  "camera": "steep",
+  "steps": 200,
+  "occludedPct": 0,
+  "illegiblePct": 0.13280952380952354,
+  "minLabel": 8.081167529465475,
+  "medLabel": 10.116089157179802,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "alias": {
+    "pass": 0,
+    "n": 198
+   },
+   "history": {
+    "pass": 0,
+    "n": 197
+   },
+   "swap": {
+    "pass": 1,
+    "n": 11
+   },
+   "beforeSwap": {
+    "pass": 0,
+    "n": 11
+   }
+  }
+ },
+ {
+  "trace": "py-8",
+  "title": "8. Long trace (selection sort 12)",
+  "kind": "scene",
+  "variant": "heap",
+  "camera": "side",
+  "steps": 200,
+  "occludedPct": 0,
+  "illegiblePct": 0.13673809523809496,
+  "minLabel": 5.988433943361585,
+  "medLabel": 10.520447539363527,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 0,
+  "tasks": {
+   "alias": {
+    "pass": 1,
+    "n": 198
+   },
+   "history": {
+    "pass": 0,
+    "n": 197
+   },
+   "swap": {
+    "pass": 1,
+    "n": 11
+   },
+   "beforeSwap": {
+    "pass": 0,
+    "n": 11
+   }
+  }
+ },
+ {
+  "trace": "py-8",
+  "title": "8. Long trace (selection sort 12)",
+  "kind": "scene",
+  "variant": "strip",
+  "camera": "front",
+  "steps": 200,
+  "occludedPct": 0,
+  "illegiblePct": 0,
+  "minLabel": 12,
+  "medLabel": 13.99,
+  "crossings": 0,
+  "primaryCrossings": 0,
+  "edgeVis": 1,
+  "scrollPx": 742,
+  "tasks": {
+   "alias": {
+    "pass": 1,
+    "n": 198
+   },
+   "history": {
+    "pass": 1,
+    "n": 197
+   },
+   "swap": {
+    "pass": 1,
+    "n": 11
+   },
+   "beforeSwap": {
+    "pass": 1,
+    "n": 11
+   }
+  }
+ },
+ {
+  "trace": "graph-visualcode",
+  "title": "Import graph: visualcode/src",
+  "kind": "graph",
+  "variant": "flat",
+  "camera": "front",
+  "steps": 1,
+  "occludedPct": 0,
+  "illegiblePct": 0,
+  "minLabel": 12,
+  "medLabel": 12,
+  "crossings": 321,
+  "primaryCrossings": 321,
+  "edgeVis": 1,
+  "scrollPx": 1754,
+  "tasks": {
+   "readFile": {
+    "pass": 1,
+    "n": 1
+   }
+  }
+ },
+ {
+  "trace": "graph-visualcode",
+  "title": "Import graph: visualcode/src",
+  "kind": "graph",
+  "variant": "layers",
+  "camera": "oblique",
+  "steps": 1,
+  "occludedPct": 0.17777777777777778,
+  "illegiblePct": 1,
+  "minLabel": 4.53019051897779,
+  "medLabel": 5.766491774460154,
+  "crossings": 230,
+  "primaryCrossings": 230,
+  "edgeVis": 0.39117647058823507,
+  "scrollPx": 0,
+  "tasks": {
+   "readFile": {
+    "pass": 0,
+    "n": 1
+   }
+  }
+ },
+ {
+  "trace": "graph-visualcode",
+  "title": "Import graph: visualcode/src",
+  "kind": "graph",
+  "variant": "layers",
+  "camera": "steep",
+  "steps": 1,
+  "occludedPct": 0.5333333333333333,
+  "illegiblePct": 1,
+  "minLabel": 2.535933575283837,
+  "medLabel": 3.514253316985594,
+  "crossings": 446,
+  "primaryCrossings": 446,
+  "edgeVis": 0.3588235294117646,
+  "scrollPx": 0,
+  "tasks": {
+   "readFile": {
+    "pass": 0,
+    "n": 1
+   }
+  }
+ },
+ {
+  "trace": "graph-visualcode",
+  "title": "Import graph: visualcode/src",
+  "kind": "graph",
+  "variant": "layers",
+  "camera": "side",
+  "steps": 1,
+  "occludedPct": 0,
+  "illegiblePct": 1,
+  "minLabel": 0.7535160524927137,
+  "medLabel": 3.302630777861391,
+  "crossings": 329,
+  "primaryCrossings": 329,
+  "edgeVis": 0.95,
+  "scrollPx": 0,
+  "tasks": {
+   "readFile": {
+    "pass": 0,
+    "n": 1
+   }
+  }
+ }
+]

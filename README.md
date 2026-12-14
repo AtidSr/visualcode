@@ -40,15 +40,27 @@ Limits:
 
 **Explain with AI** is still there for all three languages if you want Claude's version instead.
 
-## Project map: React & Next.js
+## Project map
 
-Switch to **Project map** in the top bar and paste a GitHub link, or open any React or Next.js project folder or `.zip` archive. VisualCode ignores `node_modules`, `.next`, `.git`, and `.d.ts` declaration files and parses your source files statically in the browser (nothing runs, no dependencies install, and no API key is needed):
+Switch to **Project map** in the top bar and paste a GitHub link, or open a project folder or `.zip` archive. VisualCode ignores build folders, dependency caches (`node_modules`, `.next`, `.nuxt`, `.svelte-kit`, `.astro`, `.venv`, `__pycache__`, `dist`, `build`, `.git`), and `.d.ts` files, then parses the source statically in your browser. Nothing runs, no dependencies install, and no API key is needed.
 
-- **Routes** from Next.js `app/` (`page.*`, `route.*`, nested layouts, loading/error files) and `pages/` (`_app`, pages, and `pages/api/*`).
-- **Component tree** from JSX showing Server Components, `"use client"` boundaries, inherited client components, shared components, hooks, and `fetch()` calls.
-- **Import graph** layered left-to-right from routes and layouts through local modules and stylesheets.
-- **Journey** steps through how a route runs end to end (browser request, server render, client hydration, `fetch()`, API route sample JSON, and React state update) with playback controls and direct zoom-in to any handler or API function.
-- **Function zoom-in** lists handlers, API route handlers, and helpers in each file and lets you press **Trace function** to run them step by step in the local player with extracted API sample JSON.
+Supported stacks:
+
+- **React & Next.js** (`app/` and `pages/` routes, layouts, special files, API routes, Server Components, `"use client"` boundaries, hooks, and `fetch()` calls).
+- **Vue & Nuxt** (`.vue` single-file components, `<script setup>`, kebab-case and PascalCase component trees, composables, `pages/`, `layouts/`, and `server/api/` routes).
+- **Svelte & SvelteKit** (`.svelte` components, runes/lifecycle hooks, `+page.svelte`, `+layout.svelte`, `+error.svelte`, `+server.*` endpoints, and `$lib/` aliases).
+- **Astro** (`.astro` frontmatter and template trees, `src/pages/` routes, API endpoints, and `client:*` island vs. server classification).
+- **Node.js HTTP backends** (Express, Fastify, Hono, and plain Node servers: `app.get()`/`router.post()` and Fastify `route({ … })` extraction, mount prefixes from `app.use()`, Hono `app.route()` and Fastify `register()` across files, and static JSON sample detection).
+- **Python** (FastAPI, Flask, Django `urlpatterns` with `include()`, and plain Python packages/scripts with relative and absolute import resolution, route decorators, `include_router`/`register_blueprint` prefixes, and local Pyodide function tracing).
+- **Vanilla web & plain JS/TS** (HTML `<script>` and stylesheet graphs, plus `package.json` main/bin or root entrypoints).
+
+Each mapped project gives you:
+
+- **Routes / Endpoints / Entries** listed in the sidebar for quick scoping.
+- **Component tree** (or **Entry overview** for non-component projects) showing runtime environments, hooks, fetches, and local functions.
+- **Import graph** layered left-to-right from routes and entrypoints through local modules and stylesheets.
+- **Journey** stepping through request, render, hydration, API call, and state update flows with playback controls.
+- **Function tracing** right in the browser for JavaScript, TypeScript, SFC script functions, Express/Fastify/Hono and Nuxt server handlers, and Python functions (using stdlib + extracted sample inputs).
 
 ### From a GitHub link
 

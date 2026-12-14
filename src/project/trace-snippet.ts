@@ -1,21 +1,21 @@
 import * as acorn from "acorn";
 import { generate } from "astring";
-import { toStrippedJs } from "./parse";
+import type { LocalLanguage } from "../local/build-lesson";
+import { matchHttpRouteCall, toStrippedJs } from "./parse";
 import { parseTsConfig, resolveModule, rootPackageName, type ParsedTsConfig } from "./resolve";
-import { findApiSample, matchApiRoute } from "./journey";
+import { buildPythonFunctionTrace } from "./trace-python";
+import {
+  aiOnlyPlan,
+  extractRawFunctionLines,
+  matchedApiSample,
+  resolveInitialStateValue,
+  sampleForUrl,
+  sampleValueForParam,
+  type TraceSnippetPlan,
+} from "./trace-shared";
 import { FETCH_EXPR, type FunctionNode, type ProjectMap, type StateBinding } from "./types";
 
-export interface TraceSnippetPlan {
-  functionId: string;
-  title: string;
-  file: string;
-  code: string;
-  language: "JavaScript" | "TypeScript";
-  mode: "local" | "ai-only";
-  reason?: string;
-  usedApiRoutes: string[];
-}
-
+export type { TraceSnippetPlan };
 type AstNode = acorn.Node & Record<string, unknown>;
 
 const BUILTIN_GLOBALS = new Set([
@@ -54,9 +54,23 @@ const BUILTIN_GLOBALS = new Set([
 const STUBBED_EXTERNALS: Record<string, Set<string>> = {
   react: new Set(["useState"]),
   "next/server": new Set(["NextResponse"]),
+  vue: new Set(["ref", "reactive", "computed"]),
 };
 
-const REACT_WRAPPERS = new Set(["useCallback", "memo", "forwardRef"]);
+/** Stand-ins for framework helpers, emitted only when the traced code reaches them. */
+const RUNTIME_STUBS: Record<string, string> = {
+  ref: `function ref(value) {\n  return { value };\n}`,
+  reactive: `function reactive(target) {\n  return target;\n}`,
+  computed: `function computed(getter) {\n  return { get value() { return getter(); } };\n}`,
+  getQuery: `function getQuery(event) {\n  return {};\n}`,
+  getRouterParam: `function getRouterParam(event, name) {\n  return "1";\n}`,
+  readBody: `function readBody(event) {\n  return {};\n}`,
+};
+
+/** h3 helpers that Nuxt server routes use without importing them. */
+const AUTO_IMPORTED_HELPERS = new Set(["getQuery", "getRouterParam", "readBody"]);
+
+const FUNCTION_WRAPPERS = new Set(["useCallback", "memo", "forwardRef", "defineEventHandler", "eventHandler"]);
 const META_KEYS = new Set(["loc", "start", "end", "range", "type"]);
 
 function parseModule(filePath: string, source: string): acorn.Program | null {
@@ -300,7 +314,7 @@ function unwrapExpr(expr: unknown): AstNode | null {
       (callee?.type === "MemberExpression" && !callee.computed && identName(callee.object) === "React"
         ? identName(callee.property)
         : null);
-    if (wrapperName && REACT_WRAPPERS.has(wrapperName)) {
+    if (wrapperName && FUNCTION_WRAPPERS.has(wrapperName)) {
       return unwrapExpr(args[0]);
     }
   }
@@ -326,6 +340,11 @@ function findTopLevelDecls(program: acorn.Program): Map<string, AstNode> {
       if (isDefault) decls.set("default", inner);
     } else if (isDefault && (inner.type === "FunctionExpression" || inner.type === "ArrowFunctionExpression")) {
       decls.set("default", inner);
+    } else if (isDefault && inner.type === "CallExpression") {
+      const wrapped = unwrapExpr(inner);
+      if (wrapped?.type === "FunctionExpression" || wrapped?.type === "ArrowFunctionExpression") {
+        decls.set("default", wrapped);
+      }
     } else if (isDefault && inner.type === "Identifier" && typeof inner.name === "string") {
       const target = decls.get(inner.name);
       if (target) decls.set("default", target);
@@ -343,6 +362,37 @@ function findTopLevelDecls(program: acorn.Program): Map<string, AstNode> {
   return decls;
 }
 
+function findInlineRouteHandlerAst(program: acorn.Program, fn: FunctionNode): AstNode | null {
+  let matchedByLine: AstNode | null = null;
+  let fallback: AstNode | null = null;
+
+  function walk(node: unknown): void {
+    if (matchedByLine || !node || typeof node !== "object") return;
+    if (Array.isArray(node)) {
+      for (const item of node) walk(item);
+      return;
+    }
+    const n = node as AstNode;
+    const handler = matchHttpRouteCall(n)?.handler;
+    if (handler && (handler.type === "ArrowFunctionExpression" || handler.type === "FunctionExpression")) {
+      const callLine = n.loc?.start.line ?? 0;
+      const fnLine = handler.loc?.start.line ?? 0;
+      if (fnLine === fn.line || callLine === fn.line) {
+        matchedByLine = handler;
+        return;
+      }
+      if (!fallback) fallback = handler;
+    }
+    for (const key of Object.keys(n)) {
+      if (META_KEYS.has(key)) continue;
+      walk(n[key]);
+    }
+  }
+
+  walk(program);
+  return matchedByLine ?? fallback;
+}
+
 function findTargetAst(
   program: acorn.Program,
   fn: FunctionNode,
@@ -351,13 +401,19 @@ function findTargetAst(
   const topDecls = findTopLevelDecls(program);
 
   if (!fn.parentComponentId) {
-    return topDecls.get(fn.name) ?? topDecls.get("default") ?? null;
+    const direct = topDecls.get(fn.name);
+    if (direct) return direct;
+    if (fn.kind === "api") {
+      const inline = findInlineRouteHandlerAst(program, fn);
+      if (inline) return inline;
+    }
+    return topDecls.get("default") ?? null;
   }
 
   const parentComp = map.components[fn.parentComponentId];
-  if (!parentComp) return null;
+  if (!parentComp) return topDecls.get(fn.name) ?? null;
   const compNode = topDecls.get(parentComp.name) ?? topDecls.get("default");
-  if (!compNode) return null;
+  if (!compNode) return topDecls.get(fn.name) ?? null;
   let compFn: AstNode | null = compNode;
   if (compNode.type === "VariableDeclaration" && Array.isArray(compNode.declarations)) {
     const decl0 = (compNode.declarations as AstNode[])[0];
@@ -366,7 +422,9 @@ function findTargetAst(
     compFn = unwrapExpr(compNode);
   }
   const body = compFn?.body as AstNode | undefined;
-  if (!body || body.type !== "BlockStatement" || !Array.isArray(body.body)) return null;
+  if (!body || body.type !== "BlockStatement" || !Array.isArray(body.body)) {
+    return topDecls.get(fn.name) ?? null;
+  }
 
   for (const s of body.body as AstNode[]) {
     if (s.type === "FunctionDeclaration" && identName(s.id) === fn.name) {
@@ -383,7 +441,7 @@ function findTargetAst(
       }
     }
   }
-  return null;
+  return topDecls.get(fn.name) ?? null;
 }
 
 function toFunctionDecl(fnExpr: AstNode, name: string): AstNode {
@@ -452,109 +510,6 @@ function collectImportsMap(
   return result;
 }
 
-/** The sample JSON the API route serving `url` returns, matching `/api/items/42` or `/api/items/${…}` to `/api/items/[id]`. */
-function sampleForUrl(map: ProjectMap, url: string): unknown | undefined {
-  return findApiSample(map, url, matchApiRoute(map, url));
-}
-
-function matchedApiSample(map: ProjectMap, preferredUrls: string[]): { url: string; data: unknown } | null {
-  for (const url of preferredUrls) {
-    const data = sampleForUrl(map, url);
-    if (data !== undefined) return { url, data };
-  }
-  for (const [url, sample] of Object.entries(map.apiSamples)) {
-    if (Array.isArray(sample) && sample.length > 0) return { url, data: sample };
-  }
-  return null;
-}
-
-/** Splits `listItems`, `max_price` or `isOpen` into lowercase words so name rules match whole words, never stray letters. */
-function nameWords(name: string): string[] {
-  return name
-    .replace(/[^a-zA-Z0-9]+/g, " ")
-    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
-    .replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2")
-    .toLowerCase()
-    .split(" ")
-    .filter(Boolean);
-}
-
-function singular(word: string): string {
-  if (word.endsWith("ies") && word.length > 4) return `${word.slice(0, -3)}y`;
-  if (word.endsWith("es") && /(sh|ch|x|ss)es$/.test(word)) return word.slice(0, -2);
-  if (word.endsWith("s") && !word.endsWith("ss") && word.length > 2) return word.slice(0, -1);
-  return word;
-}
-
-type NameKind = "collection" | "limit" | "number" | "text" | "flag";
-
-const NAME_KINDS: Record<NameKind, ReadonlySet<string>> = {
-  collection: new Set(["product", "item", "data", "list", "row", "order", "record", "entry", "array", "arr", "x", "user", "post"]),
-  limit: new Set(["max", "min", "limit", "price", "amount", "budget", "cap"]),
-  number: new Set(["count", "num", "number", "index", "idx", "page", "id", "n", "i", "j", "k", "size", "total"]),
-  text: new Set(["query", "search", "filter", "term", "text", "label", "name", "title", "message", "str", "slug"]),
-  flag: new Set(["active", "enabled", "disabled", "flag", "ok", "ascending", "loading", "open", "visible", "hidden", "valid", "checked", "done"]),
-};
-const FLAG_PREFIXES = new Set(["is", "has", "should", "can", "show"]);
-
-function kindOfWord(word: string): NameKind | null {
-  for (const kind of Object.keys(NAME_KINDS) as NameKind[]) {
-    if (NAME_KINDS[kind].has(word) || NAME_KINDS[kind].has(singular(word))) return kind;
-  }
-  return null;
-}
-
-/** The last word names the thing (`itemId` is an id, `productList` is a list); `isX`/`hasX` are flags whatever X is. */
-function kindOfName(name: string): NameKind | null {
-  const words = nameWords(name);
-  if (words.length === 0) return null;
-  const [first, last] = [words[0] ?? "", words[words.length - 1] ?? ""];
-  if (words.length > 1 && FLAG_PREFIXES.has(first)) return "flag";
-  const lastKind = kindOfWord(last);
-  if (lastKind) return lastKind;
-  for (const word of words) {
-    const kind = kindOfWord(word);
-    if (kind) return kind;
-  }
-  return null;
-}
-
-function resolveInitialStateValue(
-  binding: StateBinding,
-  map: ProjectMap,
-  usedApiRoutes: string[],
-): unknown {
-  if (binding.initialLiteral !== undefined) return binding.initialLiteral;
-  const kind = kindOfName(binding.stateName);
-  const sample = matchedApiSample(map, usedApiRoutes)?.data;
-  if (kind === "collection") return Array.isArray(sample) && sample.length > 0 ? [sample[0]] : [];
-  if (kind === "flag") return false;
-  if (kind === "number" || kind === "limit") return 0;
-  return [];
-}
-
-function sampleValueForParam(param: string, map: ProjectMap, fetches: string[]): { value: unknown; apiUsed?: string } {
-  const clean = param.replace(/[^a-zA-Z0-9_]/g, "");
-  const words = nameWords(clean);
-  const lastWord = words[words.length - 1] ?? "";
-  const matchedEntry = matchedApiSample(map, fetches);
-  const kind = kindOfName(clean);
-
-  if (kind === "collection" && matchedEntry && Array.isArray(matchedEntry.data)) {
-    const wantsOne = singular(lastWord) === lastWord && lastWord !== "data" && lastWord !== "list" && lastWord !== "arr" && lastWord !== "array";
-    if (wantsOne && matchedEntry.data.length > 0) return { value: matchedEntry.data[0], apiUsed: matchedEntry.url };
-    return { value: matchedEntry.data, apiUsed: matchedEntry.url };
-  }
-  if (kind === "limit") return { value: 25 };
-  if (kind === "number") return { value: 3 };
-  if (kind === "text") return { value: "Matcha" };
-  if (kind === "flag") return { value: true };
-  if (matchedEntry && Array.isArray(matchedEntry.data)) {
-    return { value: matchedEntry.data, apiUsed: matchedEntry.url };
-  }
-  return { value: 1 };
-}
-
 /**
  * A URL built from a template (`/api/items/${id}`) arrives as `/api/items/5`, so `apiKey` maps it back to the
  * template it came from. Templates with more fixed text are checked first, so the most specific one wins.
@@ -575,22 +530,6 @@ function apiKeyFunction(templates: string[]): string[] {
   return [`function apiKey(url) {`, ...checks, `  return url;`, `}`];
 }
 
-function extractRawFunctionLines(source: string, line: number): string {
-  const lines = source.split(/\r?\n/);
-  const start = Math.max(0, line - 1);
-  return lines.slice(start, start + 35).join("\n");
-}
-
-function aiOnlyPlan(
-  functionId: string,
-  title: string,
-  file: string,
-  code: string,
-  language: "JavaScript" | "TypeScript",
-  reason: string,
-): TraceSnippetPlan {
-  return { functionId, title, file, code, language, mode: "ai-only", reason, usedApiRoutes: [] };
-}
 
 function emitSampleArgs(
   params: string[],
@@ -621,7 +560,11 @@ export function buildFunctionTrace(
   functionId: string,
 ): TraceSnippetPlan {
   const fn = map.functions[functionId];
-  const fallbackLang: "JavaScript" | "TypeScript" = fn && /\.tsx?$/i.test(fn.file) ? "TypeScript" : "JavaScript";
+  const fallbackLang: LocalLanguage = fn?.file.endsWith(".py")
+    ? "Python"
+    : fn && /\.tsx?$/i.test(fn.file)
+      ? "TypeScript"
+      : "JavaScript";
 
   if (!fn) {
     return aiOnlyPlan(functionId, functionId, "", "", "JavaScript", "Could not find that function in the parsed project.");
@@ -632,6 +575,10 @@ export function buildFunctionTrace(
     ? `${map.components[fn.parentComponentId]?.name ?? "Component"}.${fn.name}()`
     : `${fn.name}()`;
   const rawSlice = extractRawFunctionLines(rawSource, fn.line);
+
+  if (fn.file.endsWith(".py")) {
+    return buildPythonFunctionTrace(map, sources, fn, title, rawSlice);
+  }
 
   if (fn.hasJsx) {
     return aiOnlyPlan(
@@ -688,6 +635,7 @@ export function buildFunctionTrace(
   let needsFetch = false;
   let needsResponse = false;
   let needsNextResponse = false;
+  const runtimeStubs = new Set<string>();
   const usedStateNames = new Set<string>();
   const helperSnippets: string[] = [];
   const visitingDeps = new Set<string>();
@@ -752,6 +700,7 @@ export function buildFunctionTrace(
           const allowed = STUBBED_EXTERNALS[imp.specifier] ?? STUBBED_EXTERNALS[rootPkg];
           if (allowed && allowed.has(imp.imported)) {
             if (imp.imported === "NextResponse") needsNextResponse = true;
+            if (RUNTIME_STUBS[imp.imported]) runtimeStubs.add(imp.imported);
             continue;
           }
           unsupportedExternal = imp.specifier;
@@ -762,6 +711,8 @@ export function buildFunctionTrace(
         if (targetDecl) {
           includeDecl(imp.resolvedFile, imp.imported, targetDecl, ident);
         }
+      } else if (AUTO_IMPORTED_HELPERS.has(ident)) {
+        runtimeStubs.add(ident);
       }
     }
   }
@@ -826,17 +777,27 @@ export function buildFunctionTrace(
     sections.push(respLines.join("\n"));
   }
 
+  for (const stub of runtimeStubs) {
+    sections.push(RUNTIME_STUBS[stub]!);
+  }
+
   const activeStateBindings = fn.stateBindings.filter((b) => usedStateNames.has(b.stateName));
   if (activeStateBindings.length > 0) {
     const stateLines: string[] = [];
     for (const b of activeStateBindings) {
-      const initVal = resolveInitialStateValue(b, map, [...usedApiRoutes]);
-      stateLines.push(`let ${b.stateName} = ${JSON.stringify(initVal)};`);
-      stateLines.push(
-        `function ${b.setterName}(next) {`,
-        `  ${b.stateName} = typeof next === "function" ? next(${b.stateName}) : next;`,
-        `}`,
-      );
+      const initVal = JSON.stringify(resolveInitialStateValue(b, map, [...usedApiRoutes]));
+      if (b.update === "ref") {
+        stateLines.push(`const ${b.stateName} = { value: ${initVal} };`);
+      } else {
+        stateLines.push(`let ${b.stateName} = ${initVal};`);
+      }
+      if (b.update === "setter") {
+        stateLines.push(
+          `function ${b.setterName}(next) {`,
+          `  ${b.stateName} = typeof next === "function" ? next(${b.stateName}) : next;`,
+          `}`,
+        );
+      }
     }
     sections.push(stateLines.join("\n"));
   }
@@ -852,12 +813,41 @@ export function buildFunctionTrace(
     const { declLines, argExprs } = emitSampleArgs(fn.params, map, fn.fetches, usedApiRoutes, false);
     callLines.push(...declLines, `${fn.name}(${argExprs.join(", ")});`);
     for (const b of activeStateBindings) {
-      callLines.push(`console.log(${JSON.stringify(b.stateName)}, ${b.stateName});`);
+      const logExpr = b.update === "ref" ? `${b.stateName}.value` : b.stateName;
+      callLines.push(`console.log(${JSON.stringify(b.stateName)}, ${logExpr});`);
     }
   } else if (fn.kind === "api") {
     const routeUrl = map.routes.find((r) => r.entryFile === fn.file)?.urlPath ?? "/api";
-    const reqArg = fn.params.length > 0 ? `{ url: "http://localhost${routeUrl}" }` : "";
-    callLines.push(`const response = ${fn.name}(${reqArg});`, `console.log(response);`);
+    if (fn.params.length >= 2) {
+      callLines.push(
+        `const req = { url: "http://localhost${routeUrl}", params: { id: "1" }, query: {}, body: {} };`,
+        `const res = {`,
+        `  statusCode: 200,`,
+        `  body: null,`,
+        `  status(code) { this.statusCode = code; return this; },`,
+        `  code(c) { this.statusCode = c; return this; },`,
+        `  json(body) { this.body = body; return { status: this.statusCode, body }; },`,
+        `  send(body) { this.body = body; return { status: this.statusCode, body }; },`,
+        `};`,
+        `const returned = ${fn.name}(req, res);`,
+        `const response = returned !== undefined ? returned : { status: res.statusCode, body: res.body };`,
+        `console.log(response);`,
+      );
+    } else if (fn.params.length === 1 && (fn.params[0] === "c" || fn.params[0] === "ctx")) {
+      const ctxVar = fn.params[0];
+      callLines.push(
+        `const ${ctxVar} = {`,
+        `  req: { url: "http://localhost${routeUrl}", param: () => "1", query: () => "", json: () => ({}) },`,
+        `  json: (body, status = 200) => ({ status, body }),`,
+        `  text: (body, status = 200) => ({ status, body }),`,
+        `};`,
+        `const response = ${fn.name}(${ctxVar});`,
+        `console.log(response);`,
+      );
+    } else {
+      const reqArg = fn.params.length > 0 ? `{ url: "http://localhost${routeUrl}" }` : "";
+      callLines.push(`const response = ${fn.name}(${reqArg});`, `console.log(response);`);
+    }
   } else {
     const { declLines, argExprs } = emitSampleArgs(fn.params, map, fn.fetches, usedApiRoutes, true);
     callLines.push(...declLines, `const result = ${fn.name}(${argExprs.join(", ")});`, `console.log(result);`);

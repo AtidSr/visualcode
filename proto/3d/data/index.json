@@ -1,0 +1,74 @@
+[
+ {
+  "id": "ex-python",
+  "title": "Example: Python · bubble sort",
+  "kind": "scene",
+  "steps": 25
+ },
+ {
+  "id": "ex-javascript",
+  "title": "Example: JavaScript · recursion",
+  "kind": "scene",
+  "steps": 14
+ },
+ {
+  "id": "ex-java",
+  "title": "Example: Java · binary search",
+  "kind": "scene",
+  "steps": 21
+ },
+ {
+  "id": "py-1",
+  "title": "1. Bubble sort",
+  "kind": "scene",
+  "steps": 31
+ },
+ {
+  "id": "py-2",
+  "title": "2. Factorial recursion",
+  "kind": "scene",
+  "steps": 18
+ },
+ {
+  "id": "py-3",
+  "title": "3. Aliasing and nested collections",
+  "kind": "scene",
+  "steps": 5
+ },
+ {
+  "id": "py-4",
+  "title": "4. Linked list",
+  "kind": "scene",
+  "steps": 24
+ },
+ {
+  "id": "py-5",
+  "title": "5. String and dict frequency counter",
+  "kind": "scene",
+  "steps": 21
+ },
+ {
+  "id": "py-6",
+  "title": "6. Binary tree insert",
+  "kind": "scene",
+  "steps": 141
+ },
+ {
+  "id": "py-7",
+  "title": "7. Deep recursion (sum to 7)",
+  "kind": "scene",
+  "steps": 35
+ },
+ {
+  "id": "py-8",
+  "title": "8. Long trace (selection sort 12)",
+  "kind": "scene",
+  "steps": 200
+ },
+ {
+  "id": "graph-visualcode",
+  "title": "Import graph: visualcode/src",
+  "kind": "graph",
+  "steps": 1
+ }
+]

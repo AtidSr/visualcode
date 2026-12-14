@@ -30,7 +30,20 @@ export interface ParsedTsConfig {
   paths: TsPathRule[];
 }
 
-const PROBE_EXTENSIONS = [".tsx", ".ts", ".jsx", ".js", ".mts", ".mjs", ".cts", ".cjs", ".json"];
+const PROBE_EXTENSIONS = [
+  ".tsx",
+  ".ts",
+  ".jsx",
+  ".js",
+  ".mts",
+  ".mjs",
+  ".cts",
+  ".cjs",
+  ".vue",
+  ".svelte",
+  ".astro",
+  ".json",
+];
 const INDEX_CANDIDATES = ["/index.tsx", "/index.ts", "/index.jsx", "/index.js", "/index.mts", "/index.mjs"];
 
 export function stripJsonComments(input: string): string {
@@ -202,12 +215,75 @@ function localResult(hit: string | null, specifier: string, isStyle: boolean): {
   return { kind: isStyle ? "css" : "unresolved", resolved: specifier };
 }
 
+function probePythonPath(basePath: string, fileSet: Set<string>): string | null {
+  const norm = normalizePosix(basePath);
+  if (!norm || norm.startsWith("..")) return null;
+  if (fileSet.has(`${norm}.py`)) return `${norm}.py`;
+  if (fileSet.has(`${norm}/__init__.py`)) return `${norm}/__init__.py`;
+  return null;
+}
+
+export function resolvePythonModule(
+  fromFile: string,
+  specifier: string,
+  fileSet: Set<string>,
+): { kind: FileImportEdge["kind"]; resolved: string } {
+  const trimmed = specifier.trim();
+  if (!trimmed) return { kind: "unresolved", resolved: specifier };
+
+  let dots = 0;
+  while (dots < trimmed.length && trimmed[dots] === ".") dots++;
+
+  if (dots > 0) {
+    let dir = dirnamePosix(fromFile);
+    for (let i = 1; i < dots; i++) {
+      dir = dirnamePosix(dir);
+    }
+    const rest = trimmed.slice(dots);
+    const segments = rest ? rest.split(".").filter(Boolean) : [];
+    const basePrefix = dir ? `${dir}/` : "";
+
+    if (segments.length > 0) {
+      const fullHit = probePythonPath(`${basePrefix}${segments.join("/")}`, fileSet);
+      if (fullHit) return { kind: "local", resolved: fullHit };
+      if (segments.length > 1) {
+        const parentHit = probePythonPath(`${basePrefix}${segments.slice(0, -1).join("/")}`, fileSet);
+        if (parentHit) return { kind: "local", resolved: parentHit };
+      }
+    }
+
+    const initCandidate = dir ? `${dir}/__init__.py` : "__init__.py";
+    if (fileSet.has(initCandidate)) return { kind: "local", resolved: initCandidate };
+    return { kind: "unresolved", resolved: specifier };
+  }
+
+  const segments = trimmed.split(".").filter(Boolean);
+  if (segments.length === 0) return { kind: "unresolved", resolved: specifier };
+
+  const candidates: string[] = [segments.join("/"), `src/${segments.join("/")}`];
+  if (segments.length > 1) {
+    const parent = segments.slice(0, -1).join("/");
+    candidates.push(parent, `src/${parent}`);
+  }
+
+  for (const cand of candidates) {
+    const hit = probePythonPath(cand, fileSet);
+    if (hit) return { kind: "local", resolved: hit };
+  }
+
+  return { kind: "external", resolved: segments[0]! };
+}
+
 export function resolveModule(
   fromFile: string,
   specifier: string,
   fileSet: Set<string>,
   tsConfig: ParsedTsConfig,
 ): { kind: FileImportEdge["kind"]; resolved: string } {
+  if (fromFile.endsWith(".py")) {
+    return resolvePythonModule(fromFile, specifier, fileSet);
+  }
+
   const isStyle = isStyleFile(specifier);
 
   const checkCandidates = (candidates: string[]): string | null => {
@@ -241,6 +317,21 @@ export function resolveModule(
       });
       return localResult(checkCandidates(candidates), specifier, isStyle);
     }
+  }
+
+  if (specifier.startsWith("~/")) {
+    const rest = specifier.slice(2);
+    return localResult(checkCandidates([rest, `src/${rest}`, `app/${rest}`]), specifier, isStyle);
+  }
+
+  if (specifier.startsWith("@/")) {
+    const rest = specifier.slice(2);
+    return localResult(checkCandidates([`src/${rest}`, rest]), specifier, isStyle);
+  }
+
+  if (specifier.startsWith("$lib/")) {
+    const rest = specifier.slice(5);
+    return localResult(checkCandidates([`src/lib/${rest}`, `lib/${rest}`]), specifier, isStyle);
   }
 
   if (tsConfig.baseUrl !== undefined) {

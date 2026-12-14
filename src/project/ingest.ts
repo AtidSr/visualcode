@@ -5,6 +5,11 @@ import type { ProjectBundle } from "./types";
 export const IGNORED_DIRS = new Set([
   "node_modules",
   ".next",
+  ".nuxt",
+  ".svelte-kit",
+  ".astro",
+  ".output",
+  ".vite",
   ".git",
   "dist",
   "build",
@@ -13,6 +18,12 @@ export const IGNORED_DIRS = new Set([
   ".turbo",
   "coverage",
   "__MACOSX",
+  ".venv",
+  "venv",
+  "__pycache__",
+  ".pytest_cache",
+  ".mypy_cache",
+  ".ruff_cache",
 ]);
 
 const RELEVANT_EXTENSIONS = new Set([
@@ -24,6 +35,12 @@ const RELEVANT_EXTENSIONS = new Set([
   ".cjs",
   ".mts",
   ".cts",
+  ".vue",
+  ".svelte",
+  ".astro",
+  ".py",
+  ".html",
+  ".htm",
   ".css",
   ".scss",
   ".sass",
@@ -31,8 +48,26 @@ const RELEVANT_EXTENSIONS = new Set([
 ]);
 
 const STYLE_RE = /\.(css|scss|sass|less)$/i;
-const CONFIG_RE = /^(package\.json|tsconfig\.json|jsconfig\.json|(next|eslint|postcss|tailwind|vite|vitest)\.config\.(ts|mjs|js|cjs|mts))$/;
-const PRESERVED_ROOT_DIRS = new Set(["src", "app", "pages", "components", "lib", "styles", "hooks", "utils"]);
+const CONFIG_RE =
+  /^(package\.json|tsconfig\.json|jsconfig\.json|pyproject\.toml|requirements\.txt|setup\.py|(next|nuxt|svelte|astro|vue|eslint|postcss|tailwind|vite|vitest|webpack|rollup|tsup)\.config\.(ts|mjs|js|cjs|mts))$/;
+const PRESERVED_ROOT_DIRS = new Set([
+  "src",
+  "app",
+  "pages",
+  "components",
+  "lib",
+  "styles",
+  "hooks",
+  "utils",
+  "routes",
+  "server",
+  "api",
+  "composables",
+  "stores",
+  "views",
+  "layouts",
+  "modules",
+]);
 
 export const MAX_FILE_BYTES = 512 * 1024;
 export const MAX_PROJECT_FILES = 2000;
@@ -96,6 +131,25 @@ function readPackageName(content: string | undefined): string | null {
   return null;
 }
 
+function readPyprojectName(content: string | undefined): string | null {
+  if (!content) return null;
+  let section = "";
+  for (const rawLine of content.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith("#")) continue;
+    const secMatch = line.match(/^\[([^\]]+)\]/);
+    if (secMatch) {
+      section = secMatch[1]!.trim();
+      continue;
+    }
+    if (section === "project" || section === "tool.poetry") {
+      const nameMatch = line.match(/^name\s*=\s*["']([^"']+)["']/);
+      if (nameMatch?.[1]?.trim()) return nameMatch[1].trim();
+    }
+  }
+  return null;
+}
+
 function buildBundle(
   rawList: Array<{ path: string; content: string }>,
   skippedCount: number,
@@ -109,7 +163,11 @@ function buildBundle(
     files.set(cleanPath, item.content);
   }
   const cleanFallback = fallbackName.replace(/\.zip$/i, "").trim() || "project";
-  const name = readPackageName(files.get("package.json")) ?? sharedRoot ?? cleanFallback;
+  const name =
+    readPackageName(files.get("package.json")) ??
+    readPyprojectName(files.get("pyproject.toml")) ??
+    sharedRoot ??
+    cleanFallback;
   return truncated ? { name, files, skippedCount, truncated } : { name, files, skippedCount };
 }
 

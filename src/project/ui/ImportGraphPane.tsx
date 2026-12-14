@@ -148,7 +148,7 @@ export function ImportGraphPane(props: {
           <span className="pm-badge pm-env-server">server</span>
           <span className="pm-badge pm-env-client">client</span>
           <span className="pm-badge pm-env-shared">shared</span>
-          <span className="muted">Solid: JS/TS import · Dashed: CSS</span>
+          <span className="muted">Solid: Local import · Dashed: Stylesheet</span>
         </div>
         {map.externalDeps.length > 0 && (
           <div className="pm-badges">
