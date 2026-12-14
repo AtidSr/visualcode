@@ -113,7 +113,7 @@ function Pseudocode({
           return (
             <li key={row.id} className={row.id === line ? "active" : undefined} aria-current={row.id === line ? "step" : undefined}>
               {runnable.has(row.id) ? (
-                <button type="button" aria-label={`Play from line ${row.id}`} onClick={() => onPick(row.id)}>
+                <button type="button" title="Play from here" onClick={() => onPick(row.id)}>
                   {content}
                 </button>
               ) : (
