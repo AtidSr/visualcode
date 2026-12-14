@@ -137,7 +137,6 @@ export function App() {
 
   const loading = request.kind === "loading";
   const busyWith = loading ? request.source : null;
-  const isLanding = mode === "snippet" && request.kind === "empty";
 
   return (
     <div className="app">
@@ -153,6 +152,7 @@ export function App() {
             aria-pressed={mode === "snippet"}
             onClick={() => setMode("snippet")}
           >
+            <TabIcon d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16" />
             Code snippet
           </button>
           <button
@@ -161,6 +161,7 @@ export function App() {
             aria-pressed={mode === "project"}
             onClick={openProjectMode}
           >
+            <TabIcon d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14" />
             Project map
           </button>
         </nav>
@@ -191,7 +192,6 @@ export function App() {
           </Suspense>
         </main>
       )}
-      {isLanding && <LandingHero />}
       <main className={request.kind === "empty" ? "layout is-landing" : "layout"} hidden={mode !== "snippet"}>
         <section className="card editor" aria-label="Your code">
           <div className="card-head">
@@ -246,15 +246,33 @@ export function App() {
             </p>
           )}
           <div className="examples">
-            <span className="examples-label">Try an example</span>
+            <div className="examples-head">
+              <span className="examples-label">Try an example</span>
+              <span className="examples-count">{examples.length} lessons</span>
+            </div>
             <div className="examples-list">
-              {examples.map((example) => (
-                <button key={example.label} className="example" onClick={() => loadExample(example)}>
-                  {example.label}
-                </button>
-              ))}
+              {examples.map((example) => {
+                const current = example.code === code;
+                return (
+                  <button
+                    key={example.label}
+                    className={current ? "example is-active" : "example"}
+                    aria-current={current ? "true" : undefined}
+                    onClick={() => loadExample(example)}
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden className="example-icon">
+                      <path d="M6 3h8l4 4v14H6zM14 3v4h4" />
+                    </svg>
+                    {example.label}
+                  </button>
+                );
+              })}
             </div>
           </div>
+          <p className="editor-foot">
+            <kbd>←</kbd>
+            <kbd>→</kbd> to step, <kbd>Space</kbd> to play
+          </p>
         </section>
 
         <section className="stage" aria-live="polite" ref={stage}>
@@ -266,7 +284,6 @@ export function App() {
           />
         </section>
       </main>
-      {isLanding && <LandingShowcase />}
     </div>
   );
 }
@@ -280,7 +297,15 @@ function Stage(props: {
   const { request, lessonKey, isActive, onRetry } = props;
   switch (request.kind) {
     case "empty":
-      return <LandingPreview />;
+      return (
+        <div className="landing">
+          <div className="card landing-main">
+            <LandingHero />
+            <LandingPreview />
+          </div>
+          <LandingShowcase />
+        </div>
+      );
     case "loading":
       return <LoadingState message={request.message} />;
     case "error":
@@ -304,6 +329,14 @@ function Stage(props: {
     case "ready":
       return <LessonView key={lessonKey} lesson={request.lesson} isActive={isActive} />;
   }
+}
+
+function TabIcon({ d }: { d: string }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden className="tab-icon">
+      <path d={d} />
+    </svg>
+  );
 }
 
 /** Renders `backticked` spans of a server message as inline code. */
