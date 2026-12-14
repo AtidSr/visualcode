@@ -1,3 +1,4 @@
+import { FRAMEWORK_META, serverPayloadLabel } from "./frameworks";
 import {
   FETCH_EXPR,
   type ComponentNode,
@@ -37,6 +38,7 @@ export interface JourneyTraceAction {
 export interface JourneyStateChange {
   stateName: string;
   setterName: string;
+  update: StateBinding["update"];
 }
 
 export interface JourneyStep {
@@ -64,7 +66,7 @@ export interface JourneyStep {
 export interface RouteJourney {
   routeId: string;
   urlPath: string;
-  routeKind: "page" | "api";
+  routeKind: RouteEntry["kind"];
   router: RouteEntry["router"];
   steps: JourneyStep[];
   hasInteractiveFlow: boolean;
@@ -116,11 +118,9 @@ function fetchSegments(path: string): { segments: FetchSegment[]; openEnded: boo
   return { segments, openEnded };
 }
 
-/** Next.js picks the most specific route: a literal segment beats `[id]`, which beats `[...slug]`, which beats `[[...slug]]`. */
 const SEGMENT_SCORE = { literal: 4, unknownLiteral: 2, param: 3, catchAll: 1, optionalCatchAll: 0.5 } as const;
 const EXTRA_SEGMENT_PENALTY = 0.25;
 
-/** How well `routePath` (e.g. `/api/posts/[id]`) fits the fetched path, or null when it can't serve it. Higher is more specific. */
 function scoreRouteMatch(routePath: string, fetchPath: string): number | null {
   const routeSegs = routePath.split("/").filter(Boolean);
   const { segments, openEnded } = fetchSegments(fetchPath);
@@ -141,7 +141,12 @@ function scoreRouteMatch(routePath: string, fetchPath: string): number | null {
       score -= EXTRA_SEGMENT_PENALTY;
       continue;
     }
-    if (/^\[[^\]]+\]$/.test(seg)) {
+    if (
+      /^\[[^\]]+\]$/.test(seg) ||
+      /^:[A-Za-z_]\w*$/.test(seg) ||
+      /^\{[^}]+\}$/.test(seg) ||
+      /^<[^>]+>$/.test(seg)
+    ) {
       score += SEGMENT_SCORE.param;
       continue;
     }
@@ -256,6 +261,7 @@ function toStateChanges(bindings: StateBinding[]): JourneyStateChange[] {
   return bindings.map((b) => ({
     stateName: b.stateName,
     setterName: b.setterName,
+    update: b.update,
   }));
 }
 
@@ -273,9 +279,12 @@ function walkRouteComponents(map: ProjectMap, route: RouteEntry): TreeWalkResult
     return { serverComps, clientBoundaries, clientComps };
   }
 
+  const { runtimeModel } = FRAMEWORK_META[map.framework];
+  const isClientSpa = runtimeModel === "client-spa";
+  const isUniversalSsr = runtimeModel === "ssr-universal";
   const visited = new Set<string>();
   const queue: Array<{ id: string; inClient: boolean }> = [
-    { id: route.entryComponentId, inClient: route.router === "react" },
+    { id: route.entryComponentId, inClient: isClientSpa },
   ];
 
   while (queue.length > 0) {
@@ -285,11 +294,27 @@ function walkRouteComponents(map: ProjectMap, route: RouteEntry): TreeWalkResult
     const comp = map.components[item.id];
     if (!comp) continue;
 
+    if (isUniversalSsr && comp.env === "shared") {
+      serverComps.push(comp);
+      clientComps.push(comp);
+      if (item.id === route.entryComponentId) clientBoundaries.push(comp);
+      for (const edge of comp.renders) {
+        if (edge.targetId && !visited.has(edge.targetId)) {
+          queue.push({ id: edge.targetId, inClient: false });
+        }
+      }
+      continue;
+    }
+
     const isClient =
-      route.router === "react" || comp.isClientBoundary || comp.env === "client" || item.inClient;
+      isClientSpa || comp.isClientBoundary || comp.env === "client" || item.inClient;
     if (isClient) {
       clientComps.push(comp);
-      if (comp.isClientBoundary || (!item.inClient && comp.env === "client") || (route.router === "react" && item.id === route.entryComponentId)) {
+      if (
+        comp.isClientBoundary ||
+        (!item.inClient && comp.env === "client") ||
+        (isClientSpa && item.id === route.entryComponentId)
+      ) {
         clientBoundaries.push(comp);
       }
     } else {
@@ -510,8 +535,83 @@ function emitApiAndUpdateSteps(
   });
 }
 
+function buildEntryJourney(map: ProjectMap, route: RouteEntry): RouteJourney {
+  const builder = makeStepBuilder();
+  const meta = FRAMEWORK_META[map.framework];
+  const file = map.files[route.entryFile];
+  const localImports = (file?.imports ?? []).filter((i) => i.kind === "local").map((i) => i.to);
+  const entryActions = (file?.functionIds ?? [])
+    .map((id) => map.functions[id])
+    .filter((fn): fn is FunctionNode => Boolean(fn))
+    .map((fn) => toTraceAction(fn));
+  const importedActions = collectImportedHelperActions(map, route.entryFile);
+
+  builder.add({
+    kind: "server-render",
+    lane: "server",
+    title: `Run ${route.entryFile}`,
+    summary:
+      localImports.length > 0
+        ? `${meta.label} starts at ${route.entryFile} and loads ${localImports.length} local module(s).`
+        : `${meta.label} executes entry module ${route.entryFile}.`,
+    componentIds: [],
+    focusTarget: { kind: "file", path: route.entryFile },
+    files: [route.entryFile],
+    traceActions: entryActions,
+    url: route.urlPath,
+  });
+
+  if (localImports.length > 0) {
+    builder.add({
+      kind: "server-render",
+      lane: "server",
+      title: `Calls ${localImports.length} local module${localImports.length === 1 ? "" : "s"}`,
+      summary:
+        importedActions.length > 0
+          ? `Delegates work to local helpers across ${localImports.slice(0, 3).join(", ")}.`
+          : `Imports local modules ${localImports.slice(0, 3).join(", ")}.`,
+      componentIds: [],
+      focusTarget: { kind: "file", path: localImports[0]! },
+      files: localImports,
+      traceActions: importedActions,
+    });
+  }
+
+  const fetches = dedupeStrings(file?.fetches ?? []).filter((u) => u !== "(dynamic)").slice(0, MAX_FLOWS_PER_ROUTE);
+  for (const url of fetches) {
+    const matchedApi = matchApiRoute(map, url);
+    const sample = findApiSample(map, url, matchedApi);
+    builder.add({
+      kind: "server-fetch",
+      lane: "server",
+      title: `${route.entryFile} fetches ${url}`,
+      summary: `Entry module sends an outgoing request to ${url}.`,
+      edge: { from: "server", to: "api", label: `fetch ${normalizeFetchPathname(url) ?? url}` },
+      componentIds: [],
+      focusTarget: { kind: "file", path: route.entryFile },
+      files: [route.entryFile],
+      traceActions: [],
+      ...(sample !== undefined ? { payload: { label: "Fetched data", value: sample } } : {}),
+      url,
+    });
+  }
+
+  const steps = builder.build();
+  return {
+    routeId: route.id,
+    urlPath: route.urlPath,
+    routeKind: route.kind,
+    router: route.router,
+    steps,
+    hasInteractiveFlow: fetches.length > 0,
+  };
+}
+
 function buildPageRouteJourney(map: ProjectMap, route: RouteEntry): RouteJourney {
   const builder = makeStepBuilder();
+  const meta = FRAMEWORK_META[map.framework];
+  const isClientSpa = meta.runtimeModel === "client-spa";
+  const isAstro = meta.runtimeModel === "ssr-islands";
   const { serverComps, clientBoundaries, clientComps } = walkRouteComponents(map, route);
   const layoutCompIds = route.layoutFiles
     .map((f) => map.files[f]?.componentIds[0])
@@ -521,13 +621,11 @@ function buildPageRouteJourney(map: ProjectMap, route: RouteEntry): RouteJourney
   builder.add({
     kind: "request",
     lane: "browser",
-    title: route.router === "react"
-      ? `Browser opens ${route.urlPath}`
-      : `Browser requests ${route.urlPath}`,
-    summary: route.router === "react"
-      ? `Browser loads the React app entry ${route.entryFile} for route ${route.urlPath}.`
-      : `Browser navigates to ${route.urlPath}. Next.js routes the request to ${route.entryFile}.`,
-    ...(route.router !== "react"
+    title: isClientSpa ? `Browser opens ${route.urlPath}` : `Browser requests ${route.urlPath}`,
+    summary: isClientSpa
+      ? `Browser loads the ${meta.label} entry ${route.entryFile} for route ${route.urlPath}.`
+      : `Browser navigates to ${route.urlPath}. ${meta.serverLabel} routes the request to ${route.entryFile}.`,
+    ...(!isClientSpa
       ? { edge: { from: "browser" as const, to: "server" as const, label: `GET ${route.urlPath}` } }
       : {}),
     componentIds: entryComp ? [entryComp.id] : [],
@@ -537,7 +635,7 @@ function buildPageRouteJourney(map: ProjectMap, route: RouteEntry): RouteJourney
     url: route.urlPath,
   });
 
-  if (route.router !== "react") {
+  if (!isClientSpa) {
     const serverIds = dedupeStrings([...layoutCompIds, ...serverComps.map((c) => c.id)]);
     const serverNames = serverIds.map((id) => map.components[id]?.name).filter(Boolean);
     const serverFiles = dedupeStrings([
@@ -586,11 +684,15 @@ function buildPageRouteJourney(map: ProjectMap, route: RouteEntry): RouteJourney
     }
   }
 
-  if (clientComps.length > 0 || route.router === "react") {
+  if (clientComps.length > 0 || isClientSpa) {
     const boundaryList = clientBoundaries.length > 0 ? clientBoundaries : clientComps.slice(0, 2);
     const hydrateIds = dedupeStrings(clientComps.map((c) => c.id));
-    const hydrateFiles = dedupeStrings(clientComps.map((c) => c.file));
+    const hydrateFiles = dedupeStrings([
+      ...clientComps.map((c) => c.file),
+      ...(clientComps.length === 0 ? [route.entryFile] : []),
+    ]);
     const renderHelpers = dedupeActions([
+      ...(clientComps.length === 0 ? collectFileFunctionActions(map, route.entryFile) : []),
       ...clientComps.flatMap((c) => collectImportedHelperActions(map, c.file)),
       ...clientComps.flatMap((c) =>
         c.handlerIds
@@ -600,18 +702,21 @@ function buildPageRouteJourney(map: ProjectMap, route: RouteEntry): RouteJourney
       ),
     ]);
     const hooksList = dedupeStrings(clientComps.flatMap((c) => c.hooks));
+    const ssrEdgeLabel = serverPayloadLabel(meta.runtimeModel);
 
     builder.add({
       kind: "client-hydrate",
       lane: "browser",
       title: boundaryList.length > 0
         ? `Browser hydrates ${boundaryList.map((c) => `<${c.name} />`).join(", ")}`
-        : `Browser mounts client tree`,
+        : route.router === "static"
+          ? `Browser runs scripts for ${route.entryFile}`
+          : `Browser mounts client tree`,
       summary: hooksList.length > 0
         ? `Client JavaScript attaches event handlers and initializes hooks (${hooksList.join(", ")}).`
-        : `Client JavaScript attaches interactive components in the browser.`,
-      ...(route.router !== "react"
-        ? { edge: { from: "server" as const, to: "browser" as const, label: "HTML + RSC" } }
+        : `Client JavaScript attaches interactive behavior in the browser.`,
+      ...(!isClientSpa
+        ? { edge: { from: "server" as const, to: "browser" as const, label: ssrEdgeLabel } }
         : {}),
       componentIds: hydrateIds,
       focusTarget: boundaryList[0]
@@ -625,7 +730,9 @@ function buildPageRouteJourney(map: ProjectMap, route: RouteEntry): RouteJourney
       kind: "html-response",
       lane: "browser",
       title: `Browser displays static HTML`,
-      summary: `No "use client" boundaries were detected under ${route.urlPath}, so zero component hydration JavaScript runs.`,
+      summary: isAstro
+        ? `No client:* islands were detected under ${route.urlPath}, so zero component hydration JavaScript runs.`
+        : `No "use client" boundaries were detected under ${route.urlPath}, so zero component hydration JavaScript runs.`,
       edge: { from: "server", to: "browser", label: "Static HTML" },
       componentIds: entryComp ? [entryComp.id] : [],
       focusTarget: entryComp
@@ -690,7 +797,7 @@ function buildPageRouteJourney(map: ProjectMap, route: RouteEntry): RouteJourney
           kind: "state-update",
           lane: "browser",
           title: `<${comp.name} /> updates ${fn.stateBindings.map((b) => b.stateName).join(", ")}`,
-          summary: `React applies the new state value and re-renders <${comp.name} />.`,
+          summary: `${meta.label} applies the new state value and re-renders <${comp.name} />.`,
           componentIds: [comp.id],
           focusTarget: { kind: "component", id: comp.id },
           files: dedupeStrings([comp.file, ...importedHelpers.map((a) => a.file)]),
@@ -719,5 +826,7 @@ function buildPageRouteJourney(map: ProjectMap, route: RouteEntry): RouteJourney
 }
 
 export function buildRouteJourney(map: ProjectMap, route: RouteEntry): RouteJourney {
-  return route.kind === "api" ? buildApiRouteJourney(map, route) : buildPageRouteJourney(map, route);
+  if (route.kind === "api") return buildApiRouteJourney(map, route);
+  if (route.kind === "entry") return buildEntryJourney(map, route);
+  return buildPageRouteJourney(map, route);
 }

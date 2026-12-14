@@ -1,18 +1,11 @@
-import type { ComponentEnv, ComponentNode, FileNode, ProjectMap, RouteEntry } from "../types";
+import type { ComponentNode, FileNode, ProjectMap, RouteEntry } from "../types";
 import { FunctionList } from "./FunctionList";
-import { envBadgeLabel, fileBasename, FRAMEWORK_LABELS, shortPath } from "./labels";
+import { envBadgeLabel, envExplanation, fileBasename, FRAMEWORK_LABELS, shortPath } from "./labels";
 
 export type SelectionTarget =
   | { kind: "component"; id: string }
   | { kind: "file"; path: string }
   | { kind: "route" };
-
-function envExplanation(env: ComponentEnv, isBoundary: boolean): string {
-  if (isBoundary) return 'Client boundary ("use client")';
-  if (env === "server") return "Server (runs only on the server)";
-  if (env === "client") return "Client (imported inside a client boundary)";
-  return "Shared (imported by both server and client)";
-}
 
 function sourceExcerpt(
   sources: Map<string, string>,
@@ -86,7 +79,7 @@ export function InspectorPane(props: {
           </div>
           <div className="pm-kv">
             <span className="pm-k">Runtime</span>
-            <span>{envExplanation(comp.env, comp.isClientBoundary)}</span>
+            <span>{envExplanation(comp.env, comp.isClientBoundary, map.framework)}</span>
           </div>
           <FunctionList
             title="Handlers & functions"
@@ -249,7 +242,7 @@ export function InspectorPane(props: {
   return (
     <section className="card pm-inspector" aria-label="Inspector">
       <div className="pm-card-head">
-        <h2>Route details</h2>
+        <h2>{activeRoute?.kind === "entry" ? "Entry details" : "Route details"}</h2>
         {activeRoute && (
           <span className={`pm-badge ${activeRoute.kind === "api" ? "pm-badge-fetch" : "pm-env-server"}`}>
             {activeRoute.kind === "api" ? "API" : FRAMEWORK_LABELS[map.framework]}
@@ -259,7 +252,7 @@ export function InspectorPane(props: {
       {activeRoute ? (
         <>
           <div className="pm-kv">
-            <span className="pm-k">URL Path</span>
+            <span className="pm-k">{activeRoute.kind === "entry" ? "Entrypoint" : "URL Path"}</span>
             <code>{activeRoute.urlPath}</code>
           </div>
           <div className="pm-kv">
@@ -269,7 +262,7 @@ export function InspectorPane(props: {
             </button>
           </div>
           <FunctionList
-            title="Functions in route"
+            title={activeRoute.kind === "entry" ? "Functions in entry" : "Functions in route"}
             functionIds={map.files[activeRoute.entryFile]?.functionIds ?? []}
             map={map}
             onTraceFunction={onTraceFunction}

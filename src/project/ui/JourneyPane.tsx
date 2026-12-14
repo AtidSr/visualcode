@@ -3,7 +3,7 @@ import { PlayerBar, usePlaybackController } from "../../PlayerBar";
 import { buildRouteJourney, type JourneyLane, type JourneyStep, type RouteJourney } from "../journey";
 import type { ProjectMap, RouteEntry } from "../types";
 import type { SelectionTarget } from "./InspectorPane";
-import { shortPath } from "./labels";
+import { FRAMEWORK_META, serverPayloadLabel, shortPath } from "./labels";
 
 function laneLabel(lane: JourneyLane): string {
   if (lane === "browser") return "Browser";
@@ -40,9 +40,12 @@ function stepShortLabel(step: JourneyStep): string {
   }
 }
 
-function routeFlowSummary(journey: RouteJourney): string {
+function routeFlowSummary(journey: RouteJourney, map: ProjectMap): string {
   if (journey.routeKind === "api") return "Client -> API Handler -> JSON";
-  if (journey.router === "react") {
+  if (journey.routeKind === "entry") {
+    return journey.hasInteractiveFlow ? "Entry -> Modules -> Fetch" : "Entry -> Local Modules";
+  }
+  if (FRAMEWORK_META[map.framework].runtimeModel === "client-spa") {
     return journey.hasInteractiveFlow ? "Browser -> API -> State" : "Browser Component Tree";
   }
   return journey.hasInteractiveFlow
@@ -67,7 +70,8 @@ interface TopologyData {
 }
 
 function buildTopology(map: ProjectMap, journey: RouteJourney, current: JourneyStep): TopologyData {
-  const hasServer = journey.router !== "react" && journey.routeKind !== "api";
+  const runtimeModel = FRAMEWORK_META[map.framework].runtimeModel;
+  const hasServer = runtimeModel !== "client-spa" && journey.routeKind !== "api";
   const allClientIds = [
     ...new Set(
       journey.steps.flatMap((s) =>
@@ -110,9 +114,11 @@ function buildTopology(map: ProjectMap, journey: RouteJourney, current: JourneyS
     browserBody:
       journey.routeKind === "api"
         ? `Requests ${journey.urlPath}`
-        : firstClientNames.length > 0
-          ? firstClientNames.join(", ")
-          : "Static DOM",
+        : journey.routeKind === "entry"
+          ? `Invokes ${journey.urlPath}`
+          : firstClientNames.length > 0
+            ? firstClientNames.join(", ")
+            : "Static DOM",
     serverBody: firstServerNames.length > 0 ? firstServerNames.join(" -> ") : journey.urlPath,
     apiTitle: apiStep?.url ?? "Local / External API",
     apiBody: apiStep
@@ -120,7 +126,11 @@ function buildTopology(map: ProjectMap, journey: RouteJourney, current: JourneyS
         ? `${apiStep.traceActions[0]?.label ?? "Endpoint"} -> sample JSON`
         : apiStep.title
       : "No fetch calls on route",
-    serverLinkLabel: isBrowserServer ? edge.label : "HTML / RSC",
+    serverLinkLabel: isBrowserServer
+      ? edge.label
+      : journey.routeKind === "entry"
+        ? "Entry"
+        : serverPayloadLabel(FRAMEWORK_META[map.framework].runtimeModel),
     serverLinkActive: Boolean(isBrowserServer),
     serverLinkDir,
     apiLinkLabel: isApiEdge ? edge.label : current.lane === "api" ? "running handler" : "fetch / JSON",
@@ -180,15 +190,18 @@ export function JourneyPane(props: {
     );
   }
 
+  const meta = FRAMEWORK_META[map.framework];
   const topo = buildTopology(map, journey, current);
   const payloadJson = current.payload !== undefined ? JSON.stringify(current.payload.value, null, 2) : null;
 
   return (
     <div className="card pm-pane pm-journey-pane" data-route-journey={journey.urlPath}>
       <div className="pm-pane-head">
-        <h3>Route Journey · {journey.urlPath}</h3>
+        <h3>
+          {journey.routeKind === "entry" ? "Execution Journey" : "Route Journey"} · {journey.urlPath}
+        </h3>
         <span className={`pm-badge ${journey.hasInteractiveFlow ? "pm-env-client" : "pm-env-server"}`}>
-          {routeFlowSummary(journey)}
+          {routeFlowSummary(journey, map)}
         </span>
       </div>
 
@@ -247,7 +260,7 @@ export function JourneyPane(props: {
 
             <div className={`pm-topo-zone${current.lane === "server" ? " is-active" : ""}`}>
               <div className="pm-topo-head">
-                <span className="pm-topo-title">Next.js Server</span>
+                <span className="pm-topo-title">{meta.serverLabel}</span>
                 <span className="pm-badge pm-env-server">server</span>
               </div>
               <div className="pm-topo-body">{topo.serverBody}</div>
@@ -335,7 +348,7 @@ export function JourneyPane(props: {
                   <div key={sc.stateName} className="pm-state-row">
                     <code>{sc.stateName}</code>
                     <span className="muted">←</span>
-                    <code>{sc.setterName}(...)</code>
+                    <code>{sc.update === "setter" ? `${sc.setterName}(...)` : `${sc.setterName} = ...`}</code>
                   </div>
                 ))}
               </div>

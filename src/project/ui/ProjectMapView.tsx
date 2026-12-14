@@ -7,7 +7,7 @@ import { ComponentTreePane } from "./ComponentTreePane";
 import { ImportGraphPane } from "./ImportGraphPane";
 import { InspectorPane, type SelectionTarget } from "./InspectorPane";
 import { JourneyPane } from "./JourneyPane";
-import { FRAMEWORK_LABELS } from "./labels";
+import { FRAMEWORK_LABELS, FRAMEWORK_META } from "./labels";
 
 type MapViewState =
   | { kind: "empty" }
@@ -50,13 +50,13 @@ export default function ProjectMapView(props: {
       if (map.stats.fileCount === 0) {
         setState({
           kind: "error",
-          message: "No JavaScript, TypeScript, JSX, or TSX files were found in that folder or archive.",
+          message: "No supported source files were found in that folder or archive.",
         });
         return;
       }
       const firstRoute = pickDefaultRoute(map);
       setActiveRouteId(firstRoute?.id ?? null);
-      setActiveTab("tree");
+      setActiveTab(map.stats.componentCount > 0 ? "tree" : "imports");
       setSelection({ kind: "route" });
       setState({ kind: "ready", map, sources: bundle.files });
     } catch (err) {
@@ -139,10 +139,11 @@ export default function ProjectMapView(props: {
           onDragLeave={() => setDragOver(false)}
           onDrop={onDrop}
         >
-          <h1>Map a React or Next.js project.</h1>
+          <h1>Map a JavaScript, TypeScript or Python project.</h1>
           <p className="lede">
-            Open a project folder or drop a <code>.zip</code> archive. VisualCode parses every file statically in your
-            browser. Nothing runs, no dependencies install, and no API key is needed.
+            Open a project folder or drop a <code>.zip</code> archive. VisualCode parses React, Next.js, Vue, Nuxt,
+            Svelte, SvelteKit, Astro, Express/Fastify/Hono, Python (FastAPI/Flask/Django), HTML/CSS/JS, and plain
+            JS/TS statically in your browser. No installs and no API key needed.
           </p>
           <div className="pm-drop-actions">
             <button
@@ -174,9 +175,9 @@ export default function ProjectMapView(props: {
             </div>
           )}
           <ul className="pm-features muted">
-            <li>Routes from Next.js <code>app/</code> and <code>pages/</code> (with layouts and API endpoints)</li>
-            <li>JSX component tree showing Server Components, <code>"use client"</code> boundaries, hooks, and <code>fetch()</code> calls</li>
-            <li>Local file and stylesheet import graph parsed straight from your source</li>
+            <li>Routes, API endpoints, and entrypoints from Next.js, Nuxt, SvelteKit, Astro, Express/Fastify/Hono, FastAPI/Flask/Django, HTML, and plain JS/TS/Python</li>
+            <li>Component trees and runtime boundaries for React, Vue, Svelte, and Astro (Server Components, islands, composables, and <code>fetch()</code> calls)</li>
+            <li>Local file and stylesheet import graph with one-click step-by-step function tracing in the browser</li>
           </ul>
         </div>
       </div>
@@ -184,6 +185,7 @@ export default function ProjectMapView(props: {
   }
 
   const { map, sources } = state;
+  const meta = FRAMEWORK_META[map.framework];
   const activeRoute = map.routes.find((r) => r.id === activeRouteId) ?? map.routes[0] ?? null;
 
   function traceFunction(functionId: string) {
@@ -207,10 +209,21 @@ export default function ProjectMapView(props: {
 
         <div className="pm-head-right">
           <div className="pm-stats" role="status" aria-label="Project summary">
-            <span className="pm-stat">{map.stats.routeCount} Routes</span>
-            <span className="pm-stat">{map.stats.serverComponents} Server</span>
-            <span className="pm-stat">{map.stats.clientComponents} Client</span>
-            <span className="pm-stat">{map.stats.sharedComponents} Shared</span>
+            <span className="pm-stat">
+              {map.stats.routeCount} {meta.routeSectionTitle}
+            </span>
+            {map.stats.componentCount > 0 ? (
+              <>
+                <span className="pm-stat">{map.stats.serverComponents} Server</span>
+                <span className="pm-stat">{map.stats.clientComponents} Client</span>
+                <span className="pm-stat">{map.stats.sharedComponents} Shared</span>
+              </>
+            ) : (
+              <>
+                <span className="pm-stat">{map.stats.fileCount} Files</span>
+                <span className="pm-stat">{map.stats.functionCount} Functions</span>
+              </>
+            )}
           </div>
           <div className="pm-head-actions">
             <button type="button" className="secondary" onClick={() => folderInputRef.current?.click()}>
@@ -224,9 +237,11 @@ export default function ProjectMapView(props: {
       </header>
 
       <div className="pm-workspace">
-        <section className="card pm-routes" aria-label="Routes">
+        <section className="card pm-routes" aria-label={meta.routeSectionTitle}>
           <div className="pm-card-head">
-            <h2>Routes ({map.routes.length})</h2>
+            <h2>
+              {meta.routeSectionTitle} ({map.routes.length})
+            </h2>
           </div>
           <div className="pm-route-list">
             {map.routes.map((route) => {
@@ -244,7 +259,11 @@ export default function ProjectMapView(props: {
                   <span className="pm-route-top">
                     <span className="pm-route-url">{route.urlPath}</span>
                     <span className={`pm-badge ${route.kind === "api" ? "pm-badge-fetch" : "pm-env-server"}`}>
-                      {route.kind === "api" ? route.httpMethods[0] || "API" : route.router}
+                      {route.kind === "api"
+                        ? route.httpMethods[0] || "API"
+                        : route.kind === "entry"
+                          ? "entry"
+                          : route.router}
                     </span>
                   </span>
                   <span className="pm-route-file">{route.entryFile}</span>
@@ -263,7 +282,7 @@ export default function ProjectMapView(props: {
               className={`pm-tab${activeTab === "tree" ? " is-active" : ""}`}
               onClick={() => setActiveTab("tree")}
             >
-              Component Tree
+              {map.stats.componentCount > 0 ? "Component Tree" : "Entry Overview"}
             </button>
             <button
               type="button"

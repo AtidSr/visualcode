@@ -1,14 +1,54 @@
-export type FrameworkKind = "next-app" | "next-pages" | "next-hybrid" | "react";
+export type FrameworkKind =
+  | "next-app"
+  | "next-pages"
+  | "next-hybrid"
+  | "react"
+  | "nuxt"
+  | "vue"
+  | "sveltekit"
+  | "svelte"
+  | "astro"
+  | "express"
+  | "fastify"
+  | "hono"
+  | "node"
+  | "fastapi"
+  | "flask"
+  | "django"
+  | "python"
+  | "vanilla-web"
+  | "typescript"
+  | "javascript";
+
+export type RuntimeModel = "rsc" | "ssr-universal" | "ssr-islands" | "client-spa" | "server-only" | "script";
 
 export type ComponentEnv = "server" | "client" | "shared";
 
-export type FileRole = "route" | "layout" | "api" | "component" | "hook" | "lib" | "style" | "config";
+export type FileRole = "route" | "layout" | "api" | "entry" | "component" | "hook" | "lib" | "style" | "config";
+
+export type RouterKind =
+  | "app"
+  | "pages"
+  | "react"
+  | "nuxt"
+  | "vue"
+  | "sveltekit"
+  | "svelte"
+  | "astro"
+  | "http"
+  | "python"
+  | "static"
+  | "entry";
 
 export type FunctionKind = "handler" | "api" | "helper" | "hook";
+
+/** How code writes new state: React calls a setter, Vue assigns a ref's `.value`, Svelte assigns the variable. */
+export type StateUpdateKind = "setter" | "ref" | "assign";
 
 export interface StateBinding {
   stateName: string;
   setterName: string;
+  update: StateUpdateKind;
   initialLiteral?: unknown;
 }
 
@@ -42,8 +82,8 @@ export interface RouteSpecialFile {
 export interface RouteEntry {
   id: string;
   urlPath: string;
-  router: "app" | "pages" | "react";
-  kind: "page" | "api";
+  router: RouterKind;
+  kind: "page" | "api" | "entry";
   entryFile: string;
   entryComponentId: string | null;
   layoutFiles: string[];
@@ -99,6 +139,7 @@ export interface ProjectStats {
   fileCount: number;
   routeCount: number;
   componentCount: number;
+  functionCount: number;
   serverComponents: number;
   clientComponents: number;
   sharedComponents: number;

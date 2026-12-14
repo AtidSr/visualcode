@@ -147,7 +147,53 @@ export function ComponentTreePane(props: {
   if (!route) {
     return (
       <div className="card pm-pane">
-        <p className="muted">No page or API routes were detected in this project.</p>
+        <p className="muted">No routes or entrypoints were detected in this project.</p>
+      </div>
+    );
+  }
+
+  if (route.kind === "entry" || (route.kind === "page" && !route.entryComponentId)) {
+    const file = map.files[route.entryFile];
+    const localImports = file?.imports.filter((i) => i.kind === "local" || i.kind === "css") ?? [];
+    const heading = route.kind === "entry" ? `Entrypoint · ${route.urlPath}` : `Page · ${route.urlPath}`;
+    return (
+      <div className="card pm-pane">
+        <div className="pm-pane-head">
+          <h3>{heading}</h3>
+        </div>
+        <div className="pm-comp-card">
+          <div className="pm-comp-top">
+            <span className="pm-comp-name">{route.urlPath}</span>
+            <span className="pm-badge pm-badge-file">{route.entryFile}</span>
+          </div>
+          <div className="pm-badges">
+            {file && <span className={`pm-badge pm-env-${file.env}`}>{file.env}</span>}
+            <span className="pm-badge pm-badge-file">{route.kind}</span>
+            {(file?.fetches ?? []).map((url) => (
+              <span key={url} className="pm-badge pm-badge-fetch">fetch {url}</span>
+            ))}
+          </div>
+        </div>
+        <FunctionList
+          functionIds={file?.functionIds ?? []}
+          map={map}
+          onTraceFunction={onTraceFunction}
+        />
+        {localImports.length > 0 && (
+          <div className="pm-layout-bar">
+            <span className="pm-k">Imports</span>
+            {localImports.map((imp) => (
+              <button
+                key={imp.to}
+                type="button"
+                className="pm-badge pm-badge-btn"
+                onClick={() => onSelectFile(imp.to)}
+              >
+                {shortPath(imp.to)}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
     );
   }

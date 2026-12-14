@@ -1,3 +1,4 @@
+import { FRAMEWORK_META } from "./frameworks";
 import { isConfigFile, isStyleFile } from "./ingest";
 import { parseProjectFile, type ParsedComponent, type ParsedFile } from "./parse";
 import { collectReachablePaths, parseTsConfig, resolveModule, rootPackageName, type ParsedTsConfig } from "./resolve";
@@ -212,12 +213,97 @@ function computeFileEnvs(
   routes: RouteEntry[],
   parsedMap: Map<string, ParsedFile>,
   resolvedImports: Map<string, FileImportEdge[]>,
+  importSourceMap: Map<string, Map<string, { resolvedFile: string | null; imported: string; specifier: string }>>,
 ): Map<string, ComponentEnv> {
   const envs = new Map<string, ComponentEnv>();
   const allPaths = [...parsedMap.keys()];
+  const runtimeModel = FRAMEWORK_META[framework].runtimeModel;
 
-  if (framework === "react") {
-    for (const p of allPaths) envs.set(p, "client");
+  if (runtimeModel === "server-only") {
+    for (const p of allPaths) envs.set(p, "server");
+    return envs;
+  }
+
+  if (runtimeModel === "script") {
+    for (const p of allPaths) envs.set(p, "shared");
+    return envs;
+  }
+
+  if (runtimeModel === "client-spa") {
+    const apiFiles = new Set(routes.filter((r) => r.kind === "api").map((r) => r.entryFile));
+    for (const [p, parsed] of parsedMap) {
+      const registersRoutes = Boolean(parsed.httpRoutes?.length || parsed.routerMounts?.length);
+      envs.set(p, apiFiles.has(p) || registersRoutes ? "server" : "client");
+    }
+    return envs;
+  }
+
+  const localNeighbors = (p: string) =>
+    (resolvedImports.get(p) ?? []).filter((e) => e.kind === "local").map((e) => e.to);
+
+  if (runtimeModel === "ssr-islands") {
+    const islandRoots = new Set<string>();
+    const islandTargetsByFile = new Map<string, Set<string>>();
+
+    for (const [p, parsed] of parsedMap) {
+      if (!parsed.clientIslands || parsed.clientIslands.length === 0) continue;
+      const bindings = importSourceMap.get(p);
+      const targets = new Set<string>();
+      for (const ident of parsed.clientIslands) {
+        const resolved = bindings?.get(ident)?.resolvedFile;
+        if (resolved) {
+          islandRoots.add(resolved);
+          targets.add(resolved);
+        }
+      }
+      if (targets.size > 0) islandTargetsByFile.set(p, targets);
+    }
+
+    const reachableFromIslands = collectReachablePaths(islandRoots, localNeighbors);
+    const serverRoots = allPaths.filter((p) => p.endsWith(".astro") || routes.some((r) => r.entryFile === p));
+    const nonIslandNeighbors = (p: string) => {
+      const islands = islandTargetsByFile.get(p);
+      return localNeighbors(p).filter((target) => !islands?.has(target));
+    };
+    const reachableFromServer = collectReachablePaths(serverRoots, nonIslandNeighbors);
+
+    for (const p of allPaths) {
+      if (reachableFromIslands.has(p) && reachableFromServer.has(p)) {
+        envs.set(p, "shared");
+      } else if (reachableFromIslands.has(p)) {
+        envs.set(p, "client");
+      } else {
+        envs.set(p, "server");
+      }
+    }
+    return envs;
+  }
+
+  if (framework === "nuxt") {
+    for (const p of allPaths) {
+      if (p.startsWith("server/") || /\.server\.[^.]+$/i.test(p) || routes.some((r) => r.kind === "api" && r.entryFile === p)) {
+        envs.set(p, "server");
+      } else if (/\.client\.[^.]+$/i.test(p)) {
+        envs.set(p, "client");
+      } else {
+        envs.set(p, "shared");
+      }
+    }
+    return envs;
+  }
+
+  if (framework === "sveltekit") {
+    for (const p of allPaths) {
+      if (
+        /(?:^|\/)\+server\.[jt]s$/i.test(p) ||
+        /(?:^|\/)\+(?:page|layout)\.server\.[jt]s$/i.test(p) ||
+        /(?:^|\/)lib\/server\//.test(p)
+      ) {
+        envs.set(p, "server");
+      } else {
+        envs.set(p, "shared");
+      }
+    }
     return envs;
   }
 
@@ -239,9 +325,6 @@ function computeFileEnvs(
       for (const l of r.layoutFiles) clientRoots.push(l);
     }
   }
-
-  const localNeighbors = (p: string) =>
-    (resolvedImports.get(p) ?? []).filter((e) => e.kind === "local").map((e) => e.to);
 
   const reachableFromClient = collectReachablePaths(clientRoots, localNeighbors);
 
@@ -282,6 +365,7 @@ function classifyFileRole(
   if (isConfigFile(filePath)) return "config";
   if (routes.some((r) => r.kind === "api" && r.entryFile === filePath)) return "api";
   if (routes.some((r) => r.layoutFiles.includes(filePath))) return "layout";
+  if (routes.some((r) => r.kind === "entry" && r.entryFile === filePath)) return "entry";
   if (routes.some((r) => r.entryFile === filePath || r.specialFiles.some((s) => s.file === filePath))) {
     return "route";
   }
@@ -301,8 +385,11 @@ export function analyzeProject(bundle: ProjectBundle): ProjectMap {
   }
 
   const { resolvedImports, importSourceMap, exportsByFile } = buildFileIndexes(parsedMap, fileSet, tsConfig);
-  const { framework, routes } = discoverRoutes(parsedMap);
-  const fileEnvs = computeFileEnvs(framework, routes, parsedMap, resolvedImports);
+  const { framework, routes, httpRoutes } = discoverRoutes(parsedMap, bundle.files);
+  const apiHandlerIds = new Set(
+    httpRoutes.filter((r) => r.handlerName).map((r) => `${r.handlerFile}#${r.handlerName}`),
+  );
+  const fileEnvs = computeFileEnvs(framework, routes, parsedMap, resolvedImports, importSourceMap);
 
   const components: Record<string, ComponentNode> = {};
   const functions: Record<string, FunctionNode> = {};
@@ -311,9 +398,17 @@ export function analyzeProject(bundle: ProjectBundle): ProjectMap {
   const externalPkgSet = new Set<string>();
   const apiSamples: Record<string, unknown> = {};
 
+  for (const hr of httpRoutes) {
+    if (hr.sampleJson !== undefined && apiSamples[hr.urlPath] === undefined) {
+      apiSamples[hr.urlPath] = hr.sampleJson;
+    }
+  }
+
   for (const route of routes) {
-    if (route.kind !== "api") continue;
-    const sample = parsedMap.get(route.entryFile)?.apiSampleJson;
+    if (route.kind !== "api" || apiSamples[route.urlPath] !== undefined) continue;
+    const parsed = parsedMap.get(route.entryFile);
+    if (parsed?.httpRoutes && parsed.httpRoutes.length > 0) continue;
+    const sample = parsed?.apiSampleJson;
     if (sample !== undefined) apiSamples[route.urlPath] = sample;
   }
 
@@ -350,7 +445,7 @@ export function analyzeProject(bundle: ProjectBundle): ProjectMap {
         name: fn.name,
         file: filePath,
         line: fn.line,
-        kind: fn.kind,
+        kind: !parentCompId && apiHandlerIds.has(fnId) ? "api" : fn.kind,
         ...(parentCompId ? { parentComponentId: parentCompId } : {}),
         params: fn.params,
         isAsync: fn.isAsync,
@@ -425,6 +520,7 @@ export function analyzeProject(bundle: ProjectBundle): ProjectMap {
       fileCount: parsedMap.size,
       routeCount: routes.length,
       componentCount: Object.keys(components).length,
+      functionCount: Object.keys(functions).length,
       serverComponents,
       clientComponents,
       sharedComponents,

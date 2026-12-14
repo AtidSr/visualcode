@@ -1,5 +1,7 @@
 import * as acorn from "acorn";
 import { transform } from "sucrase";
+import { parsePythonFile } from "./parse-python";
+import { extractSfcScript, parseHtmlFile, parseSfcFile } from "./parse-sfc";
 import { FETCH_EXPR, type FunctionKind, type StateBinding } from "./types";
 
 export interface ParsedImportBinding {
@@ -51,6 +53,32 @@ export interface ParsedFunction {
   hasJsx: boolean;
 }
 
+export interface ParsedHttpRoute {
+  method: string;
+  urlPath: string;
+  handlerName?: string;
+  /** A handler defined in another module, written as `views.post_detail`. */
+  handlerRef?: string;
+  /** The router object the route is registered on, such as `app` or `router`. */
+  owner?: string;
+  line: number;
+  sampleJson?: unknown;
+}
+
+/** `app.use("/api", router)`, `app.include_router(users.router, prefix="/api")`, `path("blog/", include("blog.urls"))`. */
+export interface ParsedRouterMount {
+  owner: string;
+  prefix: string;
+  target: { kind: "binding"; path: string } | { kind: "module"; specifier: string };
+}
+
+export interface HttpRouteCall {
+  owner: string | null;
+  methods: string[];
+  urlPath: string;
+  handler: AstNode;
+}
+
 export interface ParsedFile {
   path: string;
   directive: "client" | "server" | null;
@@ -63,12 +91,19 @@ export interface ParsedFile {
   hooks: string[];
   fetches: string[];
   apiSampleJson?: unknown;
+  httpRoutes?: ParsedHttpRoute[];
+  routerMounts?: ParsedRouterMount[];
+  clientIslands?: string[];
   parseError?: string;
 }
 
 type AstNode = acorn.Node & Record<string, unknown>;
 
 const CODE_EXTENSIONS = new Set([".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".mts", ".cts"]);
+const SFC_EXTENSIONS = new Set([".vue", ".svelte", ".astro"]);
+const HTML_EXTENSIONS = new Set([".html", ".htm"]);
+const HTTP_ROUTE_METHODS = new Set(["get", "post", "put", "patch", "delete", "head", "options", "all"]);
+const EVENT_HANDLER_WRAPPERS = new Set(["defineEventHandler", "eventHandler"]);
 const JSX_OPTIONS = {
   jsxRuntime: "classic",
   jsxPragma: "__jsx",
@@ -86,16 +121,30 @@ export function isCodeFile(filePath: string): boolean {
   return CODE_EXTENSIONS.has(getExtension(filePath));
 }
 
-export function toStrippedJs(filePath: string, source: string): string {
+export function toStrippedJs(filePath: string, source: string, opts?: { forceTs?: boolean; forceJsx?: boolean }): string {
   const ext = getExtension(filePath);
-  if (ext === ".tsx" || ext === ".jsx") {
-    return transform(source, {
-      transforms: ext === ".tsx" ? ["typescript", "jsx"] : ["jsx"],
-      ...JSX_OPTIONS,
-    }).code;
+  if (SFC_EXTENSIONS.has(ext) && opts?.forceTs === undefined && opts?.forceJsx === undefined) {
+    const extracted = extractSfcScript(filePath, source);
+    if (!extracted) return "";
+    return extracted.isTs
+      ? transform(extracted.code, { transforms: ["typescript"], keepUnusedImports: true }).code
+      : extracted.code;
   }
-  if (ext === ".ts" || ext === ".mts" || ext === ".cts") {
+
+  const useTs = opts?.forceTs ?? (ext === ".ts" || ext === ".tsx" || ext === ".mts" || ext === ".cts");
+  const useJsx = opts?.forceJsx ?? (ext === ".tsx" || ext === ".jsx");
+
+  if (useTs && useJsx) {
+    return transform(source, { transforms: ["typescript", "jsx"], ...JSX_OPTIONS }).code;
+  }
+  if (useJsx) {
+    return transform(source, { transforms: ["jsx"], ...JSX_OPTIONS }).code;
+  }
+  if (useTs) {
     return transform(source, { transforms: ["typescript"], keepUnusedImports: true }).code;
+  }
+  if (opts?.forceJsx === false) {
+    return source;
   }
   try {
     return transform(source, { transforms: ["jsx"], ...JSX_OPTIONS }).code;
@@ -113,7 +162,7 @@ function unwrapFnNode(expr: unknown): AstNode | null {
   if (node.type === "CallExpression") {
     const callee = memberPath(node.callee);
     const args = Array.isArray(node.arguments) ? node.arguments : [];
-    if (callee && (callee.full === "useCallback" || callee.full === "React.useCallback")) {
+    if (callee && (callee.full === "useCallback" || callee.full === "React.useCallback" || EVENT_HANDLER_WRAPPERS.has(callee.full))) {
       return unwrapFnNode(args[0]);
     }
   }
@@ -142,7 +191,7 @@ function paramNames(params: unknown): string[] {
   return params.map(formatParamPattern).filter(Boolean);
 }
 
-function evalStaticLiteral(
+export function evalStaticLiteral(
   node: unknown,
   locals: Map<string, unknown>,
   seen: Set<string>,
@@ -213,14 +262,29 @@ function collectStaticBindings(body: AstNode[], outerLocals: Map<string, unknown
 
 function isJsonResponseCallee(callee: AstNode): boolean {
   if (callee.type !== "MemberExpression" || callee.computed) return false;
-  if (identOrLiteralName(callee.property) !== "json") return false;
+  const prop = identOrLiteralName(callee.property);
+  if (prop !== "json" && prop !== "send") return false;
   const obj = callee.object as AstNode | undefined;
   if (!obj) return false;
   const objPath = memberPath(obj);
   if (objPath) {
-    return objPath.full === "Response" || objPath.full === "NextResponse" || objPath.root === "res";
+    if (prop === "json") {
+      return (
+        objPath.full === "Response" ||
+        objPath.full === "NextResponse" ||
+        objPath.root === "res" ||
+        objPath.root === "reply" ||
+        objPath.root === "c" ||
+        objPath.root === "ctx"
+      );
+    }
+    return objPath.root === "res" || objPath.root === "reply";
   }
-  return obj.type === "CallExpression" && memberPath(obj.callee)?.full === "res.status";
+  if (obj.type === "CallExpression") {
+    const inner = memberPath(obj.callee)?.full;
+    return inner === "res.status" || inner === "reply.code" || inner === "reply.status";
+  }
+  return false;
 }
 
 function extractApiSampleFromStatements(body: AstNode[], outerLocals: Map<string, unknown>): unknown {
@@ -237,11 +301,66 @@ function extractApiSampleFromStatements(body: AstNode[], outerLocals: Map<string
     });
     if (found !== undefined) return found;
   }
+  for (const stmt of body) {
+    if (stmt.type !== "ReturnStatement" || !stmt.argument) continue;
+    const res = evalStaticLiteral(stmt.argument, locals, new Set());
+    if (res.ok && res.value !== null && typeof res.value === "object") return res.value;
+  }
+  return undefined;
+}
+
+function extractApiSampleFromFn(fnNode: AstNode, outerLocals: Map<string, unknown>): unknown {
+  const body = fnNode.body as AstNode | undefined;
+  if (!body) return undefined;
+  if (body.type === "BlockStatement" && Array.isArray(body.body)) {
+    return extractApiSampleFromStatements(body.body as AstNode[], outerLocals);
+  }
+  let found: unknown = undefined;
+  walkAst(body, (n) => {
+    if (found !== undefined || n.type !== "CallExpression") return;
+    const callee = n.callee as AstNode | undefined;
+    const args = Array.isArray(n.arguments) ? n.arguments : [];
+    if (!callee || args.length === 0 || !isJsonResponseCallee(callee)) return;
+    const res = evalStaticLiteral(args[0], outerLocals, new Set());
+    if (res.ok) found = res.value;
+  });
+  if (found !== undefined) return found;
+  const lit = evalStaticLiteral(body, outerLocals, new Set());
+  if (lit.ok && lit.value !== null && typeof lit.value === "object") return lit.value;
   return undefined;
 }
 
 function isApiRouteFile(filePath: string): boolean {
-  return /(?:^|\/)route\.[jt]sx?$/i.test(filePath) || /(?:^|\/)pages\/api\//.test(filePath);
+  return (
+    /(?:^|\/)route\.[jt]sx?$/i.test(filePath) ||
+    /(?:^|\/)pages\/api\//.test(filePath) ||
+    /(?:^|\/)server\/api\//.test(filePath) ||
+    /(?:^|\/)\+server\.[jt]s$/i.test(filePath)
+  );
+}
+
+function synthHttpHandlerName(method: string, urlPath: string, usedNames: Set<string>): string {
+  const parts = urlPath
+    .split("/")
+    .filter(Boolean)
+    .filter((seg) => seg.toLowerCase() !== "api")
+    .map((seg) => {
+      const clean = seg.replace(/^[:\[{*]+|[\]}*]+$/g, "").replace(/[^a-zA-Z0-9]+/g, "");
+      if (!clean) return "";
+      const cap = clean[0]!.toUpperCase() + clean.slice(1);
+      return seg.startsWith(":") || seg.startsWith("[") || seg.startsWith("{") ? `By${cap}` : cap;
+    })
+    .filter(Boolean);
+  const base = method.toLowerCase() + (parts.length > 0 ? parts.join("") : "Root");
+  if (!usedNames.has(base)) {
+    usedNames.add(base);
+    return base;
+  }
+  let n = 2;
+  while (usedNames.has(`${base}${n}`)) n++;
+  const unique = `${base}${n}`;
+  usedNames.add(unique);
+  return unique;
 }
 
 function walkAst(node: unknown, visit: (n: AstNode) => void): void {
@@ -261,6 +380,79 @@ function walkAst(node: unknown, visit: (n: AstNode) => void): void {
       walkAst(val, visit);
     }
   }
+}
+
+function stringLiteral(node: unknown): string | null {
+  const n = node as AstNode | undefined;
+  if (n?.type === "Literal" && typeof n.value === "string") return n.value;
+  if (n?.type === "TemplateLiteral" && Array.isArray(n.expressions) && n.expressions.length === 0) {
+    const head = (n.quasis as AstNode[] | undefined)?.[0]?.value as { cooked?: string } | undefined;
+    return head?.cooked ?? null;
+  }
+  return null;
+}
+
+function objectProperties(node: unknown): Map<string, AstNode> {
+  const props = new Map<string, AstNode>();
+  const n = node as AstNode | undefined;
+  if (n?.type !== "ObjectExpression" || !Array.isArray(n.properties)) return props;
+  for (const prop of n.properties as AstNode[]) {
+    const key = prop.type === "Property" && !prop.computed ? identOrLiteralName(prop.key) : null;
+    if (key) props.set(key, prop.value as AstNode);
+  }
+  return props;
+}
+
+/** Matches `app.get("/path", handler)` and Fastify's `app.route({ method, url, handler })`. */
+export function matchHttpRouteCall(node: unknown): HttpRouteCall | null {
+  const n = node as AstNode | undefined;
+  if (n?.type !== "CallExpression") return null;
+  const callee = n.callee as AstNode | undefined;
+  if (callee?.type !== "MemberExpression" || callee.computed) return null;
+  const prop = identOrLiteralName(callee.property);
+  const owner = memberPath(callee.object)?.full ?? null;
+  const args = Array.isArray(n.arguments) ? (n.arguments as AstNode[]) : [];
+
+  if (prop && HTTP_ROUTE_METHODS.has(prop) && args.length >= 2) {
+    const urlPath = stringLiteral(args[0]);
+    if (!urlPath?.startsWith("/")) return null;
+    return { owner, methods: [prop.toUpperCase()], urlPath, handler: args[args.length - 1]! };
+  }
+
+  if (prop === "route" && args.length === 1) {
+    const options = objectProperties(args[0]);
+    const urlPath = stringLiteral(options.get("url") ?? options.get("path"));
+    const handler = options.get("handler");
+    const methodNode = options.get("method");
+    const methodNodes = methodNode?.type === "ArrayExpression" ? ((methodNode.elements ?? []) as AstNode[]) : [methodNode];
+    const methods = methodNodes.map(stringLiteral).filter((m): m is string => Boolean(m)).map((m) => m.toUpperCase());
+    if (!urlPath?.startsWith("/") || !handler || methods.length === 0) return null;
+    return { owner, methods, urlPath, handler };
+  }
+  return null;
+}
+
+/** Matches Express `use`, Hono `route` and Fastify `register` calls that mount a named router under a prefix. */
+function matchRouterMount(node: AstNode): ParsedRouterMount | null {
+  if (node.type !== "CallExpression") return null;
+  const callee = node.callee as AstNode | undefined;
+  if (callee?.type !== "MemberExpression" || callee.computed) return null;
+  const owner = memberPath(callee.object)?.full;
+  const prop = identOrLiteralName(callee.property);
+  const args = Array.isArray(node.arguments) ? (node.arguments as AstNode[]) : [];
+  if (!owner || args.length < 2) return null;
+
+  if (prop === "use" || prop === "route") {
+    const prefix = stringLiteral(args[0]);
+    const target = memberPath(args[args.length - 1])?.full;
+    return prefix?.startsWith("/") && target ? { owner, prefix, target: { kind: "binding", path: target } } : null;
+  }
+  if (prop === "register") {
+    const target = memberPath(args[0])?.full;
+    const prefix = stringLiteral(objectProperties(args[1]).get("prefix"));
+    return prefix && target ? { owner, prefix, target: { kind: "binding", path: target } } : null;
+  }
+  return null;
 }
 
 function identOrLiteralName(node: unknown): string | null {
@@ -304,6 +496,28 @@ function extractFetchUrl(callExpr: AstNode): string | null {
   return "(dynamic)";
 }
 
+function requireSpecifier(node: unknown): string | null {
+  const n = node as AstNode | undefined;
+  if (n?.type !== "CallExpression") return null;
+  const callee = n.callee as AstNode | undefined;
+  if (callee?.type !== "Identifier" || callee.name !== "require") return null;
+  return stringLiteral((n.arguments as AstNode[] | undefined)?.[0]);
+}
+
+function requireBindings(pattern: AstNode | undefined): ParsedImportBinding[] {
+  if (pattern?.type === "Identifier" && typeof pattern.name === "string") {
+    return [{ local: pattern.name, imported: "default" }];
+  }
+  if (pattern?.type !== "ObjectPattern" || !Array.isArray(pattern.properties)) return [];
+  const bindings: ParsedImportBinding[] = [];
+  for (const prop of pattern.properties as AstNode[]) {
+    const imported = prop.type === "Property" ? identOrLiteralName(prop.key) : null;
+    const local = prop.type === "Property" ? identOrLiteralName(prop.value) : null;
+    if (imported && local) bindings.push({ local, imported });
+  }
+  return bindings;
+}
+
 function unwrapComponentExpr(
   expr: unknown,
 ): { fnNode: AstNode; isAsync: boolean; isWrapped: boolean; isReactClass: boolean } | null {
@@ -327,6 +541,9 @@ function unwrapComponentExpr(
     if (callee && (callee.full === "memo" || callee.full === "React.memo" || callee.full === "forwardRef" || callee.full === "React.forwardRef")) {
       const inner = unwrapComponentExpr(args[0]);
       if (inner) return { ...inner, isWrapped: true };
+    }
+    if (callee && EVENT_HANDLER_WRAPPERS.has(callee.full)) {
+      return unwrapComponentExpr(args[0]);
     }
   }
   if (node.type === "ClassDeclaration" || node.type === "ClassExpression") {
@@ -417,7 +634,8 @@ function syntheticDefaultName(filePath: string): string {
   if (stem === "error") return `${capFolder}Error`;
   if (stem === "not-found") return `${capFolder}NotFound`;
   if (stem === "template") return `${capFolder}Template`;
-  return stem ? stem[0]!.toUpperCase() + stem.slice(1) : "DefaultComponent";
+  const ident = stem.replace(/[^a-zA-Z0-9]+([a-zA-Z0-9]?)/g, (_m, next: string) => next.toUpperCase());
+  return /^[a-zA-Z]/.test(ident) ? ident[0]!.toUpperCase() + ident.slice(1) : "DefaultComponent";
 }
 
 function isRouteSpecialStem(filePath: string): boolean {
@@ -425,8 +643,8 @@ function isRouteSpecialStem(filePath: string): boolean {
   return ["page", "layout", "loading", "error", "not-found", "template", "_app"].includes(base);
 }
 
-export function parseProjectFile(filePath: string, source: string): ParsedFile {
-  const empty: ParsedFile = {
+function emptyParsedFile(filePath: string): ParsedFile {
+  return {
     path: filePath,
     directive: null,
     imports: [],
@@ -438,13 +656,20 @@ export function parseProjectFile(filePath: string, source: string): ParsedFile {
     hooks: [],
     fetches: [],
   };
+}
 
-  if (!isCodeFile(filePath)) return empty;
+export function parseJsTsSource(
+  filePath: string,
+  source: string,
+  opts?: { forceTs?: boolean; forceJsx?: boolean; lineOffset?: number },
+): ParsedFile {
+  const empty = emptyParsedFile(filePath);
+  const lineOffset = opts?.lineOffset ?? 0;
 
   let js = "";
   let program: acorn.Program;
   try {
-    js = toStrippedJs(filePath, source);
+    js = toStrippedJs(filePath, source, opts);
     program = acorn.parse(js, { ecmaVersion: "latest", sourceType: "module", locations: true });
   } catch (err) {
     return {
@@ -473,6 +698,7 @@ export function parseProjectFile(filePath: string, source: string): ParsedFile {
   const exportAlls: ParsedExportAll[] = [];
   let defaultExportLocal: string | null = null;
   const exportedLocals = new Set<string>();
+  const boundRequires = new Set<AstNode>();
   const candidates: Array<{
     name: string;
     line: number;
@@ -594,6 +820,15 @@ export function parseProjectFile(filePath: string, source: string): ParsedFile {
       continue;
     }
 
+    if (stmt.type === "VariableDeclaration" && Array.isArray(stmt.declarations)) {
+      for (const d of stmt.declarations as AstNode[]) {
+        const spec = requireSpecifier(d.init);
+        if (!spec) continue;
+        boundRequires.add(d.init as AstNode);
+        imports.push({ specifier: spec, bindings: requireBindings(d.id as AstNode) });
+      }
+    }
+
     pushDeclarationCandidates(stmt, false);
   }
 
@@ -601,18 +836,14 @@ export function parseProjectFile(filePath: string, source: string): ParsedFile {
     if (n.type === "ImportExpression") {
       const spec = identOrLiteralName(n.source);
       if (spec) imports.push({ specifier: spec, bindings: [] });
-    } else if (n.type === "CallExpression") {
-      const callee = n.callee as AstNode | undefined;
-      if (callee?.type === "Identifier" && callee.name === "require") {
-        const args = Array.isArray(n.arguments) ? n.arguments : [];
-        const spec = identOrLiteralName(args[0]);
-        if (spec) imports.push({ specifier: spec, bindings: [] });
-      }
+    } else if (n.type === "CallExpression" && !boundRequires.has(n)) {
+      const spec = requireSpecifier(n);
+      if (spec) imports.push({ specifier: spec, bindings: [] });
     }
   });
 
   const ext = getExtension(filePath);
-  const jsxExt = ext === ".tsx" || ext === ".jsx";
+  const jsxExt = opts?.forceJsx ?? (ext === ".tsx" || ext === ".jsx");
   const routeSpecial = isRouteSpecialStem(filePath);
   const apiRouteFile = isApiRouteFile(filePath);
   const topStatements = program.body.map((s) =>
@@ -624,6 +855,7 @@ export function parseProjectFile(filePath: string, source: string): ParsedFile {
 
   const components: ParsedComponent[] = [];
   const functions: ParsedFunction[] = [];
+  const fnNodeByName = new Map<string, AstNode>();
 
   for (const cand of candidates) {
     const info = unwrapComponentExpr(cand.node);
@@ -641,7 +873,7 @@ export function parseProjectFile(filePath: string, source: string): ParsedFile {
     if (qualifiesAsComponent) {
       components.push({
         name: cand.name,
-        line: cand.line,
+        line: cand.line + lineOffset,
         isAsync: info.isAsync,
         isExported,
         jsxCalls: signals.jsxCalls,
@@ -677,8 +909,8 @@ export function parseProjectFile(filePath: string, source: string): ParsedFile {
                     const lit = evalStaticLiteral(initArg, compLocals, new Set([stateName]));
                     stateBindings.push(
                       lit.ok
-                        ? { stateName, setterName, initialLiteral: lit.value }
-                        : { stateName, setterName },
+                        ? { stateName, setterName, update: "setter", initialLiteral: lit.value }
+                        : { stateName, setterName, update: "setter" },
                     );
                   }
                 }
@@ -697,7 +929,7 @@ export function parseProjectFile(filePath: string, source: string): ParsedFile {
           const sig = collectSignals(rh.fnNode);
           functions.push({
             name: rh.name,
-            line: rh.line,
+            line: rh.line + lineOffset,
             kind: "handler",
             parentComponent: cand.name,
             params: paramNames(rh.fnNode.params),
@@ -717,9 +949,10 @@ export function parseProjectFile(filePath: string, source: string): ParsedFile {
       : /^use[A-Z]/.test(cand.name)
         ? "hook"
         : "helper";
+    fnNodeByName.set(cand.name, info.fnNode);
     functions.push({
       name: cand.name,
-      line: cand.line,
+      line: cand.line + lineOffset,
       kind,
       params: paramNames(info.fnNode.params),
       isAsync: info.isAsync,
@@ -730,18 +963,77 @@ export function parseProjectFile(filePath: string, source: string): ParsedFile {
     });
   }
 
+  const httpRoutes: ParsedHttpRoute[] = [];
+  const usedFnNames = new Set(functions.map((f) => f.name));
+
+  const routerMounts: ParsedRouterMount[] = [];
+
+  walkAst(program, (n) => {
+    const mount = matchRouterMount(n);
+    if (mount) {
+      routerMounts.push(mount);
+      return;
+    }
+    const call = matchHttpRouteCall(n);
+    if (!call) return;
+    const { urlPath, methods, handler } = call;
+    const line = (n.loc?.start.line ?? 1) + lineOffset;
+    const owner = call.owner ? { owner: call.owner } : {};
+    const inlineFn = unwrapFnNode(handler);
+
+    if (inlineFn) {
+      const handlerName = identOrLiteralName(inlineFn.id) ?? synthHttpHandlerName(methods[0]!, urlPath, usedFnNames);
+      const sig = collectSignals(inlineFn);
+      const sampleJson = extractApiSampleFromFn(inlineFn, moduleLocals);
+      functions.push({
+        name: handlerName,
+        line: (inlineFn.loc?.start.line ?? n.loc?.start.line ?? 1) + lineOffset,
+        kind: "api",
+        params: paramNames(inlineFn.params),
+        isAsync: Boolean(inlineFn.async),
+        isExported: false,
+        fetches: sig.fetches,
+        stateBindings: [],
+        hasJsx: sig.hasAnyJsx,
+      });
+      for (const method of methods) {
+        httpRoutes.push({ method, urlPath, handlerName, line, ...owner, ...(sampleJson !== undefined ? { sampleJson } : {}) });
+      }
+      return;
+    }
+
+    const handlerRef = memberPath(handler)?.full;
+    if (!handlerRef) return;
+    const handlerName = handlerRef.slice(handlerRef.lastIndexOf(".") + 1);
+    const existingFn = handlerRef === handlerName ? functions.find((f) => f.name === handlerName && !f.parentComponent) : undefined;
+    if (existingFn) existingFn.kind = "api";
+    const existingNode = existingFn ? fnNodeByName.get(handlerName) : undefined;
+    const sampleJson = existingNode ? extractApiSampleFromFn(existingNode, moduleLocals) : undefined;
+    for (const method of methods) {
+      httpRoutes.push({
+        method,
+        urlPath,
+        handlerName,
+        ...(handlerRef !== handlerName ? { handlerRef } : {}),
+        line,
+        ...owner,
+        ...(sampleJson !== undefined ? { sampleJson } : {}),
+      });
+    }
+  });
+
   let apiSampleJson: unknown = undefined;
   if (apiRouteFile) {
     for (const stmt of topStatements) {
       const directFn = unwrapFnNode(stmt);
-      if (directFn && (directFn.body as AstNode | undefined)?.type === "BlockStatement") {
-        apiSampleJson = extractApiSampleFromStatements((directFn.body as AstNode).body as AstNode[], moduleLocals);
+      if (directFn) {
+        apiSampleJson = extractApiSampleFromFn(directFn, moduleLocals);
         if (apiSampleJson !== undefined) break;
       } else if (stmt.type === "VariableDeclaration" && Array.isArray(stmt.declarations)) {
         for (const d of stmt.declarations as AstNode[]) {
           const fnNode = unwrapFnNode(d.init);
-          if (fnNode && (fnNode.body as AstNode | undefined)?.type === "BlockStatement") {
-            apiSampleJson = extractApiSampleFromStatements((fnNode.body as AstNode).body as AstNode[], moduleLocals);
+          if (fnNode) {
+            apiSampleJson = extractApiSampleFromFn(fnNode, moduleLocals);
             if (apiSampleJson !== undefined) break;
           }
         }
@@ -764,5 +1056,16 @@ export function parseProjectFile(filePath: string, source: string): ParsedFile {
     hooks: fileSignals.hooks,
     fetches: fileSignals.fetches,
     ...(apiSampleJson !== undefined ? { apiSampleJson } : {}),
+    ...(httpRoutes.length > 0 ? { httpRoutes } : {}),
+    ...(routerMounts.length > 0 ? { routerMounts } : {}),
   };
+}
+
+export function parseProjectFile(filePath: string, source: string): ParsedFile {
+  const ext = getExtension(filePath);
+  if (SFC_EXTENSIONS.has(ext)) return parseSfcFile(filePath, source);
+  if (HTML_EXTENSIONS.has(ext)) return parseHtmlFile(filePath, source);
+  if (ext === ".py") return parsePythonFile(filePath, source);
+  if (!isCodeFile(filePath)) return emptyParsedFile(filePath);
+  return parseJsTsSource(filePath, source);
 }

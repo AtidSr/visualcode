@@ -74,6 +74,7 @@ export function layoutImportGraph(
   const rolePriority: Record<FileNode["role"], number> = {
     layout: 0,
     route: 1,
+    entry: 1,
     api: 2,
     component: 3,
     hook: 4,
