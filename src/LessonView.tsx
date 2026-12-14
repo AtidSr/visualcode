@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useId, useMemo, useRef } from "react";
 import type { Lesson, Step } from "./lesson";
 import { PlayerBar, usePlaybackController } from "./PlayerBar";
 import { nextStepForLine } from "./playback";
@@ -16,8 +16,7 @@ export function LessonView({ lesson, isActive = true }: { lesson: Lesson; isActi
     const target = nextStepForLine(lesson.steps, line, step);
     if (target === undefined) return;
     dispatch({ type: "playFrom", step: target });
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    stepCard.current?.scrollIntoView({ block: "start", behavior: reduced ? "auto" : "smooth" });
+    stepCard.current?.scrollIntoView({ block: "start", behavior: scrollBehavior() });
   }
 
   if (!current) {
@@ -74,6 +73,10 @@ export function LessonView({ lesson, isActive = true }: { lesson: Lesson; isActi
 
 const KEYWORDS = /\b(FUNCTION|CLASS|SET|TO|IF|THEN|ELSE|FOR|EACH|FROM|DOWN|STEP|IN|WHILE|DO|LOOP|FOREVER|RETURN|PRINT|CALL|SWAP|AND|OR|NOT|END|REPEAT|UNTIL|BREAK|CONTINUE|INPUT|OUTPUT|TRY|CATCH|EXCEPT|FINALLY|THROW|RAISE|IMPORT|CHECK|CASE|DEFAULT)\b/;
 
+function scrollBehavior(): ScrollBehavior {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+}
+
 function highlight(text: string) {
   return text.split(KEYWORDS).map((part, i) => (i % 2 === 1 ? <b key={i}>{part}</b> : part));
 }
@@ -90,16 +93,20 @@ function Pseudocode({
   onPick: (line: number) => void;
 }) {
   const scroller = useRef<HTMLOListElement>(null);
+  const hint = useId();
   useEffect(() => {
     const box = scroller.current;
     const active = box?.querySelector<HTMLElement>(".active");
     if (!box || !active) return;
-    box.scrollTo({ top: active.offsetTop - box.clientHeight / 2 + active.clientHeight / 2, behavior: "smooth" });
+    box.scrollTo({ top: active.offsetTop - box.clientHeight / 2 + active.clientHeight / 2, behavior: scrollBehavior() });
   }, [line]);
 
   return (
     <section className="card panel code-panel" aria-label="Pseudocode">
       <h2>Pseudocode</h2>
+      <span id={hint} hidden>
+        Play from this line
+      </span>
       <ol className="pseudo" ref={scroller}>
         {lesson.pseudocode.map((row) => {
           const content = (
@@ -110,10 +117,18 @@ function Pseudocode({
               </span>
             </>
           );
+          const current = row.id === line ? "step" : undefined;
+          const playable = runnable.has(row.id);
           return (
-            <li key={row.id} className={row.id === line ? "active" : undefined} aria-current={row.id === line ? "step" : undefined}>
-              {runnable.has(row.id) ? (
-                <button type="button" title="Play from here" onClick={() => onPick(row.id)}>
+            <li key={row.id} className={current && "active"} aria-current={playable ? undefined : current}>
+              {playable ? (
+                <button
+                  type="button"
+                  title="Play from here"
+                  aria-describedby={hint}
+                  aria-current={current}
+                  onClick={() => onPick(row.id)}
+                >
                   {content}
                 </button>
               ) : (
