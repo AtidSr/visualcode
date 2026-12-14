@@ -1273,6 +1273,7 @@ h1 {
 }
 
 .stepper-track {
+  isolation: isolate;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -1303,6 +1304,7 @@ h1 {
 
 .stepper-dot {
   position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
