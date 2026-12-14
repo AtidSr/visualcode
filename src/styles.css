@@ -1483,6 +1483,37 @@ input:focus-visible {
   padding: 9px 16px;
 }
 
+.pm-github {
+  display: flex;
+  gap: 10px;
+}
+
+.pm-github input {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-family: var(--mono);
+  font-size: var(--text-sm);
+}
+
+.pm-github .secondary {
+  padding: 9px 16px;
+  white-space: nowrap;
+}
+
+.pm-github.is-compact {
+  width: 100%;
+}
+
+@media (max-width: 560px) {
+  .pm-github {
+    flex-direction: column;
+  }
+}
+
 .pm-features {
   margin: 4px 0 0;
   padding-left: 18px;

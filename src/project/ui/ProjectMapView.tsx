@@ -1,6 +1,7 @@
 import { useRef, useState, type DragEvent } from "react";
 import { analyzeProject } from "../analyze";
-import { readFileList, readZipFile } from "../ingest";
+import { describeGitHubSource, parseGitHubUrl } from "../github";
+import { fetchGitHubProject, GitHubImportError, readFileList, readZipFile } from "../ingest";
 import { buildFunctionTrace, type TraceSnippetPlan } from "../trace-snippet";
 import type { ProjectBundle, ProjectMap, RouteEntry } from "../types";
 import { ComponentTreePane } from "./ComponentTreePane";
@@ -21,6 +22,39 @@ function pickDefaultRoute(map: ProjectMap): RouteEntry | null {
     return (map.components[r.entryComponentId]?.renders.length ?? 0) > 0;
   });
   return nonRootWithComponents ?? map.routes[0] ?? null;
+}
+
+function GitHubLinkForm(props: { disabled: boolean; compact?: boolean; onOpen: (link: string) => void }) {
+  const [link, setLink] = useState("");
+  return (
+    <form
+      className={`pm-github${props.compact ? " is-compact" : ""}`}
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (link.trim()) props.onOpen(link);
+      }}
+    >
+      <input
+        type="text"
+        inputMode="url"
+        aria-label="GitHub repository link"
+        placeholder="Paste a GitHub link, e.g. github.com/owner/repo"
+        value={link}
+        disabled={props.disabled}
+        onChange={(e) => setLink(e.target.value)}
+        onPaste={(e) => {
+          const pasted = e.clipboardData.getData("text");
+          if (!parseGitHubUrl(pasted)) return;
+          e.preventDefault();
+          setLink(pasted.trim());
+          props.onOpen(pasted);
+        }}
+      />
+      <button type="submit" className="secondary" disabled={props.disabled || !link.trim()}>
+        Open GitHub repo
+      </button>
+    </form>
+  );
 }
 
 function attachDirectoryAttrs(el: HTMLInputElement | null) {
@@ -63,9 +97,24 @@ export default function ProjectMapView(props: {
       const msg = err instanceof Error ? err.message : String(err);
       setState({
         kind: "error",
-        message: `Could not read that project (${msg}). Make sure it is a readable folder or .zip archive.`,
+        message:
+          err instanceof GitHubImportError
+            ? msg
+            : `Could not read that project (${msg}). Make sure it is a readable folder or .zip archive.`,
       });
     }
+  }
+
+  function handleGitHubLink(link: string) {
+    const source = parseGitHubUrl(link);
+    if (!source) {
+      setState({
+        kind: "error",
+        message: "That isn't a GitHub repository link. Use one like https://github.com/owner/repo.",
+      });
+      return;
+    }
+    void ingestBundle(`Downloading ${describeGitHubSource(source)} from GitHub...`, () => fetchGitHubProject(source));
   }
 
   function handleFolderChange(files: FileList | null) {
@@ -141,8 +190,8 @@ export default function ProjectMapView(props: {
         >
           <h1>Map a React or Next.js project.</h1>
           <p className="lede">
-            Open a project folder or drop a <code>.zip</code> archive. VisualCode parses every file statically in your
-            browser. Nothing runs, no dependencies install, and no API key is needed.
+            Paste a GitHub link, open a project folder, or drop a <code>.zip</code> archive. VisualCode parses every
+            file statically in your browser. Nothing runs, no dependencies install, and no API key is needed.
           </p>
           <div className="pm-drop-actions">
             <button
@@ -162,6 +211,7 @@ export default function ProjectMapView(props: {
               Open .zip
             </button>
           </div>
+          <GitHubLinkForm disabled={state.kind === "loading"} onOpen={handleGitHubLink} />
           {state.kind === "loading" && (
             <p className="status">
               <span className="pulse-dot" /> {state.label}
@@ -220,6 +270,7 @@ export default function ProjectMapView(props: {
               Open .zip
             </button>
           </div>
+          <GitHubLinkForm compact disabled={false} onOpen={handleGitHubLink} />
         </div>
       </header>
 
