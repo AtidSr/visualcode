@@ -1095,6 +1095,36 @@ input:focus-visible {
   min-width: 0;
 }
 
+.landing-main {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 22px 24px 24px;
+  min-width: 0;
+}
+
+.landing-main .hero {
+  padding-top: 8px;
+}
+
+/* The sample trace sits inside the landing card, so it drops its own card chrome. */
+.landing-main .empty {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+/* In the narrow right column the showcase stacks, without the divider it uses below the fold. */
+@media (min-width: 1101px) {
+  .landing .showcase {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+}
+
 .lesson-head {
   display: flex;
   align-items: flex-start;
@@ -1700,7 +1730,8 @@ h1 {
 }
 
 @media (max-width: 640px) {
-  .lesson-main {
+  .lesson-main,
+  .landing-main {
     padding: 16px 12px 12px;
   }
 
