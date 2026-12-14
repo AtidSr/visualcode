@@ -1,5 +1,8 @@
 export { analyzeProject } from "./analyze";
+export { describeGitHubSource, parseGitHubUrl, type GitHubSource } from "./github";
 export {
+  fetchGitHubProject,
+  GitHubImportError,
   IGNORED_DIRS,
   isRelevantProjectFile,
   normalizeProjectEntries,

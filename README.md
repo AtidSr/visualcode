@@ -42,13 +42,19 @@ Limits:
 
 ## Project map: React & Next.js
 
-Switch to **Project map** in the top bar and open any React or Next.js project folder or `.zip` archive. VisualCode ignores `node_modules`, `.next`, `.git`, and `.d.ts` declaration files and parses your source files statically in the browser (nothing runs, no dependencies install, and no API key is needed):
+Switch to **Project map** in the top bar and paste a GitHub link, or open any React or Next.js project folder or `.zip` archive. VisualCode ignores `node_modules`, `.next`, `.git`, and `.d.ts` declaration files and parses your source files statically in the browser (nothing runs, no dependencies install, and no API key is needed):
 
 - **Routes** from Next.js `app/` (`page.*`, `route.*`, nested layouts, loading/error files) and `pages/` (`_app`, pages, and `pages/api/*`).
 - **Component tree** from JSX showing Server Components, `"use client"` boundaries, inherited client components, shared components, hooks, and `fetch()` calls.
 - **Import graph** layered left-to-right from routes and layouts through local modules and stylesheets.
 - **Journey** steps through how a route runs end to end (browser request, server render, client hydration, `fetch()`, API route sample JSON, and React state update) with playback controls and direct zoom-in to any handler or API function.
 - **Function zoom-in** lists handlers, API route handlers, and helpers in each file and lets you press **Trace function** to run them step by step in the local player with extracted API sample JSON.
+
+### From a GitHub link
+
+Paste a link like `https://github.com/owner/repo` into the GitHub field and the map loads as soon as you paste. A folder link, such as `https://github.com/owner/repo/tree/main/apps/web`, maps just that folder, which is what you want for a monorepo. `owner/repo` and `git@github.com:owner/repo.git` work too.
+
+The dev server downloads the repository's zip from GitHub (`server/github-api.ts`, `GET /api/github-zip`), because GitHub doesn't let other sites download it from the browser. GitHub always serves the whole repository as one archive, and archives over 100 MB are refused (open a local clone or smaller `.zip` instead). Public repos need nothing. For a private repo, set `GITHUB_TOKEN` to a token that can read it before `npm run dev`; it stays on the server. In a tree link, the first segment after `tree/` is taken as the branch, so a branch name with a slash in it won't work there.
 
 ## Connect Claude
 
