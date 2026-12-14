@@ -50,8 +50,10 @@ export function ScenePackets({
   const [clock, setClock] = useState<{ step: number; ms: number } | null>(null);
   const timing = packetTiming(speed);
 
+  // Restart only when the step or speed changes, so toggling arrows or resizing does not replay the chips.
+  const hasPackets = packets.length > 0;
   useEffect(() => {
-    if (packets.length === 0) return;
+    if (!hasPackets) return;
     const { total } = packetTiming(speed);
     const start = performance.now();
     let raf = requestAnimationFrame(function tick(now) {
@@ -60,7 +62,7 @@ export function ScenePackets({
       if (ms < total) raf = requestAnimationFrame(tick);
     });
     return () => cancelAnimationFrame(raf);
-  }, [packets, stepIndex, speed]);
+  }, [hasPackets, stepIndex, speed]);
 
   if (!clock || clock.step !== stepIndex || clock.ms >= timing.total) return null;
 

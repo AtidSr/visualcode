@@ -1,5 +1,5 @@
 import type { Step } from "../lesson";
-import type { LayoutFrame, LayoutHeapNode, LayoutSeq, ReconciledStep, SceneLayout } from "./types";
+import type { LayoutFrame, LayoutHeapNode, LayoutSeq, SceneLayout } from "./types";
 
 export type ScenePoint = { x: number; y: number };
 
@@ -11,7 +11,6 @@ type PacketArgs = {
   step: Step;
   layout: SceneLayout;
   prevLayout: SceneLayout | null;
-  reconciled: ReconciledStep;
 };
 
 type EventKind = NonNullable<Step["eventKind"]>;
@@ -37,11 +36,11 @@ function callPackets({ layout }: PacketArgs): ScenePacket[] {
   return [{ kind: "call", label: clip(`${callee.name}(${args})`, LABEL_MAX), from: topCentre(caller), to: topCentre(callee) }];
 }
 
-function returnPackets({ step, layout, prevLayout }: PacketArgs): ScenePacket[] {
+function returnPackets({ layout, prevLayout }: PacketArgs): ScenePacket[] {
   const resumed = activeFrame(layout);
   const returned = prevLayout ? activeFrame(prevLayout) : undefined;
   if (!resumed || !returned || returned.id === resumed.id) return [];
-  const label = step.output ? `↩ ${step.output}` : `↩ ${returned.name}`;
+  const label = `↩ ${returned.returnText ?? returned.name}`;
   return [{ kind: "return", label: clip(label, LABEL_MAX), from: centre(returned), to: topCentre(resumed) }];
 }
 

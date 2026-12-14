@@ -22,7 +22,6 @@ function packetsAt(lesson: Lesson, index: number) {
     step: lesson.steps[index]!,
     layout,
     prevLayout: index > 0 ? layoutAt(index - 1) : null,
-    reconciled: reconciled[index]!,
   });
   return { packets, layout, prevLayout: index > 0 ? layoutAt(index - 1) : null };
 }
@@ -80,7 +79,7 @@ describe("scenePackets", () => {
     expect(packets).toEqual([]);
   });
 
-  it("sends a return chip from the finished frame back to the frame that resumes", () => {
+  it("sends the returned value from the finished frame back to the frame that resumes", () => {
     const index = stepWhere(factorial, (i) => factorial.steps[i]!.eventKind === "resume");
     const { packets, layout, prevLayout } = packetsAt(factorial, index);
     const finished = prevLayout!.frames.find((f) => f.isActive)!;
@@ -90,7 +89,7 @@ describe("scenePackets", () => {
     expect(packets).toEqual([
       {
         kind: "return",
-        label: "↩ factorial",
+        label: "↩ 1",
         from: { x: finished.x + finished.width / 2, y: finished.y + finished.height / 2 },
         to: { x: resumed.x + resumed.width / 2, y: resumed.y },
       },

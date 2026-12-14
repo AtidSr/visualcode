@@ -96,7 +96,6 @@ export function SceneView({ lesson, stepIndex, speed }: { lesson: Lesson; stepIn
 
   const reconciledSteps = useMemo(() => reconcileLessonSteps(lesson.steps), [lesson.steps]);
   const current = lesson.steps[stepIndex];
-  const reconciled = reconciledSteps[stepIndex];
 
   const layoutOptions = useMemo(
     () => ({ compact, showReferences, typeTier: defaults.tier }),
@@ -107,10 +106,10 @@ export function SceneView({ lesson, stepIndex, speed }: { lesson: Lesson; stepIn
     [lesson, reconciledSteps, stepIndex, layoutOptions],
   );
   const packets = useMemo(() => {
-    if (!current || !layout || !reconciled) return [];
+    if (!current || !layout) return [];
     const prevLayout = layoutAtStep(lesson, reconciledSteps, stepIndex - 1, layoutOptions);
-    return scenePackets({ step: current, layout, prevLayout, reconciled });
-  }, [lesson, reconciledSteps, stepIndex, layoutOptions, current, layout, reconciled]);
+    return scenePackets({ step: current, layout, prevLayout });
+  }, [lesson, reconciledSteps, stepIndex, layoutOptions, current, layout]);
 
   if (!current?.state || !layout) return null;
 
