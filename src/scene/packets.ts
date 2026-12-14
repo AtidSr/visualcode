@@ -1,5 +1,5 @@
 import type { Step } from "../lesson";
-import type { LayoutFrame, LayoutHeapNode, LayoutSeq, ReconciledStep, SceneLayout } from "./types";
+import type { LayoutFrame, LayoutHeapNode, LayoutSeq, SceneLayout } from "./types";
 
 export type ScenePoint = { x: number; y: number };
 
@@ -11,7 +11,6 @@ type PacketArgs = {
   step: Step;
   layout: SceneLayout;
   prevLayout: SceneLayout | null;
-  reconciled: ReconciledStep;
 };
 
 type EventKind = NonNullable<Step["eventKind"]>;
