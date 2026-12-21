@@ -11,7 +11,7 @@
     "examples": "node scripts/build-examples.mjs"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.17.0",
+    "@anthropic-ai/sdk": "^1.22.0",
     "acorn": "^8.19.0",
     "astring": "^1.9.0",
     "fflate": "^0.8.4",
